@@ -70,7 +70,10 @@ export const api = {
 
   // Dashboard
   dashboard: {
-    get: () => request('/dashboard'),
+    get: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/dashboard${qs ? `?${qs}` : ''}`);
+    },
   },
 
   // Academics
@@ -92,6 +95,7 @@ export const api = {
       return request(`/students${qs ? `?${qs}` : ''}`);
     },
     getById: (id) => request(`/students/${id}`),
+    getMyProfile: () => request('/students/profile/me'),
     create: (data) => request('/students', { method: 'POST', body: JSON.stringify(data) }),
     update: (id, data) => request(`/students/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   },
@@ -114,12 +118,22 @@ export const api = {
 
   // Attendance
   attendance: {
+    getMyAttendance: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/attendance/my-attendance${qs ? `?${qs}` : ''}`);
+    },
     getSessions: (params = {}) => {
       const qs = new URLSearchParams(params).toString();
       return request(`/attendance/sessions${qs ? `?${qs}` : ''}`);
     },
     getSession: (id) => request(`/attendance/sessions/${id}`),
     mark: (data) => request('/attendance/sessions', { method: 'POST', body: JSON.stringify(data) }),
+    dispatchSms: (data) => request('/attendance/dispatch-sms', { method: 'POST', body: JSON.stringify(data) }),
+    dispatchBatchSms: (data) => request('/attendance/dispatch-batch-sms', { method: 'POST', body: JSON.stringify(data) }),
+    getSmsDispatches: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/attendance/sms-dispatches${qs ? `?${qs}` : ''}`);
+    },
     getSummary: (params = {}) => {
       const qs = new URLSearchParams(params).toString();
       return request(`/attendance/summary${qs ? `?${qs}` : ''}`);
@@ -132,12 +146,28 @@ export const api = {
       const qs = new URLSearchParams(params).toString();
       return request(`/timetable${qs ? `?${qs}` : ''}`);
     },
+    getFacultySchedule: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/timetable/faculty-schedule${qs ? `?${qs}` : ''}`);
+    },
+    markPeriod: (data) => request('/timetable/mark-period', { method: 'POST', body: JSON.stringify(data) }),
+    dispatchSms: (data) => request('/timetable/dispatch-sms', { method: 'POST', body: JSON.stringify(data) }),
+    dispatchBatchSms: (data) => request('/timetable/dispatch-batch-sms', { method: 'POST', body: JSON.stringify(data) }),
+    getSmsDispatches: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/timetable/sms-dispatches${qs ? `?${qs}` : ''}`);
+    },
     create: (data) => request('/timetable', { method: 'POST', body: JSON.stringify(data) }),
     delete: (id) => request(`/timetable/${id}`, { method: 'DELETE' }),
   },
 
   // Examinations
   examinations: {
+    getMyResults: () => request('/examinations/my-results'),
+    getClassResults: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/examinations/class-results${qs ? `?${qs}` : ''}`);
+    },
     getExams: (params = {}) => {
       const qs = new URLSearchParams(params).toString();
       return request(`/examinations${qs ? `?${qs}` : ''}`);
@@ -146,9 +176,19 @@ export const api = {
     updateExamStatus: (id, status) => request(`/examinations/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
     getExamSubjects: (examId, sectionId) => request(`/examinations/${examId}/subjects${sectionId ? `?sectionId=${sectionId}` : ''}`),
     addExamSubject: (examId, data) => request(`/examinations/${examId}/subjects`, { method: 'POST', body: JSON.stringify(data) }),
-    getSubjectMarks: (examSubjectId) => request(`/examinations/subjects/${examSubjectId}/marks`),
+    getSubjectMarks: (examSubjectId, component = 'END_SEM') => request(`/examinations/subjects/${examSubjectId}/marks?component=${encodeURIComponent(component)}`),
     recordMarks: (examSubjectId, data) => request(`/examinations/subjects/${examSubjectId}/marks`, { method: 'POST', body: JSON.stringify(data) }),
     getStudentReportCard: (studentId, examId) => request(`/examinations/students/${studentId}/report-card${examId ? `?examId=${examId}` : ''}`),
+    
+    // Seating Allocation & Hall Tickets
+    allocateSeating: (examId, data = {}) => request(`/examinations/${examId}/allocate-seating`, { method: 'POST', body: JSON.stringify(data) }),
+    getSeatingAllocations: (examId, params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/examinations/${examId}/seating-allocations${qs ? `?${qs}` : ''}`);
+    },
+    getHalls: () => request('/examinations/halls'),
+    getHallTicket: (studentId, examId) => request(`/examinations/halltickets/${studentId}${examId ? `?examId=${examId}` : ''}`),
+    getMyHallTicket: (examId) => request(`/examinations/my-hallticket${examId ? `?examId=${examId}` : ''}`),
   },
 
   // Homework
@@ -225,5 +265,34 @@ export const api = {
   settings: {
     get: () => request('/settings'),
     update: (key, value) => request(`/settings/${key}`, { method: 'PUT', body: JSON.stringify({ value }) }),
+  },
+
+  // Academic Calendar & Events
+  calendar: {
+    get: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/academics/calendar${qs ? `?${qs}` : ''}`);
+    },
+    getEvents: () => request('/academics/calendar-events'),
+  },
+
+  // Digital Classroom
+  classroom: {
+    getCourses: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/classroom/courses${qs ? `?${qs}` : ''}`);
+    },
+    getPosts: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/classroom/posts${qs ? `?${qs}` : ''}`);
+    },
+    createPost: (data) => request('/classroom/posts', { method: 'POST', body: JSON.stringify(data) }),
+    submitAssignment: (postId, data) => request(`/classroom/posts/${postId}/submit`, { method: 'POST', body: JSON.stringify(data) }),
+    getSubmissions: (postId) => request(`/classroom/posts/${postId}/submissions`),
+    gradeSubmission: (submissionId, data) => request(`/classroom/submissions/${submissionId}/grade`, { method: 'POST', body: JSON.stringify(data) }),
+    getPeople: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/classroom/people${qs ? `?${qs}` : ''}`);
+    },
   },
 };

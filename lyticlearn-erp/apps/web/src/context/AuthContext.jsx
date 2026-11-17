@@ -66,10 +66,17 @@ export function AuthProvider({ children }) {
 
   function hasRole(roles) {
     if (!user || !user.role) return false;
-    if (Array.isArray(roles)) {
-      return roles.includes(user.role);
+    const userRole = user.role;
+    const allowed = Array.isArray(roles) ? roles : [roles];
+    if (allowed.includes('ALL') || allowed.includes(userRole)) return true;
+    if (userRole === 'HOD') {
+      return (
+        allowed.includes('PRINCIPAL') ||
+        allowed.includes('TEACHER') ||
+        allowed.includes('SCHOOL_ADMIN')
+      );
     }
-    return user.role === roles;
+    return false;
   }
 
   return (

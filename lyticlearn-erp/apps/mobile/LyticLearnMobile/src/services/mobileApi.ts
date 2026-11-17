@@ -3,7 +3,7 @@
  * Shared client for Android mobile app communicating with LyticLearn ERP backend.
  */
 
-import { getBaseUrl } from '../config/apiConfig';
+import { getBaseUrl, setBaseUrl, DEFAULT_API_URLS } from '../config/apiConfig';
 
 let authToken: string | null = null;
 
@@ -16,7 +16,16 @@ export function getToken(): string | null {
 }
 
 async function request(endpoint: string, options: RequestInit = {}) {
-  const url = `${getBaseUrl()}${endpoint}`;
+  const currentUrl = getBaseUrl();
+  const candidateBases = Array.from(
+    new Set([
+      currentUrl,
+      DEFAULT_API_URLS.LOCALHOST,
+      DEFAULT_API_URLS.PHYSICAL_LAN,
+      DEFAULT_API_URLS.EMULATOR,
+    ])
+  );
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -27,34 +36,61 @@ async function request(endpoint: string, options: RequestInit = {}) {
     headers['Authorization'] = `Bearer ${authToken}`;
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  let lastError: any = null;
 
-  try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
+  for (let i = 0; i < candidateBases.length; i++) {
+    const base = candidateBases[i];
+    const url = `${base}${endpoint}`;
 
-    const data = await response.json().catch(() => ({}));
+    const controller = new AbortController();
+    // Shorter timeout for discovery attempts, 10s for the primary
+    const timeoutMs = i === 0 ? 8000 : 3500;
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-    if (!response.ok) {
-      const error: any = new Error(data.message || `Request failed (${response.status})`);
-      error.status = response.status;
-      error.data = data;
-      throw error;
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers,
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const error: any = new Error(data.message || `Request failed (${response.status})`);
+        error.status = response.status;
+        error.data = data;
+        // Server responded with an HTTP status code, don't try other servers!
+        throw error;
+      }
+
+      // If this was a fallback that worked, save it as current base URL
+      if (base !== currentUrl) {
+        setBaseUrl(base);
+      }
+
+      return data;
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      lastError = err;
+
+      // If it's an HTTP error returned by the server (e.g. 401 Unauthorized), rethrow immediately
+      if (err.status) {
+        throw err;
+      }
+
+      // Genuine network failure (e.g. Network request failed, AbortError, connect refused)
+      // Try next candidate URL in the loop
+      continue;
     }
-
-    return data;
-  } catch (err: any) {
-    clearTimeout(timeoutId);
-    if (err.name === 'AbortError') {
-      throw new Error('Connection timeout: Unable to reach backend server. Check your Wi-Fi and IP.');
-    }
-    throw err;
   }
+
+  if (lastError?.name === 'AbortError') {
+    throw new Error('Connection timeout: Unable to reach backend server. Check USB debugging or Wi-Fi.');
+  }
+
+  throw lastError || new Error('Network request failed');
 }
 
 export const mobileApi = {
@@ -64,10 +100,11 @@ export const mobileApi = {
     me: () => request('/auth/me'),
   },
   dashboard: {
-    get: () => request('/dashboard'),
+    get: (params = '') => request(`/dashboard${params ? (params.startsWith('?') ? params : `?${params}`) : ''}`),
   },
   students: {
     getAll: () => request('/students'),
+    getById: (id: string) => request(`/students/${id}`),
   },
   teachers: {
     getAll: () => request('/teachers'),
@@ -78,6 +115,7 @@ export const mobileApi = {
   },
   timetable: {
     get: (params = '') => request(`/timetable${params ? `?${params}` : ''}`),
+    markPeriod: (data: any) => request('/timetable/mark-period', { method: 'POST', body: JSON.stringify(data) }),
   },
   homework: {
     getAll: () => request('/homework'),
@@ -88,5 +126,9 @@ export const mobileApi = {
   },
   announcements: {
     getAll: () => request('/announcements'),
+  },
+  calendar: {
+    get: (params = '') => request(`/academics/calendar${params ? `?${params}` : ''}`),
+    getEvents: () => request('/academics/calendar-events'),
   },
 };

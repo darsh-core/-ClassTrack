@@ -66,8 +66,18 @@ async function getInvoices(req, res, next) {
   try {
     const { studentId, status, search } = req.query;
 
+    let targetStudentId = studentId;
+    if (req.user.role === 'STUDENT') {
+      targetStudentId = req.user.studentId;
+      if (!targetStudentId) {
+        const sRes = await req.db.query('SELECT id FROM students WHERE user_id = $1 LIMIT 1', [req.user.id]);
+        targetStudentId = sRes.rows[0]?.id;
+      }
+    }
+
     let query = `
-      SELECT si.id, si.invoice_number, si.issue_date, si.due_date, si.total_amount, si.status, si.created_at,
+      SELECT si.id, si.invoice_number, to_char(si.issue_date, 'YYYY-MM-DD') AS issue_date,
+             to_char(si.due_date, 'YYYY-MM-DD') AS due_date, si.total_amount, si.status, si.created_at,
              st.id AS student_id, st.full_name AS student_name, st.admission_number,
              c.class_name, sec.section_name,
              COALESCE(SUM(p.amount) FILTER (WHERE p.status = 'SUCCESS'), 0) AS amount_paid
@@ -82,9 +92,9 @@ async function getInvoices(req, res, next) {
     const params = [];
     let pIdx = 1;
 
-    if (studentId) {
+    if (targetStudentId) {
       query += ` AND si.student_id = $${pIdx}`;
-      params.push(studentId);
+      params.push(targetStudentId);
       pIdx++;
     }
 
@@ -224,10 +234,15 @@ async function recordPayment(req, res, next) {
       });
     }
 
-    const invRes = await client.query('SELECT total_amount, status FROM student_invoices WHERE id = $1', [invoiceId]);
+    const invRes = await client.query('SELECT student_id, total_amount, status FROM student_invoices WHERE id = $1', [invoiceId]);
     if (invRes.rows.length === 0) {
       await client.query('ROLLBACK');
       return res.status(404).json({ success: false, message: 'Invoice not found.' });
+    }
+
+    if (req.user.role === 'STUDENT' && req.user.studentId && invRes.rows[0].student_id !== req.user.studentId) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ success: false, message: 'You can only make payments for your own invoices.' });
     }
 
     const totalAmount = Number(invRes.rows[0].total_amount);

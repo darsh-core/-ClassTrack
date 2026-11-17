@@ -66,7 +66,7 @@ export default function TeachersScreen() {
                 setRefreshing(true);
                 loadTeachers();
               }}
-              tintColor={colors.primaryLight}
+              tintColor={colors.primary}
             />
           }
           renderItem={({ item }) => (
@@ -125,7 +125,7 @@ export default function TeachersScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgDark,
+    backgroundColor: colors.bgLight,
   },
   headerStrip: {
     flexDirection: 'row',
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   headerCount: {
     fontSize: 12,
@@ -161,12 +161,12 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: colors.bgCard,
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: colors.border,
     ...shadows.card,
   },
   cardRow: {
@@ -177,14 +177,14 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 16,
-    backgroundColor: colors.accentCyan,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
-    ...shadows.glowCyan,
+    ...shadows.glowPrimary,
   },
   avatarText: {
-    color: '#000000',
+    color: '#ffffff',
     fontSize: 17,
     fontWeight: '800',
   },
@@ -200,15 +200,15 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   statusBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: colors.successBg,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: '#BBF7D0',
   },
   statusText: {
     fontSize: 10,
@@ -221,10 +221,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   empPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: colors.bgLight,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   empText: {
     fontSize: 11,
@@ -232,14 +234,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   deptPill: {
-    backgroundColor: 'rgba(99, 102, 241, 0.15)',
+    backgroundColor: colors.primarySubtle,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
   },
   deptText: {
     fontSize: 11,
-    color: colors.primaryLight,
+    color: colors.primary,
     fontWeight: '600',
   },
   contactRow: {
@@ -248,7 +250,7 @@ const styles = StyleSheet.create({
   },
   contactItem: {
     fontSize: 11,
-    color: colors.textMuted,
+    color: colors.textSecondary,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -261,11 +263,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   emptySub: {
     fontSize: 12,
-    color: colors.textMuted,
+    color: colors.textSecondary,
     marginTop: 4,
   },
 });

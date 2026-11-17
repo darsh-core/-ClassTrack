@@ -4,12 +4,29 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorMessage from '../components/common/ErrorMessage';
 import Modal from '../components/common/Modal';
-import { Plus, BookOpen, Layers, Users } from 'lucide-react';
+import {
+  Plus,
+  BookOpen,
+  Layers,
+  Users,
+  GraduationCap,
+  ExternalLink,
+  ShieldCheck,
+  Award,
+  Sparkles
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function Academics() {
-  const { hasRole } = useAuth();
+  const { user, hasRole } = useAuth();
+  const isStudent = user?.role === 'STUDENT';
   const canEdit = hasRole(['SCHOOL_ADMIN', 'PRINCIPAL']);
 
+  // Student courses state
+  const [studentCourses, setStudentCourses] = useState([]);
+  const [studentLoading, setStudentLoading] = useState(true);
+
+  // Admin / Faculty state
   const [classes, setClasses] = useState([]);
   const [sections, setSections] = useState([]);
   const [subjects, setSubjects] = useState([]);
@@ -33,8 +50,26 @@ export default function Academics() {
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
-    loadAll();
-  }, []);
+    if (isStudent) {
+      loadStudentClasses();
+    } else {
+      loadAll();
+    }
+  }, [isStudent]);
+
+  async function loadStudentClasses() {
+    try {
+      setStudentLoading(true);
+      const res = await api.classroom.getCourses();
+      if (res.success) {
+        setStudentCourses(res.courses || []);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to load enrolled courses.');
+    } finally {
+      setStudentLoading(false);
+    }
+  }
 
   async function loadAll() {
     try {
@@ -118,6 +153,124 @@ export default function Academics() {
     }
   }
 
+  // ==========================================
+  // 1. STUDENT VIEW: Enrolled Classes & Courses
+  // ==========================================
+  if (isStudent) {
+    if (studentLoading) return <LoadingSpinner message="Loading your enrolled courses and curriculum..." />;
+
+    return (
+      <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '40px' }}>
+        {/* Header Banner */}
+        <div
+          style={{
+            background: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #0284C7 100%)',
+            color: '#FFFFFF',
+            borderRadius: '16px',
+            padding: '28px 32px',
+            marginBottom: '28px',
+            boxShadow: '0 4px 12px rgba(37,99,235,0.15)'
+          }}
+        >
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(255,255,255,0.2)', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', marginBottom: '8px' }}>
+            <GraduationCap size={14} />
+            ENROLLED SECTION • B.TECH IT
+          </div>
+          <h1 style={{ fontSize: '26px', fontWeight: '800', margin: '0 0 6px 0' }}>
+            III Year IT - Section E
+          </h1>
+          <p style={{ margin: 0, opacity: 0.9, fontSize: '14px' }}>
+            Department of Information Technology • Academic Advisor: <strong>Dr. K. Sangeetha (HOD)</strong>
+          </p>
+        </div>
+
+        {/* Section Highlights */}
+        <div className="stats-grid" style={{ marginBottom: '28px' }}>
+          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>PROGRAMME</div>
+            <div style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', marginTop: '4px' }}>B.Tech - IT</div>
+            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>Autonomous R-2023</div>
+          </div>
+          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>TOTAL ENROLLED COURSES</div>
+            <div style={{ fontSize: '22px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>{studentCourses.length} Courses</div>
+            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>Core, Labs & Mentoring</div>
+          </div>
+          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>SEMESTER CREDITS</div>
+            <div style={{ fontSize: '22px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>21 Credits</div>
+            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>Semester 05 Curriculum</div>
+          </div>
+          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>CLASSROOM SUITE</div>
+            <div style={{ fontSize: '18px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>Active & Synced</div>
+            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>All coursework online</div>
+          </div>
+        </div>
+
+        {/* Courses List */}
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+          <div style={{ padding: '20px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                Enrolled Curriculum Courses
+              </h2>
+              <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
+                Course codes, faculty allocations, syllabus resources, and classroom links
+              </p>
+            </div>
+            <Link to="/classroom" className="btn btn-primary btn-sm" style={{ fontWeight: '700' }}>
+              Open Digital Classroom
+            </Link>
+          </div>
+
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE CODE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE TITLE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>FACULTY INSTRUCTOR</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>EMAIL</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'right' }}>ACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              {studentCourses.map((c) => (
+                <tr key={c.subject_id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                  <td style={{ padding: '14px 20px', fontWeight: '800', color: '#2563EB', fontSize: '13.5px' }}>
+                    <code>{c.subject_code}</code>
+                  </td>
+                  <td style={{ padding: '14px 20px', fontWeight: '700', color: '#0F172A', fontSize: '14px' }}>
+                    {c.subject_name}
+                  </td>
+                  <td style={{ padding: '14px 20px', fontSize: '13px', color: '#334155', fontWeight: '600' }}>
+                    {c.teacher_name}
+                  </td>
+                  <td style={{ padding: '14px 20px', fontSize: '12.5px', color: '#64748B' }}>
+                    {c.teacher_email}
+                  </td>
+                  <td style={{ padding: '14px 20px', textAlign: 'right' }}>
+                    <Link
+                      to="/classroom"
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                    >
+                      <span>Classroom</span>
+                      <ExternalLink size={13} />
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // 2. ADMIN VIEW: Academic Structures
+  // ==========================================
   if (loading) return <LoadingSpinner message="Loading academic structures..." />;
 
   return (

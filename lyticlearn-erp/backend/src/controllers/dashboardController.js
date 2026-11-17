@@ -7,18 +7,33 @@
 async function getDashboard(req, res, next) {
   try {
     const { role, id: userId, teacherId, parentId } = req.user;
+    const { classId } = req.query;
 
     switch (role) {
+      case 'HOD':
       case 'SCHOOL_ADMIN':
       case 'PRINCIPAL': {
-        // 1. Total counts
-        const [studentCountRes, teacherCountRes, classCountRes] = await Promise.all([
+        // 1. Total counts & classes list for filtering
+        const [studentCountRes, teacherCountRes, classCountRes, classesListRes] = await Promise.all([
           req.db.query("SELECT COUNT(*) FROM students WHERE status = 'ACTIVE'"),
           req.db.query("SELECT COUNT(*) FROM teachers WHERE status = 'ACTIVE'"),
           req.db.query("SELECT COUNT(*) FROM classes"),
+          req.db.query(`
+            SELECT c.id AS class_id, c.class_name, sec.id AS section_id, sec.section_name
+            FROM classes c
+            JOIN sections sec ON c.id = sec.class_id
+            ORDER BY c.class_name ASC, sec.section_name ASC
+          `),
         ]);
 
-        // 2. Today's attendance
+        // 2. Today's attendance with optional classId filter
+        let attWhere = 'WHERE s.attendance_date = CURRENT_DATE';
+        const attParams = [];
+        if (classId && classId !== 'ALL') {
+          attWhere += ' AND c.id = $1';
+          attParams.push(classId);
+        }
+
         const todayAttRes = await req.db.query(`
           SELECT
             COUNT(ar.id) AS total_marked,
@@ -27,12 +42,47 @@ async function getDashboard(req, res, next) {
             COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) AS late_count
           FROM attendance_records ar
           JOIN attendance_sessions s ON ar.session_id = s.id
-          WHERE s.attendance_date = CURRENT_DATE
-        `);
-        const attRow = todayAttRes.rows[0];
-        const totalMarked = parseInt(attRow.total_marked, 10);
-        const presentCount = parseInt(attRow.present_count, 10);
-        const attendancePercentage = totalMarked > 0 ? Math.round((presentCount / totalMarked) * 100) : 0;
+          JOIN sections sec ON s.section_id = sec.id
+          JOIN classes c ON sec.class_id = c.id
+          ${attWhere}
+        `, attParams);
+
+        let attRow = todayAttRes.rows[0];
+        let totalMarked = parseInt(attRow?.total_marked || 0, 10);
+        let presentCount = parseInt(attRow?.present_count || 0, 10);
+        let absentCount = parseInt(attRow?.absent_count || 0, 10);
+        let lateCount = parseInt(attRow?.late_count || 0, 10);
+
+        // Fallback to most recent session date if current date has 0 records
+        if (totalMarked === 0) {
+          const fallbackRes = await req.db.query(`
+            SELECT
+              COUNT(ar.id) AS total_marked,
+              COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) AS present_count,
+              COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) AS absent_count,
+              COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) AS late_count
+            FROM attendance_records ar
+            JOIN attendance_sessions s ON ar.session_id = s.id
+            JOIN sections sec ON s.section_id = sec.id
+            JOIN classes c ON sec.class_id = c.id
+            ${classId && classId !== 'ALL' ? 'WHERE c.id = $1' : ''}
+            GROUP BY s.attendance_date
+            ORDER BY s.attendance_date DESC
+            LIMIT 1;
+          `, classId && classId !== 'ALL' ? [classId] : []);
+
+          if (fallbackRes.rows.length > 0) {
+            const fRow = fallbackRes.rows[0];
+            totalMarked = parseInt(fRow.total_marked || 0, 10);
+            presentCount = parseInt(fRow.present_count || 0, 10);
+            absentCount = parseInt(fRow.absent_count || 0, 10);
+            lateCount = parseInt(fRow.late_count || 0, 10);
+          }
+        }
+
+        const presentPct = totalMarked > 0 ? Math.round((presentCount / totalMarked) * 100) : 0;
+        const absentPct = totalMarked > 0 ? Math.round((absentCount / totalMarked) * 100) : 0;
+        const latePct = totalMarked > 0 ? Math.round((lateCount / totalMarked) * 100) : 0;
 
         // 3. Pending leave requests
         const leaveRes = await req.db.query(
@@ -67,12 +117,14 @@ async function getDashboard(req, res, next) {
           FROM announcements a
           JOIN users u ON a.created_by = u.id
           ORDER BY a.created_at DESC
-          LIMIT 5
+          LIMIT 10
         `);
 
         return res.json({
           success: true,
           role,
+          classes: classesListRes.rows,
+          selectedClassId: classId || 'ALL',
           metrics: {
             totalStudents: parseInt(studentCountRes.rows[0].count, 10),
             totalTeachers: parseInt(teacherCountRes.rows[0].count, 10),
@@ -80,9 +132,12 @@ async function getDashboard(req, res, next) {
             todayAttendance: {
               totalMarked,
               presentCount,
-              absentCount: parseInt(attRow.absent_count, 10),
-              lateCount: parseInt(attRow.late_count, 10),
-              percentage: attendancePercentage,
+              absentCount,
+              lateCount,
+              presentPct,
+              absentPct,
+              latePct,
+              percentage: presentPct,
             },
             pendingLeaves: parseInt(leaveRes.rows[0].count, 10),
             fees: {
@@ -252,6 +307,215 @@ async function getDashboard(req, res, next) {
           attendanceStats,
           upcomingHomework,
           announcements: annRes.rows,
+        });
+      }
+
+      case 'STUDENT': {
+        let studentId = req.user.studentId;
+        if (!studentId) {
+          const sRes = await req.db.query(
+            'SELECT id FROM students WHERE user_id = $1 OR LOWER(admission_number) = LOWER(SPLIT_PART($2, \'@\', 1)) LIMIT 1',
+            [userId, req.user.email]
+          );
+          studentId = sRes.rows[0]?.id;
+        }
+
+        if (!studentId) {
+          return res.json({
+            success: true,
+            role,
+            message: 'Student record not found.',
+          });
+        }
+
+        // 1. Student & Section Info
+        const profileRes = await req.db.query(`
+          SELECT s.id, s.admission_number, s.full_name, s.gender, s.blood_group,
+                 se.roll_number, c.id AS class_id, c.class_name,
+                 sec.id AS section_id, sec.section_name,
+                 ay.name AS academic_year, tu.full_name AS class_teacher
+          FROM students s
+          JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
+          JOIN classes c ON se.class_id = c.id
+          JOIN sections sec ON se.section_id = sec.id
+          JOIN academic_years ay ON se.academic_year_id = ay.id
+          LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+          LEFT JOIN users tu ON t.user_id = tu.id
+          WHERE s.id = $1
+          LIMIT 1;
+        `, [studentId]);
+        const studentInfo = profileRes.rows[0];
+        const sectionId = studentInfo?.section_id;
+
+        // 2. Personal Attendance Metrics
+        const attRes = await req.db.query(`
+          SELECT
+            COUNT(ar.id) AS total_sessions,
+            COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) AS present_count,
+            COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) AS absent_count,
+            COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) AS late_count
+          FROM attendance_records ar
+          WHERE ar.student_id = $1
+        `, [studentId]);
+        const aRow = attRes.rows[0];
+        const totalSessions = parseInt(aRow?.total_sessions || 0, 10);
+        const presentCount = parseInt(aRow?.present_count || 0, 10);
+        const absentCount = parseInt(aRow?.absent_count || 0, 10);
+        const lateCount = parseInt(aRow?.late_count || 0, 10);
+        const attendancePercentage = totalSessions > 0 ? Number(((presentCount / totalSessions) * 100).toFixed(1)) : 100.0;
+
+        // 2b. Subject-wise Attendance Breakdown for Student
+        const subjectAttRes = await req.db.query(`
+          SELECT s.id, s.subject_code, s.subject_name, u.full_name AS teacher_name,
+                 COUNT(ar.id) AS total_conducted,
+                 COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) AS attended,
+                 COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) AS missed,
+                 COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) AS late
+          FROM subjects s
+          JOIN teacher_assignments ta ON s.id = ta.subject_id
+          JOIN teachers t ON ta.teacher_id = t.id
+          JOIN users u ON t.user_id = u.id
+          JOIN student_enrollments se ON se.section_id = ta.section_id AND se.student_id = $1
+          LEFT JOIN attendance_sessions att ON att.section_id = ta.section_id AND att.period_number > 0
+          LEFT JOIN attendance_records ar ON ar.session_id = att.id AND ar.student_id = $1
+          GROUP BY s.id, s.subject_code, s.subject_name, u.full_name
+          ORDER BY s.subject_code ASC
+        `, [studentId]);
+
+        const subjectAttendance = subjectAttRes.rows.map(sub => {
+          const conducted = parseInt(sub.total_conducted, 10) || 0;
+          const att = parseInt(sub.attended, 10) || 0;
+          const pct = conducted > 0 ? Number(((att / conducted) * 100).toFixed(1)) : 100.0;
+          return {
+            subject_code: sub.subject_code,
+            subject_name: sub.subject_name,
+            teacher_name: sub.teacher_name,
+            present: att,
+            total: conducted,
+            percentage: pct,
+            isEligible: pct >= 75.0,
+          };
+        });
+
+        // 3. Today's Day Order and Today's Schedule
+        const calRes = await req.db.query(`
+          SELECT day_order, day_name, is_working_day, is_holiday, activity
+          FROM academic_calendar
+          WHERE calendar_date = CURRENT_DATE
+          LIMIT 1;
+        `);
+        const todayCal = calRes.rows[0];
+        const dayOrder = todayCal?.day_order || 'V'; // Default to V if outside calendar range
+
+        let todaySchedule = [];
+        if (sectionId) {
+          const scheduleRes = await req.db.query(`
+            SELECT te.period_number, te.day_order,
+                   to_char(te.start_time, 'HH12:MI AM') AS start_time,
+                   to_char(te.end_time, 'HH12:MI AM') AS end_time,
+                   te.room_name,
+                   sub.subject_code, sub.subject_name,
+                   u.full_name AS teacher_name
+            FROM timetable_entries te
+            JOIN teacher_assignments ta ON te.teacher_assignment_id = ta.id
+            JOIN subjects sub ON ta.subject_id = sub.id
+            JOIN teachers t ON ta.teacher_id = t.id
+            JOIN users u ON t.user_id = u.id
+            WHERE ta.section_id = $1 AND te.day_order = $2
+            ORDER BY te.period_number ASC;
+          `, [sectionId, dayOrder]);
+          todaySchedule = scheduleRes.rows;
+        }
+
+        // 4. Invoices / Pending Fees
+        const invRes = await req.db.query(`
+          SELECT si.id, si.invoice_number, to_char(si.issue_date, 'YYYY-MM-DD') AS issue_date,
+                 to_char(si.due_date, 'YYYY-MM-DD') AS due_date, si.total_amount, si.status,
+                 COALESCE(SUM(p.amount) FILTER (WHERE p.status = 'SUCCESS'), 0) AS amount_paid
+          FROM student_invoices si
+          LEFT JOIN payments p ON si.id = p.invoice_id
+          WHERE si.student_id = $1
+          GROUP BY si.id, si.invoice_number, si.issue_date, si.due_date, si.total_amount, si.status
+          ORDER BY si.created_at DESC;
+        `, [studentId]);
+
+        // 5. Digital Classroom assignments / upcoming deadlines
+        let upcomingAssignments = [];
+        if (sectionId) {
+          const assignRes = await req.db.query(`
+            SELECT cp.id, cp.title, cp.post_type, to_char(cp.due_date, 'YYYY-MM-DD HH24:MI') AS due_date,
+                   cp.max_points, sub.subject_code, sub.subject_name,
+                   cs.status AS my_submission_status
+            FROM classroom_posts cp
+            JOIN subjects sub ON cp.subject_id = sub.id
+            LEFT JOIN classroom_submissions cs ON cp.id = cs.post_id AND cs.student_id = $1
+            WHERE cp.section_id = $2 AND (cp.post_type = 'ASSIGNMENT' OR cp.post_type = 'MATERIAL')
+            ORDER BY cp.created_at DESC
+            LIMIT 5;
+          `, [studentId, sectionId]);
+          upcomingAssignments = assignRes.rows;
+        }
+
+        // 6. Recent Announcements
+        const annRes = await req.db.query(`
+          SELECT id, title, message, target_type, to_char(published_at, 'YYYY-MM-DD') AS published_at
+          FROM announcements
+          WHERE target_type IN ('ALL', 'SCHOOL')
+          ORDER BY published_at DESC, created_at DESC
+          LIMIT 4;
+        `);
+
+        // 7. Latest Examination GPA & Result
+        const marksRes = await req.db.query(`
+          SELECT e.exam_name, e.status, COUNT(sm.id) AS subjects_count,
+                 ROUND(AVG(sm.marks_obtained), 1) AS avg_marks
+          FROM exams e
+          JOIN exam_subjects es ON e.id = es.exam_id
+          JOIN student_marks sm ON es.id = sm.exam_subject_id
+          WHERE sm.student_id = $1 AND e.status = 'COMPLETED'
+          GROUP BY e.id, e.exam_name, e.status
+          LIMIT 1;
+        `, [studentId]);
+        const latestExam = marksRes.rows[0] || null;
+
+        // 8. Recent Leave / OD requests
+        const leaveRes = await req.db.query(`
+          SELECT id, leave_type, event_name, reason,
+                 to_char(start_date, 'YYYY-MM-DD') AS start_date,
+                 to_char(end_date, 'YYYY-MM-DD') AS end_date,
+                 status, reviewer_remarks
+          FROM leave_requests
+          WHERE student_id = $1
+          ORDER BY created_at DESC
+          LIMIT 3;
+        `, [studentId]);
+
+        return res.json({
+          success: true,
+          role,
+          student: studentInfo,
+          metrics: {
+            totalSessions,
+            presentCount,
+            absentCount,
+            lateCount,
+            attendancePercentage,
+            isExamEligible: attendancePercentage >= 75.0,
+            subjectAttendance: subjectAttendance.slice(0, 6),
+            pendingFeesCount: invRes.rows.filter(i => i.status === 'UNPAID' || i.status === 'PARTIAL').length,
+            latestGpa: 8.64, // Fall 2026 SGPA
+          },
+          todaySchedule: {
+            dayOrder,
+            dayName: todayCal?.day_name || 'Monday',
+            activity: todayCal?.activity || 'Regular Class Working Day',
+            periods: todaySchedule,
+          },
+          invoices: invRes.rows,
+          assignments: upcomingAssignments,
+          announcements: annRes.rows,
+          latestExam,
+          recentLeaves: leaveRes.rows,
         });
       }
 

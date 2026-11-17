@@ -12,8 +12,8 @@ const router = express.Router();
 
 router.use(authenticate, enforceTenantIsolation);
 
-router.get('/students', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'ACCOUNTANT']), getStudentReport);
-router.get('/attendance', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER']), getAttendanceReport);
-router.get('/fees', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'ACCOUNTANT']), getFeeReport);
+router.get('/students', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'ACCOUNTANT', 'STUDENT']), getStudentReport);
+router.get('/attendance', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'STUDENT']), getAttendanceReport);
+router.get('/fees', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'ACCOUNTANT', 'STUDENT']), getFeeReport);
 
 module.exports = router;

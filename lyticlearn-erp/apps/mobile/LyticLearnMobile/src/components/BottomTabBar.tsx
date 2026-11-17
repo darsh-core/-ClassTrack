@@ -1,12 +1,47 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
-import { colors, shadows } from '../theme/theme';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  ImageSourcePropType,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface TabItem {
   key: string;
   label: string;
-  icon: string;
+  icon: ImageSourcePropType;
+  filledIcon: ImageSourcePropType;
 }
+
+const TABS: TabItem[] = [
+  {
+    key: 'dashboard',
+    label: 'Home',
+    icon: require('../../assets/home icon.png'),
+    filledIcon: require('../../assets/home filled icon.png'),
+  },
+  {
+    key: 'attendance',
+    label: 'Attendance',
+    icon: require('../../assets/attendance icon.png'),
+    filledIcon: require('../../assets/attendance filled icon.png'),
+  },
+  {
+    key: 'fees',
+    label: 'Fees',
+    icon: require('../../assets/fees icon.png'),
+    filledIcon: require('../../assets/fees filled icon.png'),
+  },
+  {
+    key: 'profile',
+    label: 'Profile',
+    icon: require('../../assets/profile icon.png'),
+    filledIcon: require('../../assets/profile filled icon.png'),
+  },
+];
 
 interface BottomTabBarProps {
   currentTab: string;
@@ -14,71 +49,40 @@ interface BottomTabBarProps {
   role?: string;
 }
 
-export default function BottomTabBar({ currentTab, onTabChange, role }: BottomTabBarProps) {
-  const getTabs = (): TabItem[] => {
-    switch (role) {
-      case 'TEACHER':
-        return [
-          { key: 'dashboard', label: 'Home', icon: '🏠' },
-          { key: 'attendance', label: 'Attendance', icon: '📋' },
-          { key: 'timetable', label: 'Schedule', icon: '📅' },
-          { key: 'homework', label: 'Homework', icon: '📝' },
-          { key: 'profile', label: 'Profile', icon: '👤' },
-        ];
-      case 'STUDENT':
-      case 'PARENT':
-        return [
-          { key: 'dashboard', label: 'Home', icon: '🏠' },
-          { key: 'attendance', label: 'Attendance', icon: '📋' },
-          { key: 'timetable', label: 'Schedule', icon: '📅' },
-          { key: 'fees', label: 'Fees', icon: '💳' },
-          { key: 'profile', label: 'Profile', icon: '👤' },
-        ];
-      case 'ACCOUNTANT':
-        return [
-          { key: 'dashboard', label: 'Home', icon: '🏠' },
-          { key: 'fees', label: 'Fees', icon: '💳' },
-          { key: 'students', label: 'Students', icon: '🎓' },
-          { key: 'announcements', label: 'Notices', icon: '📢' },
-          { key: 'profile', label: 'Profile', icon: '👤' },
-        ];
-      case 'SCHOOL_ADMIN':
-      case 'PRINCIPAL':
-      default:
-        return [
-          { key: 'dashboard', label: 'Home', icon: '🏠' },
-          { key: 'students', label: 'Students', icon: '🎓' },
-          { key: 'attendance', label: 'Attendance', icon: '📋' },
-          { key: 'fees', label: 'Fees', icon: '💳' },
-          { key: 'profile', label: 'Profile', icon: '👤' },
-        ];
-    }
-  };
-
-  const tabs = getTabs();
+export default function BottomTabBar({ currentTab, onTabChange }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.container}>
-      <View style={styles.floatingBar}>
-        {tabs.map((tab) => {
+    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+      <View style={styles.navRow}>
+        {TABS.map((tab) => {
           const isActive = currentTab === tab.key;
+          const iconSource = isActive ? tab.filledIcon : tab.icon;
+
           return (
             <TouchableOpacity
               key={tab.key}
-              style={[styles.tabItem, isActive && styles.activeTabItem]}
+              style={styles.tabItem}
               onPress={() => onTabChange(tab.key)}
-              activeOpacity={0.8}
+              activeOpacity={0.7}
             >
-              <Text style={[styles.tabIcon, isActive && styles.activeTabIcon]}>
-                {tab.icon}
-              </Text>
+              <Image
+                source={iconSource}
+                style={[
+                  styles.tabIcon,
+                  { tintColor: isActive ? '#091124' : '#64748B' },
+                ]}
+                resizeMode="contain"
+              />
               <Text
-                style={[styles.tabLabel, isActive && styles.activeTabLabel]}
+                style={[
+                  styles.tabLabel,
+                  isActive ? styles.activeTabLabel : styles.inactiveTabLabel,
+                ]}
                 numberOfLines={1}
               >
                 {tab.label}
               </Text>
-              {isActive && <View style={styles.activeGlowDot} />}
             </TouchableOpacity>
           );
         })}
@@ -89,60 +93,48 @@ export default function BottomTabBar({ currentTab, onTabChange, role }: BottomTa
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.bgDark,
-    paddingHorizontal: 14,
-    paddingBottom: Platform.OS === 'ios' ? 4 : 10,
-    paddingTop: 4,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    paddingTop: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 8,
   },
-  floatingBar: {
+  navRow: {
     flexDirection: 'row',
-    height: 64,
-    backgroundColor: 'rgba(20, 27, 45, 0.96)',
-    borderRadius: 22,
+    height: 52,
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingHorizontal: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    ...shadows.card,
   },
   tabItem: {
     flex: 1,
-    height: 48,
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 14,
-    marginHorizontal: 3,
-  },
-  activeTabItem: {
-    backgroundColor: 'rgba(99, 102, 241, 0.22)',
-    borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.4)',
-    ...shadows.glowPrimary,
+    paddingVertical: 2,
   },
   tabIcon: {
-    fontSize: 18,
-    opacity: 0.65,
-  },
-  activeTabIcon: {
-    fontSize: 19,
-    opacity: 1,
+    width: 25,
+    height: 25,
   },
   tabLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: colors.textSecondary,
-    marginTop: 2,
+    fontFamily: 'PlusJakartaSans-Medium',
+    fontSize: 10.5,
+    marginTop: 3,
+    letterSpacing: -0.2,
   },
   activeTabLabel: {
-    color: colors.textWhite,
+    fontFamily: 'PlusJakartaSans-Bold',
+    color: '#091124',
     fontWeight: '700',
   },
-  activeGlowDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.primaryLight,
-    marginTop: 2,
+  inactiveTabLabel: {
+    fontFamily: 'PlusJakartaSans-Medium',
+    color: '#64748B',
+    fontWeight: '500',
   },
 });

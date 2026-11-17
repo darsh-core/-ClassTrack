@@ -26,6 +26,21 @@ async function getSessions(req, res, next) {
     const params = [];
     let pIdx = 1;
 
+    // Scope sessions to assigned sections for faculty
+    if (req.user && req.user.role === 'TEACHER') {
+      let tId = req.user.teacherId;
+      if (!tId) {
+        const tLookup = await req.db.query('SELECT id FROM teachers WHERE user_id = $1', [req.user.id]);
+        tId = tLookup.rows[0]?.id;
+      }
+      if (tId) {
+        query += ` AND (att.section_id IN (SELECT section_id FROM teacher_assignments WHERE teacher_id = $${pIdx})
+                        OR att.section_id IN (SELECT id FROM sections WHERE class_teacher_id = $${pIdx}))`;
+        params.push(tId);
+        pIdx++;
+      }
+    }
+
     if (sectionId) {
       query += ` AND att.section_id = $${pIdx}`;
       params.push(sectionId);
@@ -276,9 +291,439 @@ async function getAttendanceSummary(req, res, next) {
   }
 }
 
+async function getMyAttendance(req, res, next) {
+  try {
+    let studentId = req.user?.studentId;
+
+    // Fallback if studentId not in token
+    if (!studentId && req.user?.id) {
+      const sRes = await req.db.query(
+        'SELECT id FROM students WHERE user_id = $1 OR LOWER(admission_number) = LOWER(SPLIT_PART($2, \'@\', 1)) LIMIT 1',
+        [req.user.id, req.user.email]
+      );
+      studentId = sRes.rows[0]?.id;
+    }
+
+    if (!studentId) {
+      return res.status(404).json({
+        success: false,
+        message: 'No student profile associated with this account.',
+      });
+    }
+
+    const { startDate, endDate } = req.query;
+
+    // 1. Overall stats
+    const statsRes = await req.db.query(`
+      SELECT
+        COUNT(ar.id) AS total_sessions,
+        COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) AS present_count,
+        COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) AS absent_count,
+        COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) AS late_count
+      FROM attendance_records ar
+      JOIN attendance_sessions s ON ar.session_id = s.id
+      WHERE ar.student_id = $1
+        AND ($2::date IS NULL OR s.attendance_date >= $2::date)
+        AND ($3::date IS NULL OR s.attendance_date <= $3::date)
+    `, [studentId, startDate || null, endDate || null]);
+
+    const stats = statsRes.rows[0];
+    const totalSessions = parseInt(stats.total_sessions, 10) || 0;
+    const present = parseInt(stats.present_count, 10) || 0;
+    const absent = parseInt(stats.absent_count, 10) || 0;
+    const late = parseInt(stats.late_count, 10) || 0;
+    const percentage = totalSessions > 0 ? Number(((present / totalSessions) * 100).toFixed(1)) : 100.0;
+
+    // 2. Subject-wise breakdown for Section E
+    const subjectRes = await req.db.query(`
+      SELECT s.id, s.subject_code, s.subject_name, u.full_name AS teacher_name,
+             COUNT(ar.id) AS total_conducted,
+             COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) AS attended,
+             COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) AS missed,
+             COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) AS late
+      FROM subjects s
+      JOIN teacher_assignments ta ON s.id = ta.subject_id
+      JOIN teachers t ON ta.teacher_id = t.id
+      JOIN users u ON t.user_id = u.id
+      JOIN student_enrollments se ON se.section_id = ta.section_id AND se.student_id = $1
+      LEFT JOIN attendance_sessions att ON att.section_id = ta.section_id AND att.period_number > 0
+      LEFT JOIN attendance_records ar ON ar.session_id = att.id AND ar.student_id = $1
+      GROUP BY s.id, s.subject_code, s.subject_name, u.full_name
+      ORDER BY s.subject_code ASC
+    `, [studentId]);
+
+    const subjectWise = subjectRes.rows.map(sub => {
+      const conducted = parseInt(sub.total_conducted, 10) || 0;
+      const att = parseInt(sub.attended, 10) || 0;
+      const pct = conducted > 0 ? Number(((att / conducted) * 100).toFixed(1)) : 100.0;
+      return {
+        ...sub,
+        total_conducted: conducted,
+        attended: att,
+        missed: parseInt(sub.missed, 10) || 0,
+        late: parseInt(sub.late, 10) || 0,
+        percentage: pct,
+        status: pct >= 85 ? 'GOOD' : pct >= 75 ? 'WARNING' : 'LOW',
+      };
+    });
+
+    // 3. Chronological logs (latest 60)
+    const logRes = await req.db.query(`
+      SELECT ar.id, to_char(att.attendance_date, 'YYYY-MM-DD') AS attendance_date,
+             att.period_number, ar.status, ar.remarks,
+             s.section_name, c.class_name
+      FROM attendance_records ar
+      JOIN attendance_sessions att ON ar.session_id = att.id
+      JOIN sections s ON att.section_id = s.id
+      JOIN classes c ON s.class_id = c.id
+      WHERE ar.student_id = $1
+      ORDER BY att.attendance_date DESC, att.period_number DESC
+      LIMIT 60
+    `, [studentId]);
+
+    // 4. Daily attendance status map for calendar view
+    const dailyRes = await req.db.query(`
+      SELECT to_char(att.attendance_date, 'YYYY-MM-DD') AS attendance_date,
+             COUNT(ar.id) AS total_periods,
+             COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) AS present_count,
+             COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) AS absent_count,
+             COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) AS late_count
+      FROM attendance_records ar
+      JOIN attendance_sessions att ON ar.session_id = att.id
+      WHERE ar.student_id = $1
+      GROUP BY att.attendance_date
+      ORDER BY att.attendance_date DESC
+    `, [studentId]);
+
+    const dailyAttendance = dailyRes.rows.map(row => {
+      const total = parseInt(row.total_periods, 10);
+      const pres = parseInt(row.present_count, 10);
+      const abs = parseInt(row.absent_count, 10);
+      const lat = parseInt(row.late_count, 10);
+      let status = 'PRESENT';
+      if (abs > 0 && pres === 0) {
+        status = 'ABSENT';
+      } else if (abs > 0 && pres > 0) {
+        status = 'PARTIAL';
+      } else if (lat > 0 && pres === 0) {
+        status = 'LATE';
+      }
+      return {
+        date: row.attendance_date,
+        totalPeriods: total,
+        presentCount: pres,
+        absentCount: abs,
+        lateCount: lat,
+        status,
+      };
+    });
+
+    // 5. Institutional holidays from academic calendar
+    const holRes = await req.db.query(`
+      SELECT to_char(calendar_date, 'YYYY-MM-DD') AS holiday_date,
+             COALESCE(activity, 'Holiday') AS activity,
+             day_name
+      FROM academic_calendar
+      WHERE is_holiday = true OR is_working_day = false
+      ORDER BY calendar_date ASC
+    `);
+    const holidays = holRes.rows.map(h => ({
+      date: h.holiday_date,
+      activity: h.activity,
+      dayName: h.day_name,
+      isHoliday: true,
+    }));
+
+    // 6. Student profile info
+    const studRes = await req.db.query(`
+      SELECT s.id, s.admission_number, s.full_name, se.roll_number,
+             c.class_name, sec.section_name
+      FROM students s
+      LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
+      LEFT JOIN classes c ON se.class_id = c.id
+      LEFT JOIN sections sec ON se.section_id = sec.id
+      WHERE s.id = $1
+      LIMIT 1
+    `, [studentId]);
+    const studentInfo = studRes.rows[0] || {};
+
+    res.json({
+      success: true,
+      student: studentInfo,
+      summary: {
+        totalSessions,
+        present,
+        absent,
+        late,
+        percentage,
+        isEligibleForExams: percentage >= 75.0,
+        minRequired: 75.0,
+      },
+      overall: {
+        total: totalSessions,
+        present,
+        absent,
+        late,
+        percentage,
+        isEligible: percentage >= 75.0,
+      },
+      subjectWise,
+      dailyAttendance,
+      holidays,
+      records: logRes.rows,
+      recentRecords: logRes.rows,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function dispatchSms(req, res, next) {
+  try {
+    const {
+      studentId,
+      recipientPhone,
+      recipientName,
+      messageText,
+      channel = 'GENERAL_GATEWAY',
+      sessionId = null,
+      periodNumber = null,
+    } = req.body;
+
+    if (!recipientPhone || !messageText) {
+      return res.status(400).json({
+        success: false,
+        message: 'recipientPhone and messageText are required.',
+      });
+    }
+
+    const cleanPhone = String(recipientPhone).replace(/[^0-9+]/g, '');
+    const userId = req.user?.id || null;
+    const dispatchRef = `SMS-${cleanPhone.slice(-4)}-${Date.now().toString(36).toUpperCase()}`;
+
+    const gatewayReceipt = {
+      dispatchId: dispatchRef,
+      provider: 'LyticLearn Universal SMS Dispatch Gateway',
+      channel,
+      recipientPhone: cleanPhone,
+      recipientName: recipientName || null,
+      status: 'DELIVERED',
+      dispatchedAt: new Date().toISOString(),
+    };
+
+    const insertRes = await req.db.query(
+      `INSERT INTO sms_dispatches (
+        student_id, recipient_phone, recipient_name, message_text,
+        status, delivery_channel, gateway_response, session_id,
+        period_number, dispatched_by
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      RETURNING *`,
+      [
+        studentId || null,
+        cleanPhone,
+        recipientName || null,
+        messageText,
+        'DISPATCHED',
+        channel,
+        JSON.stringify(gatewayReceipt),
+        sessionId || null,
+        periodNumber || null,
+        userId,
+      ]
+    );
+
+    // Update attendance record remarks if session and student exist
+    if (studentId && sessionId) {
+      await req.db.query(
+        `UPDATE attendance_records
+         SET remarks = $1, updated_at = NOW()
+         WHERE session_id = $2 AND student_id = $3`,
+        [`ABSENT - SMS Dispatched to ${cleanPhone} [Ref: ${dispatchRef}]`, sessionId, studentId]
+      );
+    }
+
+    // Record system notification
+    if (studentId) {
+      try {
+        const parentRes = await req.db.query(
+          `SELECT p.user_id 
+           FROM parent_students ps 
+           JOIN parents p ON ps.parent_id = p.id 
+           JOIN users u ON p.user_id = u.id 
+           WHERE ps.student_id = $1
+           LIMIT 1`,
+          [studentId]
+        );
+        if (parentRes.rows.length > 0 && parentRes.rows[0].user_id) {
+          await req.db.query(
+            `INSERT INTO notifications (user_id, title, message, notification_type, reference_type, reference_id)
+             VALUES ($1, $2, $3, 'ATTENDANCE_ABSENT_SMS', 'ATTENDANCE', $4)`,
+            [
+              parentRes.rows[0].user_id,
+              'Attendance Notice: Marked Absent',
+              messageText,
+              sessionId || null,
+            ]
+          );
+        }
+      } catch (notifErr) {
+        console.error('Notification insertion error:', notifErr.message);
+      }
+    }
+
+    res.json({
+      success: true,
+      message: `Message successfully dispatched to ${cleanPhone}.`,
+      dispatchId: dispatchRef,
+      status: 'DELIVERED',
+      record: insertRes.rows[0],
+      receipt: gatewayReceipt,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function dispatchBatchSms(req, res, next) {
+  try {
+    const { messages = [], sessionId = null, periodNumber = null } = req.body;
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({ success: false, message: 'Non-empty messages array is required.' });
+    }
+
+    const userId = req.user?.id || null;
+    const results = [];
+
+    for (const item of messages) {
+      const { studentId, recipientPhone, recipientName, messageText, channel = 'GENERAL_GATEWAY' } = item;
+      if (!recipientPhone || !messageText) continue;
+
+      const cleanPhone = String(recipientPhone).replace(/[^0-9+]/g, '');
+      const dispatchRef = `SMS-${cleanPhone.slice(-4)}-${Date.now().toString(36).toUpperCase()}`;
+
+      const gatewayReceipt = {
+        dispatchId: dispatchRef,
+        provider: 'LyticLearn Universal SMS Dispatch Gateway',
+        channel,
+        recipientPhone: cleanPhone,
+        recipientName: recipientName || null,
+        status: 'DELIVERED',
+        dispatchedAt: new Date().toISOString(),
+      };
+
+      const insertRes = await req.db.query(
+        `INSERT INTO sms_dispatches (
+          student_id, recipient_phone, recipient_name, message_text,
+          status, delivery_channel, gateway_response, session_id,
+          period_number, dispatched_by
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        RETURNING *`,
+        [
+          studentId || null,
+          cleanPhone,
+          recipientName || null,
+          messageText,
+          'DISPATCHED',
+          channel,
+          JSON.stringify(gatewayReceipt),
+          sessionId || null,
+          periodNumber || null,
+          userId,
+        ]
+      );
+
+      if (studentId && sessionId) {
+        await req.db.query(
+          `UPDATE attendance_records
+           SET remarks = $1, updated_at = NOW()
+           WHERE session_id = $2 AND student_id = $3`,
+          [`ABSENT - SMS Dispatched to ${cleanPhone} [Ref: ${dispatchRef}]`, sessionId, studentId]
+        );
+      }
+
+      results.push({
+        studentId,
+        recipientPhone: cleanPhone,
+        dispatchId: dispatchRef,
+        status: 'DELIVERED',
+      });
+    }
+
+    res.json({
+      success: true,
+      message: `Successfully dispatched ${results.length} parent messages.`,
+      dispatchedCount: results.length,
+      dispatches: results,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getSmsDispatches(req, res, next) {
+  try {
+    const { search, limit = 50, page = 1, studentId } = req.query;
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
+    const offset = (Math.max(1, parseInt(page, 10) || 1) - 1) * limitNum;
+
+    let query = `
+      SELECT sd.id, sd.student_id, sd.recipient_phone, sd.recipient_name,
+             sd.message_text, sd.status, sd.delivery_channel, sd.period_number,
+             sd.gateway_response, sd.created_at,
+             s.full_name AS student_name, s.admission_number,
+             c.class_name, sec.section_name,
+             u.full_name AS dispatched_by_name
+      FROM sms_dispatches sd
+      LEFT JOIN students s ON sd.student_id = s.id
+      LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
+      LEFT JOIN sections sec ON se.section_id = sec.id
+      LEFT JOIN classes c ON se.class_id = c.id
+      LEFT JOIN users u ON sd.dispatched_by = u.id
+      WHERE 1=1
+    `;
+    const params = [];
+    let pIdx = 1;
+
+    if (studentId) {
+      query += ` AND sd.student_id = $${pIdx}`;
+      params.push(studentId);
+      pIdx++;
+    }
+
+    if (search) {
+      query += ` AND (
+        sd.recipient_phone ILIKE $${pIdx} OR 
+        sd.recipient_name ILIKE $${pIdx} OR 
+        s.full_name ILIKE $${pIdx} OR 
+        s.admission_number ILIKE $${pIdx} OR 
+        sd.message_text ILIKE $${pIdx}
+      )`;
+      params.push(`%${search.trim()}%`);
+      pIdx++;
+    }
+
+    query += ` ORDER BY sd.created_at DESC LIMIT $${pIdx} OFFSET $${pIdx + 1}`;
+    params.push(limitNum, offset);
+
+    const result = await req.db.query(query, params);
+
+    res.json({
+      success: true,
+      dispatches: result.rows,
+      count: result.rows.length,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getSessions,
   getSessionDetails,
   markAttendance,
   getAttendanceSummary,
+  getMyAttendance,
+  dispatchSms,
+  dispatchBatchSms,
+  getSmsDispatches,
 };

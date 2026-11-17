@@ -1,0 +1,152 @@
+Date,Day,Working Day Count,Day Order,Activities
+01-Dec-2026,Tue,W2,V,
+02-Dec-2026,Wed,W3,I,
+03-Dec-2026,Thu,W4,II,
+04-Dec-2026,Fri,W5,III,
+05-Dec-2026,Sat,W6,IV,
+06-Dec-2026,Sun,,,Holiday
+07-Dec-2026,Mon,W7,V,
+08-Dec-2026,Tue,W8,I,
+09-Dec-2026,Wed,W9,II,
+10-Dec-2026,Thu,W10,III,
+11-Dec-2026,Fri,W11,IV,
+12-Dec-2026,Sat,W12,V,
+13-Dec-2026,Sun,,,Holiday
+14-Dec-2026,Mon,W13,I,
+15-Dec-2026,Tue,W14,II,
+16-Dec-2026,Wed,W15,III,
+17-Dec-2026,Thu,W16,IV,
+18-Dec-2026,Fri,W17,V,
+19-Dec-2026,Sat,W18,I,
+20-Dec-2026,Sun,,,Holiday
+21-Dec-2026,Mon,W19,II,
+22-Dec-2026,Tue,W20,III,
+23-Dec-2026,Wed,W21,IV,
+24-Dec-2026,Thu,W22,V,
+25-Dec-2026,Fri,,,Christmas
+26-Dec-2026,Sat,W23,I,
+27-Dec-2026,Sun,,,Holiday
+28-Dec-2026,Mon,W24,II,
+29-Dec-2026,Tue,W25,III,
+30-Dec-2026,Wed,W26,IV,
+31-Dec-2026,Thu,,,Holiday
+01-Jan-2027,Fri,,,Holiday
+02-Jan-2027,Sat,,,Holiday
+03-Jan-2027,Sun,,,Holiday
+04-Jan-2027,Mon,,,Classes Suspended
+05-Jan-2027,Tue,,,Classes Suspended
+06-Jan-2027,Wed,,,Classes Suspended
+07-Jan-2027,Thu,,,Classes Suspended
+08-Jan-2027,Fri,,,Classes Suspended
+09-Jan-2027,Sat,,,Holiday
+10-Jan-2027,Sun,,,Holiday
+11-Jan-2027,Mon,,,Classes Suspended
+12-Jan-2027,Tue,,,Classes Suspended
+13-Jan-2027,Wed,,,Classes Suspended
+14-Jan-2027,Thu,,,Classes Suspended
+15-Jan-2027,Fri,,,Pongal
+16-Jan-2027,Sat,,,Uzhavar Thirunal
+17-Jan-2027,Sun,,,Holiday
+18-Jan-2027,Mon,W27,V,
+19-Jan-2027,Tue,W28,I,
+20-Jan-2027,Wed,W29,II,
+21-Jan-2027,Thu,W30,III,
+22-Jan-2027,Fri,,,Thai Poosam
+23-Jan-2027,Sat,W31,IV,
+24-Jan-2027,Sun,,,Holiday
+25-Jan-2027,Mon,W32,V,
+26-Jan-2027,Tue,,,Republic Day
+27-Jan-2027,Wed,W33,I,
+28-Jan-2027,Thu,W34,II,
+29-Jan-2027,Fri,W35,III,
+30-Jan-2027,Sat,W36,IV,
+31-Jan-2027,Sun,,,Holiday
+01-Feb-2027,Mon,W37,V,
+02-Feb-2027,Tue,W38,I,
+03-Feb-2027,Wed,W39,II,
+04-Feb-2027,Thu,W40,III,
+05-Feb-2027,Fri,W41,IV,
+06-Feb-2027,Sat,W42,V,
+07-Feb-2027,Sun,,,Holiday
+08-Feb-2027,Mon,W43,I,
+09-Feb-2027,Tue,W44,II,
+10-Feb-2027,Wed,W45,III,
+11-Feb-2027,Thu,W46,IV,
+12-Feb-2027,Fri,W47,V,
+13-Feb-2027,Sat,W48,I,
+14-Feb-2027,Sun,,,Holiday
+15-Feb-2027,Mon,W49,II,
+16-Feb-2027,Tue,W50,III,
+17-Feb-2027,Wed,W51,IV,
+18-Feb-2027,Thu,W52,V,
+19-Feb-2027,Fri,W53,I,
+20-Feb-2027,Sat,W54,II,
+21-Feb-2027,Sun,,,Holiday
+22-Feb-2027,Mon,W55,III,
+23-Feb-2027,Tue,W56,IV,
+24-Feb-2027,Wed,W57,V,
+25-Feb-2027,Thu,W58,I,
+26-Feb-2027,Fri,W59,II,
+27-Feb-2027,Sat,W60,III,
+28-Feb-2027,Sun,,,Holiday
+01-Mar-2027,Mon,W61,IV,
+02-Mar-2027,Tue,W62,V,
+03-Mar-2027,Wed,W63,I,
+04-Mar-2027,Thu,W64,II,
+05-Mar-2027,Fri,W65,III,
+06-Mar-2027,Sat,W66,IV,
+07-Mar-2027,Sun,,,Holiday
+08-Mar-2027,Mon,W67,V,
+09-Mar-2027,Tue,W68,I,
+10-Mar-2027,Wed,,,Ramzan
+11-Mar-2027,Thu,W69,II,
+12-Mar-2027,Fri,W70,III,
+13-Mar-2027,Sat,W71,IV,
+14-Mar-2027,Sun,,,Holiday
+15-Mar-2027,Mon,W72,V,
+16-Mar-2027,Tue,W73,I,
+17-Mar-2027,Wed,W74,II,
+18-Mar-2027,Thu,W75,III,
+19-Mar-2027,Fri,W76,IV,
+20-Mar-2027,Sat,W77,V,
+21-Mar-2027,Sun,,,Holiday
+22-Mar-2027,Mon,W78,I,
+23-Mar-2027,Tue,W79,II,
+24-Mar-2027,Wed,W80,III,
+25-Mar-2027,Thu,W81,IV,
+26-Mar-2027,Fri,,,Good Friday
+27-Mar-2027,Sat,W82,V,
+28-Mar-2027,Sun,,,Holiday
+29-Mar-2027,Mon,W83,I,
+30-Mar-2027,Tue,W84,II,
+31-Mar-2027,Wed,W85,III,
+01-Apr-2027,Thu,W86,,End Semester Practical Examinations
+02-Apr-2027,Fri,W87,,End Semester Practical Examinations
+03-Apr-2027,Sat,W88,,
+04-Apr-2027,Sun,,,Holiday
+05-Apr-2027,Mon,W89,,
+06-Apr-2027,Tue,W90,,
+07-Apr-2027,Wed,,,Telugu New Year
+08-Apr-2027,Thu,W91,,
+09-Apr-2027,Fri,W92,,
+10-Apr-2027,Sat,W93,,
+11-Apr-2027,Sun,,,Holiday
+12-Apr-2027,Mon,W94,,End Semester Theory Begins
+13-Apr-2027,Tue,W95,,
+14-Apr-2027,Wed,,,Tamil New Year
+15-Apr-2027,Thu,W96,,
+16-Apr-2027,Fri,W97,,
+17-Apr-2027,Sat,W98,,
+18-Apr-2027,Sun,,,Holiday
+19-Apr-2027,Mon,,,Mahavir Jayanti
+20-Apr-2027,Tue,W99,,
+21-Apr-2027,Wed,W100,,
+22-Apr-2027,Thu,W101,,
+23-Apr-2027,Fri,W102,,
+24-Apr-2027,Sat,W103,,
+25-Apr-2027,Sun,,,Holiday
+26-Apr-2027,Mon,W104,,
+27-Apr-2027,Tue,W105,,
+28-Apr-2027,Wed,W106,,End Semester Theory Ends
+29-Apr-2027,Thu,,,
+30-Apr-2027,Fri,,,

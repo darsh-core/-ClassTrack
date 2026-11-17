@@ -23,6 +23,13 @@ import Leaves from './pages/Leaves';
 import Announcements from './pages/Announcements';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
+import FacultyAttendance from './pages/FacultyAttendance';
+import StudentRoster from './pages/StudentRoster';
+import Results from './pages/Results';
+import AcademicCalendar from './pages/AcademicCalendar';
+import Notifications from './pages/Notifications';
+import Classroom from './pages/Classroom';
+import StudentProfile from './pages/StudentProfile';
 
 function ProtectedRoute({ children, allowedRoles }) {
   const { isAuthenticated, loading, role } = useAuth();
@@ -110,8 +117,12 @@ export default function App() {
             <Route path="teachers" element={<Teachers />} />
             <Route path="academics" element={<Academics />} />
             <Route path="attendance" element={<Attendance />} />
+            <Route path="faculty-attendance" element={<FacultyAttendance />} />
+            <Route path="student-roster" element={<StudentRoster />} />
             <Route path="timetable" element={<Timetable />} />
+            <Route path="calendar" element={<AcademicCalendar />} />
             <Route path="examinations" element={<Examinations />} />
+            <Route path="results" element={<Results />} />
             <Route path="homework" element={<Homework />} />
             <Route path="fees" element={<Fees />} />
             <Route path="parents" element={<Parents />} />
@@ -119,6 +130,9 @@ export default function App() {
             <Route path="announcements" element={<Announcements />} />
             <Route path="reports" element={<Reports />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="classroom" element={<Classroom />} />
+            <Route path="profile" element={<StudentProfile />} />
+            <Route path="notifications" element={<Notifications />} />
           </Route>
 
           {/* Catch-all */}

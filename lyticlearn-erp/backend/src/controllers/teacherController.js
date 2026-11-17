@@ -21,6 +21,20 @@ async function getTeachers(req, res, next) {
     const params = [];
     let paramIndex = 1;
 
+    // Requirement: "other faculty's details should not show in one teacher's login"
+    if (req.user.role === 'TEACHER') {
+      let tId = req.user.teacherId;
+      if (!tId) {
+        const tLookup = await req.db.query('SELECT id FROM teachers WHERE user_id = $1', [req.user.id]);
+        tId = tLookup.rows[0]?.id;
+      }
+      if (tId) {
+        query += ` AND t.id = $${paramIndex}`;
+        params.push(tId);
+        paramIndex++;
+      }
+    }
+
     if (department) {
       query += ` AND t.department ILIKE $${paramIndex}`;
       params.push(`%${department.trim()}%`);
@@ -46,6 +60,21 @@ async function getTeachers(req, res, next) {
 async function getTeacherById(req, res, next) {
   try {
     const { id } = req.params;
+
+    // Requirement: "other faculty's details should not show in one teacher's login"
+    if (req.user.role === 'TEACHER') {
+      let tId = req.user.teacherId;
+      if (!tId) {
+        const tLookup = await req.db.query('SELECT id FROM teachers WHERE user_id = $1', [req.user.id]);
+        tId = tLookup.rows[0]?.id;
+      }
+      if (tId && id !== tId) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access Restricted: You are only permitted to view your own faculty profile.',
+        });
+      }
+    }
 
     const query = `
       SELECT t.id, t.user_id, t.employee_number, t.department, t.joining_date, t.status,

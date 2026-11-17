@@ -8,6 +8,8 @@ const {
   createSection,
   getSubjects,
   createSubject,
+  getAcademicCalendar,
+  getCalendarEvents,
 } = require('../controllers/academicController');
 const { authenticate } = require('../middleware/authenticate');
 const { authorize } = require('../middleware/authorize');
@@ -32,5 +34,9 @@ router.post('/sections', authorize(['SCHOOL_ADMIN', 'PRINCIPAL']), createSection
 // Subjects
 router.get('/subjects', getSubjects);
 router.post('/subjects', authorize(['SCHOOL_ADMIN', 'PRINCIPAL']), createSubject);
+
+// Academic Calendar & Events
+router.get('/calendar', getAcademicCalendar);
+router.get('/calendar-events', getCalendarEvents);
 
 module.exports = router;

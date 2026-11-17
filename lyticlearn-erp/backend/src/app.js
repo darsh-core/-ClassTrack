@@ -18,6 +18,7 @@ const announcementRoutes = require('./routes/announcements');
 const dashboardRoutes = require('./routes/dashboard');
 const settingsRoutes = require('./routes/settings');
 const reportRoutes = require('./routes/reports');
+const classroomRoutes = require('./routes/classroom');
 
 const { errorHandler } = require('./middleware/errorHandler');
 const { mainPool, templatePool } = require('./config/database');
@@ -29,26 +30,6 @@ app.use(cors());
 app.use(express.json());
 
 // Public endpoints
-app.use('/api', registrationRoutes);
-app.use('/api/auth', authRoutes);
-
-// Protected ERP module routes
-app.use('/api/academics', academicsRoutes);
-app.use('/api', academicsRoutes); // Aliases: /api/classes, /api/sections, /api/subjects, /api/academic-years
-app.use('/api/students', studentRoutes);
-app.use('/api/teachers', teacherRoutes);
-app.use('/api/attendance', attendanceRoutes);
-app.use('/api/timetable', timetableRoutes);
-app.use('/api/examinations', examinationRoutes);
-app.use('/api/homework', homeworkRoutes);
-app.use('/api/fees', feeRoutes);
-app.use('/api/parents', parentRoutes);
-app.use('/api/leaves', leaveRoutes);
-app.use('/api/announcements', announcementRoutes);
-app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/settings', settingsRoutes);
-app.use('/api/reports', reportRoutes);
-
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
@@ -82,6 +63,29 @@ app.get('/api/db-check', async (req, res) => {
     });
   }
 });
+
+app.use('/api', registrationRoutes);
+app.use('/api/auth', authRoutes);
+
+// Protected ERP module routes
+app.use('/api/academics', academicsRoutes);
+app.use('/api/students', studentRoutes);
+app.use('/api/teachers', teacherRoutes);
+app.use('/api/attendance', attendanceRoutes);
+app.use('/api/timetable', timetableRoutes);
+app.use('/api/examinations', examinationRoutes);
+app.use('/api/homework', homeworkRoutes);
+app.use('/api/fees', feeRoutes);
+app.use('/api/parents', parentRoutes);
+app.use('/api/leaves', leaveRoutes);
+app.use('/api/announcements', announcementRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/settings', settingsRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/classroom', classroomRoutes);
+
+// Mount academics router for /api/classes, /api/sections, /api/subjects, /api/academic-years
+app.use('/api', academicsRoutes);
 
 // Centralized error handling
 app.use(errorHandler);

@@ -7,26 +7,18 @@ import {
   StyleSheet,
   ActivityIndicator,
   ScrollView,
-  Alert,
   Image,
   StatusBar,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import { DEFAULT_API_URLS } from '../config/apiConfig';
 import { colors, shadows } from '../theme/theme';
 
-export default function LoginScreen({
-  onBackToOnboarding,
-}: {
-  onBackToOnboarding?: () => void;
-}) {
-  const { login, loading, apiUrl, updateApiUrl } = useAuth();
+export default function LoginScreen() {
+  const { login, loading } = useAuth();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [instituteCode, setInstituteCode] = useState('VIVIDARSH001');
-  const [serverUrl, setServerUrl] = useState(apiUrl);
-  const [showServerConfig, setShowServerConfig] = useState(false);
+  const [email, setEmail] = useState('hod.it@skct.edu.in');
+  const [password, setPassword] = useState('Admin@Lytic2026!');
+  const [instituteCode, setInstituteCode] = useState('SKCT26');
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleLogin = async () => {
@@ -36,31 +28,11 @@ export default function LoginScreen({
     }
     setErrorMessage('');
     try {
-      await login(email.trim(), password, instituteCode.trim());
+      const cleanCode = (instituteCode.trim().split(' ')[0] || 'SKCT26').replace(/rr/g, '');
+      await login(email.trim(), password, cleanCode || 'SKCT26');
     } catch (err: any) {
       setErrorMessage(err.message || 'Login failed. Check server connection.');
     }
-  };
-
-  const handleQuickFill = (role: 'admin' | 'teacher' | 'parent') => {
-    if (role === 'admin') {
-      setEmail('vividarshadmin@example.com');
-      setPassword('Admin@Lytic2026!');
-    } else if (role === 'teacher') {
-      setEmail('teacher.sharma@example.com');
-      setPassword('Admin@Lytic2026!');
-    } else if (role === 'parent') {
-      setEmail('parent.patel@example.com');
-      setPassword('Admin@Lytic2026!');
-    }
-    setInstituteCode('VIVIDARSH001');
-    setErrorMessage('');
-  };
-
-  const saveServerUrl = () => {
-    updateApiUrl(serverUrl);
-    Alert.alert('Server Configured', `API URL set to: ${serverUrl}`);
-    setShowServerConfig(false);
   };
 
   return (
@@ -69,7 +41,7 @@ export default function LoginScreen({
       contentContainerStyle={styles.scrollContent}
       keyboardShouldPersistTaps="handled"
     >
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.card}>
         {/* Logo Header */}
@@ -82,32 +54,49 @@ export default function LoginScreen({
           <Text style={styles.portalSub}>Institutional Multi-Tenant Portal</Text>
         </View>
 
-        {/* Quick Demo Switcher Chips */}
-        <View style={styles.quickFillContainer}>
-          <Text style={styles.quickFillTitle}>Quick Sign-In As:</Text>
-          <View style={styles.quickFillRow}>
-            <TouchableOpacity
-              style={styles.quickChip}
-              onPress={() => handleQuickFill('admin')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.quickChipText}>👑 Admin</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.quickChip}
-              onPress={() => handleQuickFill('teacher')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.quickChipText}>👩‍🏫 Teacher</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.quickChip}
-              onPress={() => handleQuickFill('parent')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.quickChipText}>👨‍👧 Parent</Text>
-            </TouchableOpacity>
-          </View>
+        {/* Quick Demo Switchers */}
+        <View style={styles.presetsRow}>
+          <TouchableOpacity
+            style={[styles.presetChip, instituteCode === 'SKCT26' && email.includes('hod') && styles.presetChipActive]}
+            onPress={() => {
+              setInstituteCode('SKCT26');
+              setEmail('hod.it@skct.edu.in');
+              setPassword('Admin@Lytic2026!');
+            }}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.presetText, instituteCode === 'SKCT26' && email.includes('hod') && styles.presetTextActive]}>
+              SKCT HOD
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.presetChip, instituteCode === 'SKCT26' && email.includes('admin') && styles.presetChipActive]}
+            onPress={() => {
+              setInstituteCode('SKCT26');
+              setEmail('admin@skct.edu.in');
+              setPassword('Admin@Lytic2026!');
+            }}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.presetText, instituteCode === 'SKCT26' && email.includes('admin') && styles.presetTextActive]}>
+              SKCT Admin
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.presetChip, instituteCode === 'VIVIDARSH001' && styles.presetChipActive]}
+            onPress={() => {
+              setInstituteCode('VIVIDARSH001');
+              setEmail('balatreasury@gmail.com');
+              setPassword('Admin@Lytic2026!');
+            }}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.presetText, instituteCode === 'VIVIDARSH001' && styles.presetTextActive]}>
+              ViviDarsh
+            </Text>
+          </TouchableOpacity>
         </View>
 
         {errorMessage ? (
@@ -125,7 +114,7 @@ export default function LoginScreen({
             onChangeText={setInstituteCode}
             autoCapitalize="characters"
             placeholder="VIVIDARSH001"
-            placeholderTextColor="#64748B"
+            placeholderTextColor="#94A3B8"
           />
         </View>
 
@@ -138,7 +127,7 @@ export default function LoginScreen({
             keyboardType="email-address"
             autoCapitalize="none"
             placeholder="name@school.edu"
-            placeholderTextColor="#64748B"
+            placeholderTextColor="#94A3B8"
           />
         </View>
 
@@ -150,7 +139,7 @@ export default function LoginScreen({
             onChangeText={setPassword}
             secureTextEntry
             placeholder="••••••••••••"
-            placeholderTextColor="#64748B"
+            placeholderTextColor="#94A3B8"
           />
         </View>
 
@@ -167,58 +156,6 @@ export default function LoginScreen({
             <Text style={styles.loginBtnText}>Sign In to Workspace →</Text>
           )}
         </TouchableOpacity>
-
-        {onBackToOnboarding && (
-          <TouchableOpacity
-            style={styles.backToOnboarding}
-            onPress={onBackToOnboarding}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.backToOnboardingText}>← View Onboarding Intro</Text>
-          </TouchableOpacity>
-        )}
-
-        {/* Server Config Toggle */}
-        <TouchableOpacity
-          style={styles.serverToggle}
-          onPress={() => setShowServerConfig(!showServerConfig)}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.serverToggleText}>
-            ⚙️ Server Connection: <Text style={{ color: colors.accentSky }}>{apiUrl}</Text>
-          </Text>
-        </TouchableOpacity>
-
-        {showServerConfig && (
-          <View style={styles.serverBox}>
-            <Text style={styles.label}>API Base URL (LAN or Emulator):</Text>
-            <TextInput
-              style={styles.input}
-              value={serverUrl}
-              onChangeText={setServerUrl}
-              autoCapitalize="none"
-              placeholder="http://192.168.1.6:5001/api"
-              placeholderTextColor="#64748B"
-            />
-            <View style={styles.quickUrlRow}>
-              <TouchableOpacity
-                style={styles.quickUrlBtn}
-                onPress={() => setServerUrl(DEFAULT_API_URLS.PHYSICAL_LAN)}
-              >
-                <Text style={styles.quickUrlText}>Physical LAN (192.168.1.6)</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.quickUrlBtn}
-                onPress={() => setServerUrl(DEFAULT_API_URLS.EMULATOR)}
-              >
-                <Text style={styles.quickUrlText}>Emulator (10.0.2.2)</Text>
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity style={styles.saveUrlBtn} onPress={saveServerUrl}>
-              <Text style={styles.saveUrlBtnText}>Save & Apply URL</Text>
-            </TouchableOpacity>
-          </View>
-        )}
       </View>
     </ScrollView>
   );
@@ -227,7 +164,7 @@ export default function LoginScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgDark,
+    backgroundColor: colors.bgLight,
   },
   scrollContent: {
     flexGrow: 1,
@@ -236,16 +173,16 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
   },
   card: {
-    backgroundColor: colors.bgCard,
+    backgroundColor: '#FFFFFF',
     borderRadius: 24,
     padding: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: colors.border,
     ...shadows.card,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 24,
   },
   logoImage: {
     width: 220,
@@ -257,39 +194,32 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     letterSpacing: 0.4,
   },
-  quickFillContainer: {
-    marginBottom: 16,
-    padding: 12,
-    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  quickFillTitle: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.textMuted,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  quickFillRow: {
+  presetsRow: {
     flexDirection: 'row',
     gap: 8,
+    marginBottom: 18,
+    justifyContent: 'center',
   },
-  quickChip: {
-    flex: 1,
-    backgroundColor: 'rgba(99, 102, 241, 0.12)',
-    paddingVertical: 8,
-    borderRadius: 10,
-    alignItems: 'center',
+  presetChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: '#F1F5F9',
     borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.25)',
+    borderColor: '#CBD5E1',
   },
-  quickChipText: {
-    fontSize: 12,
+  presetChipActive: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#3B82F6',
+  },
+  presetText: {
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 11.5,
+    color: '#475569',
     fontWeight: '700',
-    color: colors.textPrimary,
+  },
+  presetTextActive: {
+    color: '#1D4ED8',
   },
   errorBox: {
     backgroundColor: colors.dangerBg,
@@ -297,16 +227,16 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: 'rgba(244, 63, 94, 0.3)',
+    borderColor: '#FECDD3',
   },
   errorText: {
     color: colors.dangerText,
     fontSize: 12,
     lineHeight: 16,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   inputGroup: {
-    marginBottom: 14,
+    marginBottom: 16,
   },
   label: {
     fontSize: 12,
@@ -318,12 +248,12 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: colors.bgInput,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: colors.border,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14,
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   loginBtn: {
     backgroundColor: colors.primary,
@@ -331,7 +261,7 @@ const styles = StyleSheet.create({
     height: 50,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 10,
+    marginTop: 12,
     ...shadows.glowPrimary,
   },
   loginBtnText: {
@@ -339,63 +269,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0.3,
-  },
-  backToOnboarding: {
-    marginTop: 16,
-    alignItems: 'center',
-    paddingVertical: 6,
-  },
-  backToOnboardingText: {
-    color: colors.primaryLight,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  serverToggle: {
-    marginTop: 18,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    alignItems: 'center',
-  },
-  serverToggleText: {
-    fontSize: 11,
-    color: colors.textMuted,
-  },
-  serverBox: {
-    marginTop: 12,
-    padding: 14,
-    backgroundColor: colors.bgInput,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  quickUrlRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 8,
-    marginBottom: 12,
-  },
-  quickUrlBtn: {
-    flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    paddingVertical: 8,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  quickUrlText: {
-    fontSize: 11,
-    color: colors.textSecondary,
-    fontWeight: '600',
-  },
-  saveUrlBtn: {
-    backgroundColor: colors.accentCyan,
-    borderRadius: 10,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  saveUrlBtnText: {
-    color: '#000000',
-    fontWeight: '700',
-    fontSize: 13,
   },
 });

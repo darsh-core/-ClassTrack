@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { Bell, LogOut, Menu, User, CheckCircle } from 'lucide-react';
 
 export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -178,7 +180,12 @@ export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
         </div>
 
         {/* User Profile */}
-        <div className="user-profile-btn">
+        <div
+          className="user-profile-btn"
+          style={{ cursor: 'pointer' }}
+          onClick={() => navigate(user?.role === 'STUDENT' ? '/profile' : '/settings')}
+          title="View Profile Dossier"
+        >
           <div className="user-avatar">{initials}</div>
           <div className="user-details">
             <div className="user-name">{user?.fullName || 'User'}</div>

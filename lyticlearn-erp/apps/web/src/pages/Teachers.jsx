@@ -8,8 +8,9 @@ import Modal from '../components/common/Modal';
 import { Plus, Search, BookOpen, Trash2, Users } from 'lucide-react';
 
 export default function Teachers() {
-  const { hasRole } = useAuth();
+  const { user, hasRole } = useAuth();
   const canEdit = hasRole(['SCHOOL_ADMIN', 'PRINCIPAL']);
+  const isTeacher = user?.role === 'TEACHER';
 
   const [teachers, setTeachers] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -159,9 +160,13 @@ export default function Teachers() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <h2 style={{ fontSize: 20, fontWeight: 700 }}>Faculty & Teachers</h2>
+          <h2 style={{ fontSize: 20, fontWeight: 700 }}>
+            {isTeacher ? 'My Faculty Profile & Allocations' : 'Faculty & Teachers'}
+          </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
-            Manage instructors, subject specializations, and class assignments
+            {isTeacher
+              ? 'Institutional faculty record, department appointment, and teaching assignments'
+              : 'Manage instructors, subject specializations, and class assignments'}
           </p>
         </div>
         {canEdit && (
@@ -188,21 +193,23 @@ export default function Teachers() {
 
       <ErrorMessage message={error} />
 
-      <div className="card" style={{ marginBottom: 20 }}>
-        <div className="card-body" style={{ padding: '16px 20px' }}>
-          <div style={{ position: 'relative', maxWidth: 360 }}>
-            <Search size={16} style={{ position: 'absolute', left: 12, top: 11, color: 'var(--text-muted)' }} />
-            <input
-              type="text"
-              className="form-control"
-              style={{ paddingLeft: 36 }}
-              placeholder="Search faculty by name, employee code..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+      {!isTeacher && (
+        <div className="card" style={{ marginBottom: 20 }}>
+          <div className="card-body" style={{ padding: '16px 20px' }}>
+            <div style={{ position: 'relative', maxWidth: 360 }}>
+              <Search size={16} style={{ position: 'absolute', left: 12, top: 11, color: 'var(--text-muted)' }} />
+              <input
+                type="text"
+                className="form-control"
+                style={{ paddingLeft: 36 }}
+                placeholder="Search faculty by name, employee code..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="card">
         <div className="card-body" style={{ padding: 0 }}>

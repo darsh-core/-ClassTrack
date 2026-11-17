@@ -22,7 +22,7 @@ interface OnboardingScreenProps {
 export default function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -36,19 +36,6 @@ export default function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
             style={styles.onboardingImage}
             resizeMode="contain"
           />
-        </View>
-
-        {/* Feature Highlights Pills */}
-        <View style={styles.pillsRow}>
-          <View style={styles.pill}>
-            <Text style={styles.pillText}>🎓 Smart SIS</Text>
-          </View>
-          <View style={styles.pill}>
-            <Text style={styles.pillText}>📋 Live Attendance</Text>
-          </View>
-          <View style={styles.pill}>
-            <Text style={styles.pillText}>💳 Digital Fees</Text>
-          </View>
         </View>
 
         {/* Action Button positioned directly under the graphic */}
@@ -67,10 +54,6 @@ export default function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
               <Text style={styles.actionButtonArrow}>→</Text>
             </ImageBackground>
           </TouchableOpacity>
-
-          <Text style={styles.footerNote}>
-            Multi-Tenant Institutional ERP SaaS • Powered by Lytic
-          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -80,56 +63,36 @@ export default function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgDark,
+    backgroundColor: '#FFFFFF',
   },
   scrollContent: {
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: 8,
-    paddingBottom: 32,
+    paddingBottom: 28,
   },
   imageContainer: {
     width: width,
-    height: height * 0.68,
+    height: height * 0.74,
     alignItems: 'center',
     justifyContent: 'center',
   },
   onboardingImage: {
-    width: '94%',
+    width: '96%',
     height: '100%',
-  },
-  pillsRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 8,
-    marginVertical: 12,
-    paddingHorizontal: 20,
-  },
-  pill: {
-    backgroundColor: 'rgba(99, 102, 241, 0.12)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.25)',
-  },
-  pillText: {
-    color: colors.primaryLight,
-    fontSize: 11,
-    fontWeight: '700',
   },
   actionSection: {
     width: '100%',
     paddingHorizontal: 24,
-    marginTop: 6,
+    marginTop: 12,
     alignItems: 'center',
   },
   actionButtonContainer: {
     width: '100%',
     borderRadius: 16,
     overflow: 'hidden',
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0F172A',
     ...shadows.glowPrimary,
   },
   actionButtonGradient: {
@@ -154,12 +117,5 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     marginLeft: 10,
-  },
-  footerNote: {
-    fontSize: 11,
-    color: colors.textMuted,
-    marginTop: 14,
-    textAlign: 'center',
-    letterSpacing: 0.3,
   },
 });

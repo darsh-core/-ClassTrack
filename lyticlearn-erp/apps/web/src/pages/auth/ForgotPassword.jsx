@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Mail, KeyRound } from 'lucide-react';
-import lyticLogo from '../../assets/lyticlearn.png';
-import classroomBg from '../../assets/classroombackground.jpg';
+import skctLogo from '../../assets/skct_logo.jpeg';
+import skctCampusBg from '../../assets/SKCT-College-background.webp';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -19,7 +19,7 @@ export default function ForgotPassword() {
     <div
       className="auth-page auth-page-signin"
       style={{
-        backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.40) 0%, rgba(15, 23, 42, 0.55) 100%), url(${classroomBg})`,
+        backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.40) 100%), url(${skctCampusBg})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center center',
         backgroundRepeat: 'no-repeat',
@@ -28,17 +28,43 @@ export default function ForgotPassword() {
     >
       <div className="auth-card">
         <div className="auth-header">
-          <img
-            src={lyticLogo}
-            alt="LyticLearn"
-            style={{
-              height: 54,
-              maxWidth: '100%',
-              objectFit: 'contain',
-              margin: '0 auto 12px',
-              display: 'block'
-            }}
-          />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', marginBottom: '10px' }}>
+            <div
+              style={{
+                height: 54,
+                width: 54,
+                borderRadius: 14,
+                backgroundColor: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
+                padding: '4px',
+                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1)',
+                border: '1px solid rgba(255, 255, 255, 0.9)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <img
+                src={skctLogo}
+                alt="SKCT Logo"
+                style={{
+                  height: '100%',
+                  width: '100%',
+                  objectFit: 'contain',
+                }}
+              />
+            </div>
+            <div style={{ textAlign: 'left' }}>
+              <div style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', letterSpacing: '-0.02em' }}>
+                SKCT CLASSTRACK
+              </div>
+              <div style={{ fontSize: '11.5px', color: '#475569', fontStyle: 'italic', fontWeight: '600' }}>
+                "Your Path to Excellence."
+              </div>
+            </div>
+          </div>
           <h2>Reset Password</h2>
           <p>Institutional credential recovery</p>
         </div>
@@ -64,7 +90,7 @@ export default function ForgotPassword() {
                 className="form-control"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@school.edu"
+                placeholder="e.g. 727824tuit001@skct.edu.in"
                 required
               />
             </div>

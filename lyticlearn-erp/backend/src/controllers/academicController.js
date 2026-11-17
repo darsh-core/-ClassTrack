@@ -43,6 +43,12 @@ async function createAcademicYear(req, res, next) {
 async function getClasses(req, res, next) {
   try {
     const { academicYearId } = req.query;
+    let teacherId = req.user?.teacherId;
+    if (!teacherId && req.user?.role === 'TEACHER') {
+      const tRes = await req.db.query('SELECT id FROM teachers WHERE user_id = $1', [req.user.id]);
+      teacherId = tRes.rows[0]?.id;
+    }
+
     let query = `
       SELECT c.id, c.class_name, c.academic_year_id, ay.name AS academic_year_name,
              COUNT(DISTINCT s.id) AS section_count,
@@ -51,11 +57,23 @@ async function getClasses(req, res, next) {
       JOIN academic_years ay ON c.academic_year_id = ay.id
       LEFT JOIN sections s ON c.id = s.class_id
       LEFT JOIN student_enrollments se ON c.id = se.class_id AND se.status = 'ACTIVE'
+      WHERE 1=1
     `;
     const params = [];
+    let pIdx = 1;
+
+    if (req.user?.role === 'TEACHER' && teacherId) {
+      query += ` AND c.id IN (
+        SELECT class_id FROM sections WHERE id IN (SELECT section_id FROM teacher_assignments WHERE teacher_id = $${pIdx}) OR class_teacher_id = $${pIdx}
+      )`;
+      params.push(teacherId);
+      pIdx++;
+    }
+
     if (academicYearId) {
-      query += ` WHERE c.academic_year_id = $1`;
+      query += ` AND c.academic_year_id = $${pIdx}`;
       params.push(academicYearId);
+      pIdx++;
     }
     query += ` GROUP BY c.id, c.class_name, c.academic_year_id, ay.name ORDER BY c.class_name ASC`;
 
@@ -89,6 +107,12 @@ async function createClass(req, res, next) {
 async function getSections(req, res, next) {
   try {
     const { classId } = req.query;
+    let teacherId = req.user?.teacherId;
+    if (!teacherId && req.user?.role === 'TEACHER') {
+      const tRes = await req.db.query('SELECT id FROM teachers WHERE user_id = $1', [req.user.id]);
+      teacherId = tRes.rows[0]?.id;
+    }
+
     let query = `
       SELECT s.id, s.class_id, s.section_name, s.class_teacher_id,
              c.class_name, c.academic_year_id,
@@ -99,11 +123,21 @@ async function getSections(req, res, next) {
       LEFT JOIN teachers t ON s.class_teacher_id = t.id
       LEFT JOIN users u ON t.user_id = u.id
       LEFT JOIN student_enrollments se ON s.id = se.section_id AND se.status = 'ACTIVE'
+      WHERE 1=1
     `;
     const params = [];
+    let pIdx = 1;
+
+    if (req.user?.role === 'TEACHER' && teacherId) {
+      query += ` AND (s.id IN (SELECT section_id FROM teacher_assignments WHERE teacher_id = $${pIdx}) OR s.class_teacher_id = $${pIdx})`;
+      params.push(teacherId);
+      pIdx++;
+    }
+
     if (classId) {
-      query += ` WHERE s.class_id = $1`;
+      query += ` AND s.class_id = $${pIdx}`;
       params.push(classId);
+      pIdx++;
     }
     query += ` GROUP BY s.id, s.class_id, s.section_name, s.class_teacher_id, c.class_name, c.academic_year_id, u.full_name ORDER BY c.class_name, s.section_name ASC`;
 
@@ -167,6 +201,91 @@ async function createSubject(req, res, next) {
   }
 }
 
+async function getAcademicCalendar(req, res, next) {
+  try {
+    const { semester, month, isWorkingDay, isHoliday, isExamDay } = req.query;
+    let query = `
+      SELECT id, academic_year_id, semester, 
+             to_char(calendar_date, 'YYYY-MM-DD') AS calendar_date,
+             day_name, working_day_count, day_order, activity,
+             is_working_day, is_holiday, is_exam_day
+      FROM academic_calendar
+      WHERE 1=1
+    `;
+    const params = [];
+    let pIdx = 1;
+
+    if (semester) {
+      query += ` AND semester = $${pIdx}`;
+      params.push(semester);
+      pIdx++;
+    }
+
+    if (month) {
+      query += ` AND to_char(calendar_date, 'YYYY-MM') = $${pIdx}`;
+      params.push(month);
+      pIdx++;
+    }
+
+    if (isWorkingDay !== undefined) {
+      query += ` AND is_working_day = $${pIdx}`;
+      params.push(isWorkingDay === 'true');
+      pIdx++;
+    }
+
+    if (isHoliday !== undefined) {
+      query += ` AND is_holiday = $${pIdx}`;
+      params.push(isHoliday === 'true');
+      pIdx++;
+    }
+
+    if (isExamDay !== undefined) {
+      query += ` AND is_exam_day = $${pIdx}`;
+      params.push(isExamDay === 'true');
+      pIdx++;
+    }
+
+    query += ` ORDER BY calendar_date ASC`;
+
+    const result = await req.db.query(query, params);
+
+    const summaryRes = await req.db.query(`
+      SELECT 
+        COUNT(*) AS total_days,
+        COUNT(CASE WHEN is_working_day = true THEN 1 END) AS working_days,
+        COUNT(CASE WHEN is_holiday = true THEN 1 END) AS holidays,
+        COUNT(CASE WHEN is_exam_day = true THEN 1 END) AS exam_days,
+        to_char(MIN(calendar_date), 'YYYY-MM-DD') AS start_date,
+        to_char(MAX(calendar_date), 'YYYY-MM-DD') AS end_date
+      FROM academic_calendar
+      ${semester ? "WHERE semester = '" + semester.replace(/'/g, "''") + "'" : ''}
+    `);
+
+    res.json({
+      success: true,
+      calendar: result.rows,
+      summary: summaryRes.rows[0],
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getCalendarEvents(req, res, next) {
+  try {
+    const result = await req.db.query(`
+      SELECT id, title, description, event_type,
+             to_char(start_date, 'YYYY-MM-DD') AS start_date,
+             to_char(end_date, 'YYYY-MM-DD') AS end_date
+      FROM school_calendar_events
+      ORDER BY start_date ASC
+    `);
+    res.json({ success: true, events: result.rows });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getAcademicYears,
   createAcademicYear,
@@ -176,4 +295,6 @@ module.exports = {
   createSection,
   getSubjects,
   createSubject,
+  getAcademicCalendar,
+  getCalendarEvents,
 };

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { mobileApi, setToken as setApiToken } from '../services/mobileApi';
 import { getBaseUrl, setBaseUrl } from '../config/apiConfig';
 
@@ -6,6 +6,7 @@ interface AuthUser {
   id: string;
   email: string;
   fullName: string;
+  phone?: string;
   role: string;
   roleName?: string;
   institute?: {
@@ -13,6 +14,13 @@ interface AuthUser {
     code: string;
     name: string;
   };
+  teacher?: {
+    id: string;
+    employee_number: string;
+    department: string;
+  };
+  parent?: any;
+  children?: any[];
 }
 
 interface AuthContextType {
@@ -32,6 +40,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [apiUrl, setApiUrlState] = useState<string>(getBaseUrl());
+
+  useEffect(() => {
+    setApiToken(token);
+  }, [token]);
 
   const login = async (email: string, password: string, instituteCode = 'VIVIDARSH001') => {
     setLoading(true);

@@ -33,8 +33,16 @@ function authenticate(req, res, next) {
       email: decoded.email,
       fullName: decoded.fullName,
       role: decoded.role,
+      roleName: decoded.roleName,
       instituteId: decoded.instituteId,
       instituteCode: decoded.instituteCode,
+      studentId: decoded.studentId || null,
+      teacherId: decoded.teacherId || null,
+      isClassTutor: decoded.isClassTutor || false,
+      tutoredSectionId: decoded.tutoredSectionId || null,
+      parentId: decoded.parentId || null,
+      sectionId: decoded.sectionId || null,
+      classId: decoded.classId || null,
     };
 
     next();

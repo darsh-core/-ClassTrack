@@ -108,7 +108,7 @@ export default function AnnouncementsScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={colors.primaryLight}
+              tintColor={colors.primary}
             />
           }
           showsVerticalScrollIndicator={false}
@@ -121,7 +121,7 @@ export default function AnnouncementsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgDark,
+    backgroundColor: colors.bgLight,
   },
   header: {
     paddingHorizontal: 18,
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   headerSubtitle: {
     fontSize: 12,
@@ -144,12 +144,12 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: colors.bgCard,
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: colors.border,
     ...shadows.card,
   },
   cardHeader: {
@@ -159,27 +159,27 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   badge: {
-    backgroundColor: 'rgba(99, 102, 241, 0.15)',
+    backgroundColor: colors.primarySubtle,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.25)',
+    borderColor: '#C7D2FE',
   },
   badgeText: {
-    color: colors.primaryLight,
+    color: colors.primary,
     fontSize: 11,
     fontWeight: '700',
   },
   dateText: {
     fontSize: 12,
-    color: colors.textMuted,
+    color: colors.textSecondary,
     fontWeight: '500',
   },
   title: {
     fontSize: 16,
     fontWeight: '800',
-    color: colors.textWhite,
+    color: colors.textPrimary,
     marginBottom: 8,
     letterSpacing: -0.2,
   },
@@ -202,10 +202,12 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   targetClassPill: {
-    backgroundColor: 'rgba(6, 182, 212, 0.12)',
+    backgroundColor: colors.infoBg,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
   },
   targetClassText: {
     fontSize: 10,
@@ -240,11 +242,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   emptySub: {
     fontSize: 12,
-    color: colors.textMuted,
+    color: colors.textSecondary,
     marginTop: 4,
   },
   retryBtn: {

@@ -5,8 +5,10 @@
 
 async function getStudents(req, res, next) {
   try {
-    const { search, classId, sectionId, academicYearId, status, page = 1, limit = 20 } = req.query;
-    const offset = (Math.max(1, parseInt(page)) - 1) * parseInt(limit);
+    const { search, classId, sectionId, academicYearId, status, page = 1, limit } = req.query;
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = limit !== undefined ? parseInt(limit, 10) : 100;
+    const offset = limitNum > 0 ? (pageNum - 1) * limitNum : 0;
 
     let query = `
       SELECT s.id, s.admission_number, s.full_name, s.date_of_birth, s.gender,
@@ -15,19 +17,39 @@ async function getStudents(req, res, next) {
              se.id AS enrollment_id, se.roll_number,
              c.id AS class_id, c.class_name,
              sec.id AS section_id, sec.section_name,
-             ay.id AS academic_year_id, ay.name AS academic_year_name
+             ay.id AS academic_year_id, ay.name AS academic_year_name,
+             tu.full_name AS class_teacher,
+             su.email AS email,
+             (SELECT pu.phone FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%father%' LIMIT 1) AS father_phone,
+             (SELECT pu.full_name FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%father%' LIMIT 1) AS father_name,
+             (SELECT pu.phone FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%mother%' LIMIT 1) AS mother_phone,
+             (SELECT pu.full_name FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%mother%' LIMIT 1) AS mother_name,
+             COALESCE(
+               (SELECT pu.phone FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.is_primary_guardian = true LIMIT 1),
+               (SELECT pu.phone FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%father%' LIMIT 1),
+               (SELECT pu.phone FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%mother%' LIMIT 1),
+               s.emergency_contact
+             ) AS parent_phone,
+             COALESCE(
+               (SELECT pu.full_name FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.is_primary_guardian = true LIMIT 1),
+               (SELECT pu.full_name FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%father%' LIMIT 1),
+               (SELECT pu.full_name FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%mother%' LIMIT 1)
+             ) AS parent_name
       FROM students s
       LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
       LEFT JOIN classes c ON se.class_id = c.id
       LEFT JOIN sections sec ON se.section_id = sec.id
       LEFT JOIN academic_years ay ON se.academic_year_id = ay.id
+      LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+      LEFT JOIN users tu ON t.user_id = tu.id
+      LEFT JOIN users su ON s.user_id = su.id
       WHERE 1=1
     `;
     const params = [];
     let paramIndex = 1;
 
     if (search) {
-      query += ` AND (s.full_name ILIKE $${paramIndex} OR s.admission_number ILIKE $${paramIndex})`;
+      query += ` AND (s.full_name ILIKE $${paramIndex} OR s.admission_number ILIKE $${paramIndex} OR se.roll_number ILIKE $${paramIndex} OR su.email ILIKE $${paramIndex})`;
       params.push(`%${search.trim()}%`);
       paramIndex++;
     }
@@ -61,8 +83,12 @@ async function getStudents(req, res, next) {
     const countRes = await req.db.query(countQuery, params);
     const totalCount = parseInt(countRes.rows[0].count, 10);
 
-    query += ` ORDER BY s.admission_date DESC, s.full_name ASC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`;
-    params.push(parseInt(limit), offset);
+    query += ` ORDER BY NULLIF(regexp_replace(se.roll_number, '\\D', '', 'g'), '')::int ASC NULLS LAST, se.roll_number ASC, s.full_name ASC`;
+
+    if (limitNum > 0) {
+      query += ` LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`;
+      params.push(limitNum, offset);
+    }
 
     const result = await req.db.query(query, params);
 
@@ -71,9 +97,9 @@ async function getStudents(req, res, next) {
       students: result.rows,
       pagination: {
         total: totalCount,
-        page: parseInt(page),
-        limit: parseInt(limit),
-        totalPages: Math.ceil(totalCount / parseInt(limit)),
+        page: pageNum,
+        limit: limitNum > 0 ? limitNum : totalCount,
+        totalPages: limitNum > 0 ? Math.ceil(totalCount / limitNum) : 1,
       },
     });
   } catch (err) {
@@ -90,12 +116,17 @@ async function getStudentById(req, res, next) {
              se.id AS enrollment_id, se.roll_number,
              c.id AS class_id, c.class_name,
              sec.id AS section_id, sec.section_name,
-             ay.id AS academic_year_id, ay.name AS academic_year_name
+             ay.id AS academic_year_id, ay.name AS academic_year_name,
+             tu.full_name AS class_teacher,
+             su.email AS email, su.phone AS phone
       FROM students s
       LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
       LEFT JOIN classes c ON se.class_id = c.id
       LEFT JOIN sections sec ON se.section_id = sec.id
       LEFT JOIN academic_years ay ON se.academic_year_id = ay.id
+      LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+      LEFT JOIN users tu ON t.user_id = tu.id
+      LEFT JOIN users su ON s.user_id = su.id
       WHERE s.id = $1
     `;
     const studentRes = await req.db.query(studentQuery, [id]);
@@ -298,9 +329,30 @@ async function updateStudent(req, res, next) {
   }
 }
 
+async function getMyProfile(req, res, next) {
+  try {
+    let studentId = req.user?.studentId;
+    if (!studentId && req.user?.id) {
+      const sRes = await req.db.query(
+        'SELECT id FROM students WHERE user_id = $1 OR LOWER(admission_number) = LOWER(SPLIT_PART($2, \'@\', 1)) LIMIT 1',
+        [req.user.id, req.user.email]
+      );
+      studentId = sRes.rows[0]?.id;
+    }
+    if (!studentId) {
+      return res.status(404).json({ success: false, message: 'Student profile not found.' });
+    }
+    req.params.id = studentId;
+    return getStudentById(req, res, next);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getStudents,
   getStudentById,
+  getMyProfile,
   createStudent,
   updateStudent,
 };

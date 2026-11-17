@@ -14,10 +14,19 @@ function authorize(roles = []) {
       });
     }
 
-    if (allowed.length > 0 && !allowed.includes(req.user.role)) {
+    const userRole = req.user.role;
+    const isAllowed =
+      allowed.length === 0 ||
+      allowed.includes(userRole) ||
+      (userRole === 'HOD' &&
+        (allowed.includes('PRINCIPAL') ||
+         allowed.includes('SCHOOL_ADMIN') ||
+         allowed.includes('TEACHER')));
+
+    if (!isAllowed) {
       return res.status(403).json({
         success: false,
-        message: `Forbidden: Access requires one of [${allowed.join(', ')}]. Your role is ${req.user.role}.`,
+        message: `Forbidden: Access requires one of [${allowed.join(', ')}]. Your role is ${userRole}.`,
       });
     }
 

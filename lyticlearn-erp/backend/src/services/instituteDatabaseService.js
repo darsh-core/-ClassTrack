@@ -9,6 +9,7 @@ const { mainPool, templatePool } = require('../config/database');
 // Server-controlled database allowlist
 const ALLOWED_DATABASES = new Set([
   process.env.TEMPLATE_DB || 'school_erp_template',
+  'skct_database',
 ]);
 
 // Controlled pool cache for per-institute pools
@@ -164,10 +165,38 @@ async function closeAllPools() {
   poolCache.clear();
 }
 
+/**
+ * Resolves the PostgreSQL pool for an institute by its code (e.g. SKCT26, VIVIDARSH001).
+ * @param {string} [instituteCode]
+ * @returns {Promise<{ pool: Pool, institute: Object, mapping: Object }>}
+ */
+async function getInstituteContextByCode(instituteCode) {
+  if (!instituteCode || !instituteCode.trim()) {
+    return getInstituteContext(process.env.INSTITUTE_ID);
+  }
+
+  const query = `
+    SELECT id, institute_code, institute_name, email, phone, status
+    FROM institutes
+    WHERE UPPER(institute_code) = UPPER($1)
+  `;
+  const result = await mainPool.query(query, [instituteCode.trim()]);
+
+  if (result.rows.length === 0) {
+    const error = new Error(`Institute with code '${instituteCode}' was not found.`);
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const institute = result.rows[0];
+  return getInstituteContext(institute.id);
+}
+
 module.exports = {
   validateInstitute,
   getDatabaseMapping,
   getInstituteContext,
+  getInstituteContextByCode,
   getSchoolPool,
   closeAllPools,
   ALLOWED_DATABASES,

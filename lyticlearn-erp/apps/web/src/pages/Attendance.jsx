@@ -4,12 +4,51 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorMessage from '../components/common/ErrorMessage';
 import EmptyState from '../components/common/EmptyState';
-import { CalendarCheck, Check, X, Clock as ClockIcon, Save } from 'lucide-react';
+import SentSmsLogModal from '../components/attendance/SentSmsLogModal';
+import {
+  CalendarCheck,
+  Check,
+  X,
+  Clock as ClockIcon,
+  Save,
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck,
+  BookOpen,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  Calendar as CalendarIcon,
+  CalendarDays,
+  Sun,
+  Info,
+  MessageSquare,
+  Send,
+  Copy,
+  ExternalLink,
+  Phone
+} from 'lucide-react';
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
 
 export default function Attendance() {
   const { user, hasRole } = useAuth();
+  const isStudent = user?.role === 'STUDENT';
   const canMark = hasRole(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER']);
 
+  // Student-specific state
+  const [studentAttendance, setStudentAttendance] = useState(null);
+  const [studentLoading, setStudentLoading] = useState(true);
+  const [studentError, setStudentError] = useState('');
+  const [subjectFilter, setSubjectFilter] = useState('ALL');
+  const [calYear, setCalYear] = useState(2026);
+  const [calMonth, setCalMonth] = useState(10); // November 2026 (0-indexed: 10 = Nov)
+  const [selectedDayInfo, setSelectedDayInfo] = useState(null);
+
+  // Staff / Admin state
   const [classes, setClasses] = useState([]);
   const [sections, setSections] = useState([]);
   const [selectedClass, setSelectedClass] = useState('');
@@ -17,24 +56,52 @@ export default function Attendance() {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
   const [students, setStudents] = useState([]);
-  const [attendanceRecords, setAttendanceRecords] = useState({}); // { studentId: 'PRESENT' | 'ABSENT' | 'LATE' }
+  const [attendanceRecords, setAttendanceRecords] = useState({});
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-
-  // Past sessions
   const [sessions, setSessions] = useState([]);
 
-  useEffect(() => {
-    loadClassesAndSections();
-  }, []);
+  // Absentee Parent SMS Notification State
+  const [absentMessages, setAbsentMessages] = useState({});
+  const [targetPhones, setTargetPhones] = useState({});
+  const [smsSentStatus, setSmsSentStatus] = useState({});
+  const [copiedStudentId, setCopiedStudentId] = useState(null);
+  const [dispatchingId, setDispatchingId] = useState(null);
+  const [batchDispatching, setBatchDispatching] = useState(false);
+  const [isSmsLogOpen, setIsSmsLogOpen] = useState(false);
 
   useEffect(() => {
-    if (selectedSection) {
+    if (isStudent) {
+      loadStudentAttendance();
+    } else {
+      loadClassesAndSections();
+    }
+  }, [isStudent]);
+
+  useEffect(() => {
+    if (!isStudent && selectedSection) {
       loadRosterAndSessions();
     }
   }, [selectedSection, selectedDate]);
+
+  async function loadStudentAttendance() {
+    try {
+      setStudentLoading(true);
+      setStudentError('');
+      const res = await api.attendance.getMyAttendance();
+      if (res.success) {
+        setStudentAttendance(res);
+      } else {
+        setStudentError(res.message || 'Failed to load attendance.');
+      }
+    } catch (err) {
+      setStudentError(err.message || 'Error communicating with attendance server.');
+    } finally {
+      setStudentLoading(false);
+    }
+  }
 
   async function loadClassesAndSections() {
     try {
@@ -56,6 +123,176 @@ export default function Attendance() {
     }
   }
 
+  function buildDailyAbsentMessage(student, dateStr) {
+    const studentName = student?.full_name || 'Student';
+    const regNo = student?.admission_number ? `(${student.admission_number})` : '';
+    const currentCls = classes.find((c) => c.id === selectedClass);
+    const currentSec = sections.find((s) => s.id === selectedSection);
+    const classLabel = `${currentCls?.class_name || student?.class_name || 'Class'}${
+      currentSec?.section_name ? ' - ' + currentSec.section_name : student?.section_name ? ' - ' + student.section_name : ''
+    }`;
+
+    let formattedDate = dateStr;
+    try {
+      const d = new Date(dateStr);
+      if (!isNaN(d.getTime())) {
+        formattedDate = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+    } catch (e) {}
+
+    return `Dear Parent, your ward ${studentName} ${regNo} of ${classLabel} has been marked ABSENT for attendance on ${formattedDate}. Please contact the school office or class tutor if this is an error.`;
+  }
+
+  function openDefaultMessagingApp(phoneNumber, message, studentId) {
+    if (!phoneNumber) {
+      alert('No phone number is available for this parent. Please check emergency contact or parent profile.');
+      return false;
+    }
+    const cleanPhone = String(phoneNumber).replace(/[^0-9+]/g, '');
+    const encodedBody = encodeURIComponent(message);
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const separator = isIOS ? '&' : '?';
+    const smsUrl = `sms:${cleanPhone}${separator}body=${encodedBody}`;
+
+    const link = document.createElement('a');
+    link.href = smsUrl;
+    link.target = '_self';
+    link.rel = 'noopener noreferrer';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      if (document.body.contains(link)) document.body.removeChild(link);
+    }, 800);
+
+    if (studentId) {
+      setSmsSentStatus((prev) => ({
+        ...prev,
+        [studentId]: {
+          sent: true,
+          phone: cleanPhone,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      }));
+    }
+    return true;
+  }
+
+  function copyMessageText(text, studentId) {
+    if (!text) return;
+    navigator.clipboard?.writeText(text);
+    setCopiedStudentId(studentId);
+    setTimeout(() => setCopiedStudentId(null), 2500);
+  }
+
+  // General Option: Send / Dispatch Message directly via Server Gateway
+  async function handleDispatchMessage(studentId, customChannel = 'GENERAL_GATEWAY') {
+    const student = students.find((s) => s.id === studentId);
+    const activePhone = targetPhones[studentId] || student?.parent_phone || student?.father_phone || student?.mother_phone || student?.emergency_contact;
+    const msgText = absentMessages[studentId] || buildDailyAbsentMessage(student, selectedDate);
+
+    if (!activePhone) {
+      alert('No phone number is available for this parent.');
+      return;
+    }
+
+    try {
+      setDispatchingId(studentId);
+      const res = await api.attendance.dispatchSms({
+        studentId,
+        recipientPhone: activePhone,
+        recipientName: student?.parent_name || student?.father_name || student?.mother_name || 'Parent',
+        messageText: msgText,
+        channel: customChannel,
+        sessionId: null,
+      });
+
+      if (res.success) {
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSmsSentStatus((prev) => ({
+          ...prev,
+          [studentId]: {
+            sent: true,
+            phone: activePhone,
+            time: timeStr,
+            dispatchId: res.dispatchId,
+            channel: customChannel,
+          },
+        }));
+
+        if (customChannel === 'WHATSAPP') {
+          const cleanPhone = String(activePhone).replace(/[^0-9]/g, '');
+          const waUrl = `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(msgText)}`;
+          window.open(waUrl, '_blank');
+        } else if (customChannel === 'DEVICE_SMS') {
+          openDefaultMessagingApp(activePhone, msgText, studentId);
+        }
+      } else {
+        alert(res.message || 'Failed to dispatch message.');
+      }
+    } catch (err) {
+      alert('Error dispatching message: ' + err.message);
+    } finally {
+      setDispatchingId(null);
+    }
+  }
+
+  // General Option: Dispatch to all absent students at once
+  async function handleDispatchAllMessages(absentList) {
+    if (!absentList || absentList.length === 0) return;
+    try {
+      setBatchDispatching(true);
+      const payload = absentList.map((s) => {
+        const ph = targetPhones[s.id] || s.parent_phone || s.father_phone || s.mother_phone || s.emergency_contact;
+        const msg = absentMessages[s.id] || buildDailyAbsentMessage(s, selectedDate);
+        return {
+          studentId: s.id,
+          recipientPhone: ph,
+          recipientName: s.parent_name || s.father_name || s.mother_name || 'Parent',
+          messageText: msg,
+          channel: 'GENERAL_GATEWAY',
+        };
+      });
+
+      const res = await api.attendance.dispatchBatchSms({
+        messages: payload,
+      });
+
+      if (res.success) {
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSmsSentStatus((prev) => {
+          const updated = { ...prev };
+          res.dispatches?.forEach((d) => {
+            updated[d.studentId] = {
+              sent: true,
+              phone: d.recipientPhone,
+              time: timeStr,
+              dispatchId: d.dispatchId,
+              channel: 'GENERAL_GATEWAY',
+            };
+          });
+          return updated;
+        });
+      }
+    } catch (err) {
+      alert('Batch dispatch failed: ' + err.message);
+    } finally {
+      setBatchDispatching(false);
+    }
+  }
+
+  function handleSendAllAbsentSms(absentList) {
+    if (!absentList || absentList.length === 0) return;
+    absentList.forEach((s, idx) => {
+      const ph = targetPhones[s.id] || s.parent_phone || s.father_phone || s.mother_phone || s.emergency_contact;
+      const msg = absentMessages[s.id] || buildDailyAbsentMessage(s, selectedDate);
+      setTimeout(() => {
+        openDefaultMessagingApp(ph, msg, s.id);
+      }, idx * 600);
+    });
+  }
+
   async function loadRosterAndSessions() {
     if (!selectedSection) return;
     try {
@@ -63,24 +300,32 @@ export default function Attendance() {
       setError('');
       setSuccessMsg('');
 
-      // Fetch enrolled students
-      const studRes = await api.students.getAll({ sectionId: selectedSection });
+      const studRes = await api.students.getAll({ sectionId: selectedSection, limit: 100 });
       const enrolled = studRes.students || [];
       setStudents(enrolled);
 
-      // Fetch existing session for today if already marked
       const sessRes = await api.attendance.getSessions({ sectionId: selectedSection, date: selectedDate });
       const existingSession = sessRes.sessions?.[0];
+
+      const initialPhones = {};
+      const initialMsgs = {};
+      const initialSms = {};
 
       if (existingSession) {
         const detailsRes = await api.attendance.getSession(existingSession.id);
         const map = {};
         detailsRes.records?.forEach((r) => {
           map[r.student_id] = r.status;
+          if (r.remarks && r.remarks.includes('SMS')) {
+            initialSms[r.student_id] = {
+              sent: true,
+              time: 'Recorded',
+              phone: r.remarks.match(/\((\+?[0-9]+)\)/)?.[1] || '',
+            };
+          }
         });
         setAttendanceRecords(map);
       } else {
-        // Default everyone to PRESENT
         const defaultMap = {};
         enrolled.forEach((s) => {
           defaultMap[s.id] = 'PRESENT';
@@ -88,7 +333,15 @@ export default function Attendance() {
         setAttendanceRecords(defaultMap);
       }
 
-      // Fetch past sessions for section
+      enrolled.forEach((s) => {
+        initialPhones[s.id] = s.parent_phone || s.father_phone || s.mother_phone || s.emergency_contact || '';
+        initialMsgs[s.id] = buildDailyAbsentMessage(s, selectedDate);
+      });
+
+      setTargetPhones(initialPhones);
+      setAbsentMessages(initialMsgs);
+      setSmsSentStatus(initialSms);
+
       const pastRes = await api.attendance.getSessions({ sectionId: selectedSection });
       if (pastRes.sessions) setSessions(pastRes.sessions);
     } catch (err) {
@@ -100,14 +353,45 @@ export default function Attendance() {
 
   function handleStatusChange(studentId, status) {
     setAttendanceRecords((prev) => ({ ...prev, [studentId]: status }));
+    if (status === 'ABSENT') {
+      const student = students.find((s) => s.id === studentId);
+      if (student) {
+        if (!targetPhones[studentId]) {
+          setTargetPhones((prev) => ({
+            ...prev,
+            [studentId]: student.parent_phone || student.father_phone || student.mother_phone || student.emergency_contact || '',
+          }));
+        }
+        if (!absentMessages[studentId]) {
+          setAbsentMessages((prev) => ({
+            ...prev,
+            [studentId]: buildDailyAbsentMessage(student, selectedDate),
+          }));
+        }
+      }
+    }
   }
 
   function setAll(status) {
     const map = {};
+    const msgs = { ...absentMessages };
+    const phones = { ...targetPhones };
+
     students.forEach((s) => {
       map[s.id] = status;
+      if (status === 'ABSENT') {
+        if (!phones[s.id]) {
+          phones[s.id] = s.parent_phone || s.father_phone || s.mother_phone || s.emergency_contact || '';
+        }
+        if (!msgs[s.id]) {
+          msgs[s.id] = buildDailyAbsentMessage(s, selectedDate);
+        }
+      }
     });
+
     setAttendanceRecords(map);
+    setTargetPhones(phones);
+    setAbsentMessages(msgs);
   }
 
   async function handleSaveAttendance() {
@@ -116,10 +400,26 @@ export default function Attendance() {
       setError('');
       setSuccessMsg('');
 
-      const recordsArray = Object.keys(attendanceRecords).map((studentId) => ({
-        studentId,
-        status: attendanceRecords[studentId],
-      }));
+      const recordsArray = Object.keys(attendanceRecords).map((studentId) => {
+        const status = attendanceRecords[studentId];
+        const student = students.find((s) => s.id === studentId);
+        let remarks = null;
+        if (status === 'ABSENT') {
+          const sent = smsSentStatus[studentId];
+          const ph = targetPhones[studentId] || student?.parent_phone || student?.father_phone || student?.emergency_contact;
+          remarks = sent?.sent
+            ? `ABSENT - SMS launched to parent (${sent.phone || ph}) at ${sent.time}`
+            : `ABSENT - Parent phone: ${ph || 'Not available'}`;
+        } else if (status === 'LATE') {
+          remarks = 'LATE arrival';
+        }
+
+        return {
+          studentId,
+          status,
+          remarks,
+        };
+      });
 
       const res = await api.attendance.mark({
         sectionId: selectedSection,
@@ -128,8 +428,12 @@ export default function Attendance() {
       });
 
       if (res.success) {
-        setSuccessMsg(`Attendance saved successfully for ${recordsArray.length} students.`);
-        // Reload past sessions
+        const absCount = students.filter((s) => attendanceRecords[s.id] === 'ABSENT').length;
+        setSuccessMsg(
+          `Attendance saved successfully for ${recordsArray.length} students.${
+            absCount > 0 ? ` (${absCount} absentees logged with parent contact details)` : ''
+          }`
+        );
         const pastRes = await api.attendance.getSessions({ sectionId: selectedSection });
         if (pastRes.sessions) setSessions(pastRes.sessions);
       }
@@ -140,6 +444,736 @@ export default function Attendance() {
     }
   }
 
+  // ==========================================
+  // 1. STUDENT VIEW: Respective Attendance Alone
+  // ==========================================
+  if (isStudent) {
+    if (studentLoading) return <LoadingSpinner message="Retrieving your institutional attendance records..." />;
+    if (studentError) return <ErrorMessage message={studentError} onRetry={loadStudentAttendance} />;
+
+    const overall = studentAttendance?.overall || studentAttendance?.summary || { total: 0, present: 0, absent: 0, late: 0, percentage: 0, isEligible: true };
+    const subjectWise = studentAttendance?.subjectWise || [];
+    const dailyAttendance = studentAttendance?.dailyAttendance || [];
+    const holidays = studentAttendance?.holidays || [];
+    const recentRecords = studentAttendance?.records || studentAttendance?.recentRecords || [];
+    const studentInfo = studentAttendance?.student || {};
+
+    const filteredRecords = recentRecords.filter((r) => {
+      if (subjectFilter === 'ALL') return true;
+      return r.subject_code === subjectFilter;
+    });
+
+    // Lookup maps for fast date checking
+    const dailyMap = {};
+    dailyAttendance.forEach((d) => {
+      dailyMap[d.date] = d;
+    });
+
+    const holidaysMap = {};
+    holidays.forEach((h) => {
+      holidaysMap[h.date] = h;
+    });
+
+    // Build calendar matrix (STRICTLY CURRENT MONTH DATES ONLY: 1 to daysInMonth, no previous/next month dates)
+    const firstDayOfWeek = new Date(calYear, calMonth, 1).getDay(); // 0 = Sunday
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    const calendarMatrix = [];
+
+    // 1. Blank leading placeholders for day-of-week alignment (no dates from previous month)
+    for (let i = 0; i < firstDayOfWeek; i++) {
+      calendarMatrix.push({
+        isEmpty: true,
+        key: `blank-lead-${i}`
+      });
+    }
+
+    // 2. Days in current month ONLY (1 to daysInMonth)
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const curDate = new Date(calYear, calMonth, d);
+      const dayOfWeek = curDate.getDay();
+      const isSunday = dayOfWeek === 0;
+      const att = dailyMap[dateStr];
+      const hol = holidaysMap[dateStr];
+
+      let statusType = 'NO_SESSION';
+      let statusLabel = 'Regular Day';
+      let details = 'No classes or sessions scheduled on this date';
+
+      if (att) {
+        if (att.status === 'ABSENT' || (att.absentCount > 0 && att.presentCount === 0)) {
+          statusType = 'ABSENT';
+          statusLabel = 'Absent';
+          details = `Unexcused absence (${att.absentCount} missed period${att.absentCount > 1 ? 's' : ''})`;
+        } else if (att.status === 'PRESENT' || att.presentCount > 0) {
+          statusType = 'PRESENT';
+          statusLabel = 'Present';
+          details = `Present (${att.presentCount} period${att.presentCount > 1 ? 's' : ''} attended on schedule)`;
+        } else if (att.status === 'LATE' || att.lateCount > 0) {
+          statusType = 'LATE';
+          statusLabel = 'Late';
+          details = `Recorded late (${att.lateCount} period${att.lateCount > 1 ? 's' : ''})`;
+        }
+      } else if (hol) {
+        statusType = 'HOLIDAY';
+        statusLabel = hol.activity || 'Holiday';
+        details = `${hol.activity || 'Holiday'} (SKCT Academic Calendar)`;
+      } else if (isSunday) {
+        statusType = 'HOLIDAY';
+        statusLabel = 'Sunday';
+        details = 'Sunday Weekly Institutional Holiday';
+      }
+
+      calendarMatrix.push({
+        day: d,
+        date: dateStr,
+        isCurrentMonth: true,
+        statusType,
+        statusLabel,
+        details,
+        att,
+        hol,
+        key: `cur-${dateStr}`
+      });
+    }
+
+    // Monthly attendance metrics (strictly current month days)
+    const activeCurDays = calendarMatrix.filter((c) => !c.isEmpty && c.isCurrentMonth);
+    const mPresent = activeCurDays.filter((d) => d.statusType === 'PRESENT').length;
+    const mAbsent = activeCurDays.filter((d) => d.statusType === 'ABSENT').length;
+    const mHolidays = activeCurDays.filter((d) => d.statusType === 'HOLIDAY').length;
+    const mWorking = mPresent + mAbsent;
+    const mRate = mWorking > 0 ? Math.round((mPresent / mWorking) * 100) : 100;
+
+    function handlePrevMonth() {
+      if (calMonth === 0) {
+        setCalMonth(11);
+        setCalYear((y) => y - 1);
+      } else {
+        setCalMonth((m) => m - 1);
+      }
+      setSelectedDayInfo(null);
+    }
+
+    function handleNextMonth() {
+      if (calMonth === 11) {
+        setCalMonth(0);
+        setCalYear((y) => y + 1);
+      } else {
+        setCalMonth((m) => m + 1);
+      }
+      setSelectedDayInfo(null);
+    }
+
+    return (
+      <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '40px' }}>
+        {/* Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+          <div>
+            <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+              My Attendance Dashboard & Calendar
+            </h1>
+            <p style={{ color: '#64748B', fontSize: '14px', marginTop: '4px' }}>
+              Sri Krishna College of Technology • {studentInfo.class_name || 'III Year IT'} - {studentInfo.section_name || 'Section E'}
+            </p>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '13px', fontWeight: '700', color: '#475569' }}>
+              Register No: <strong style={{ color: '#2563EB' }}>{studentInfo.admission_number || user?.email?.split('@')[0].toUpperCase()}</strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Overall Eligibility Status Banner */}
+        <div
+          style={{
+            background: overall.isEligible
+              ? 'linear-gradient(135deg, #065F46 0%, #059669 100%)'
+              : 'linear-gradient(135deg, #991B1B 0%, #DC2626 100%)',
+            color: '#FFFFFF',
+            borderRadius: '16px',
+            padding: '24px 28px',
+            marginBottom: '24px',
+            boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '20px'
+          }}
+        >
+          <div>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(255,255,255,0.2)', padding: '4px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: '700', marginBottom: '8px' }}>
+              {overall.isEligible ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
+              {overall.isEligible ? 'ANNA UNIVERSITY / SKCT AUTONOMOUS REGULATIONS' : 'ATTENDANCE SHORTAGE WARNING'}
+            </div>
+            <h2 style={{ fontSize: '22px', fontWeight: '800', margin: '0 0 6px 0' }}>
+              {overall.isEligible
+                ? 'Eligible for End-Semester Examinations (>= 75%)'
+                : 'Condonation / Detention Risk (< 75% Requirement)'}
+            </h2>
+            <p style={{ margin: 0, opacity: 0.9, fontSize: '13.5px' }}>
+              {overall.isEligible
+                ? 'Your cumulative attendance meets the statutory university attendance criteria for Hall Ticket issuance.'
+                : 'Please consult your faculty advisor and Head of Department to submit Medical/OD certificates.'}
+            </p>
+          </div>
+
+          <div style={{ textAlign: 'right', minWidth: '160px' }}>
+            <div style={{ fontSize: '38px', fontWeight: '800', lineHeight: 1 }}>
+              {overall.percentage}%
+            </div>
+            <div style={{ fontSize: '12px', opacity: 0.9, marginTop: '4px', fontWeight: '600' }}>
+              Cumulative Attendance
+            </div>
+          </div>
+        </div>
+
+        {/* Metric Cards */}
+        <div className="stats-grid" style={{ marginBottom: '28px' }}>
+          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#64748B' }}>TOTAL SESSIONS CONDUCTED</div>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: '#0F172A', marginTop: '6px' }}>{overall.total}</div>
+            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>Across all courses</div>
+          </div>
+
+          <div className="stat-card" style={{ backgroundColor: '#F0FDF4', borderRadius: '14px', border: '1px solid #BBF7D0', padding: '20px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#166534' }}>SESSIONS ATTENDED</div>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: '#16A34A', marginTop: '6px' }}>{overall.present}</div>
+            <div style={{ fontSize: '12px', color: '#15803D', marginTop: '4px' }}>Present & marked on time</div>
+          </div>
+
+          <div className="stat-card" style={{ backgroundColor: '#FEF2F2', borderRadius: '14px', border: '1px solid #FECACA', padding: '20px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#991B1B' }}>SESSIONS ABSENT</div>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: '#DC2626', marginTop: '6px' }}>{overall.absent}</div>
+            <div style={{ fontSize: '12px', color: '#B91C1C', marginTop: '4px' }}>Unexcused absences</div>
+          </div>
+
+          <div className="stat-card" style={{ backgroundColor: '#FFFBEB', borderRadius: '14px', border: '1px solid #FDE68A', padding: '20px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#92400E' }}>LATE / TARDY</div>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: '#D97706', marginTop: '6px' }}>{overall.late}</div>
+            <div style={{ fontSize: '12px', color: '#B45309', marginTop: '4px' }}>Recorded with condonation</div>
+          </div>
+        </div>
+
+        {/* CALENDAR SECTION (MATCHING USER SCREENSHOT EXACTLY) */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+          gap: '24px',
+          marginBottom: '32px',
+          alignItems: 'start'
+        }}>
+          {/* THE CLEAN MODERN WHITE THEME CALENDAR WIDGET */}
+          <div style={{
+            backgroundColor: '#FFFFFF',
+            color: '#0F172A',
+            borderRadius: '24px',
+            padding: '28px 24px',
+            boxShadow: '0 10px 30px -5px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03)',
+            border: '1px solid #E2E8F0',
+            maxWidth: '430px',
+            width: '100%',
+            margin: '0 auto',
+            fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+            userSelect: 'none'
+          }}>
+            {/* Top Navigation Row: <  November 2026  > */}
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '26px',
+              padding: '0 8px'
+            }}>
+              <button
+                type="button"
+                onClick={handlePrevMonth}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#64748B',
+                  cursor: 'pointer',
+                  padding: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '50%',
+                  transition: 'all 0.15s ease'
+                }}
+                title="Previous Month"
+                onMouseEnter={(e) => { e.currentTarget.style.color = '#0F172A'; e.currentTarget.style.backgroundColor = '#F1F5F9'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = '#64748B'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+              >
+                <ChevronLeft size={26} strokeWidth={2.4} />
+              </button>
+
+              <h2 style={{
+                fontSize: '22px',
+                fontWeight: '700',
+                color: '#0F172A',
+                margin: 0,
+                letterSpacing: '-0.2px'
+              }}>
+                {MONTH_NAMES[calMonth]} {calYear}
+              </h2>
+
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#64748B',
+                  cursor: 'pointer',
+                  padding: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '50%',
+                  transition: 'all 0.15s ease'
+                }}
+                title="Next Month"
+                onMouseEnter={(e) => { e.currentTarget.style.color = '#0F172A'; e.currentTarget.style.backgroundColor = '#F1F5F9'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = '#64748B'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+              >
+                <ChevronRight size={26} strokeWidth={2.4} />
+              </button>
+            </div>
+
+            {/* Single Letter Weekday Header Row: S  M  T  W  T  F  S */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(7, 1fr)',
+              textAlign: 'center',
+              fontWeight: '700',
+              fontSize: '15px',
+              color: '#64748B',
+              marginBottom: '18px'
+            }}>
+              <div>S</div>
+              <div>M</div>
+              <div>T</div>
+              <div>W</div>
+              <div>T</div>
+              <div>F</div>
+              <div>S</div>
+            </div>
+
+            {/* Dates Grid (7 Columns) with Circular Status Highlights */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(7, 1fr)',
+              rowGap: '12px',
+              columnGap: '4px',
+              textAlign: 'center'
+            }}>
+              {calendarMatrix.map((cell) => {
+                if (cell.isEmpty) {
+                  return (
+                    <div
+                      key={cell.key}
+                      style={{
+                        width: '38px',
+                        height: '38px',
+                        visibility: 'hidden',
+                        padding: '2px'
+                      }}
+                    />
+                  );
+                }
+
+                const isSelected = selectedDayInfo?.date === cell.date;
+
+                // Determine Circle Background & Text Color
+                let circleBg = 'transparent';
+                let circleColor = '#0F172A';
+                let circleBoxShadow = 'none';
+
+                if (cell.statusType === 'ABSENT') {
+                  // Solid Bright Red Circle
+                  circleBg = '#EF4444';
+                  circleColor = '#FFFFFF';
+                  circleBoxShadow = '0 2px 10px rgba(239, 68, 68, 0.35)';
+                } else if (cell.statusType === 'PRESENT') {
+                  // Solid Bright Green Circle
+                  circleBg = '#16A34A';
+                  circleColor = '#FFFFFF';
+                  circleBoxShadow = '0 2px 10px rgba(22, 163, 74, 0.35)';
+                } else if (cell.statusType === 'HOLIDAY') {
+                  // Solid Bright Yellow Circle with Dark Bold Text
+                  circleBg = '#EAB308';
+                  circleColor = '#000000';
+                  circleBoxShadow = '0 2px 10px rgba(234, 179, 8, 0.35)';
+                } else if (cell.statusType === 'LATE') {
+                  // Solid Orange Circle
+                  circleBg = '#F97316';
+                  circleColor = '#FFFFFF';
+                  circleBoxShadow = '0 2px 10px rgba(249, 115, 22, 0.35)';
+                }
+
+                return (
+                  <div
+                    key={cell.key}
+                    onClick={() => setSelectedDayInfo(cell)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '2px',
+                      cursor: 'pointer'
+                    }}
+                    title={`${cell.date}: ${cell.statusLabel} - ${cell.details}`}
+                  >
+                    <div
+                      style={{
+                        width: '38px',
+                        height: '38px',
+                        borderRadius: '50%',
+                        backgroundColor: circleBg,
+                        color: circleColor,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '17px',
+                        fontWeight: '700',
+                        boxShadow: isSelected ? '0 0 0 3px #2563EB' : circleBoxShadow,
+                        transition: 'all 0.15s ease'
+                      }}
+                    >
+                      {cell.day}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* RIGHT COMPANION: CONTROLS, COLOR LEGEND & DAY INSPECTOR */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* Quick Month Switcher & Selector */}
+            <div style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '16px',
+              border: '1px solid #E2E8F0',
+              padding: '20px 22px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+                <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
+                  Select Calendar Term
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCalYear(2026);
+                    setCalMonth(10); // November 2026
+                    setSelectedDayInfo(null);
+                  }}
+                  className="btn btn-teal btn-sm"
+                  style={{ fontSize: '11.5px', padding: '4px 10px', fontWeight: '800' }}
+                >
+                  Current Month
+                </button>
+              </div>
+
+              <select
+                value={`${calYear}-${calMonth}`}
+                onChange={(e) => {
+                  const [y, m] = e.target.value.split('-').map(Number);
+                  setCalYear(y);
+                  setCalMonth(m);
+                  setSelectedDayInfo(null);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: '10px',
+                  border: '1px solid #CBD5E1',
+                  fontSize: '14px',
+                  fontWeight: '700',
+                  color: '#0F172A',
+                  backgroundColor: '#F8FAFC',
+                  outline: 'none',
+                  cursor: 'pointer',
+                  marginBottom: '14px'
+                }}
+              >
+                <option value="2026-6">July 2026</option>
+                <option value="2026-7">August 2026</option>
+                <option value="2026-8">September 2026</option>
+                <option value="2026-9">October 2026 (Has Recorded Absences)</option>
+                <option value="2026-10">November 2026 (Current Academic Month)</option>
+                <option value="2026-11">December 2026 (Has Even Sem Holidays)</option>
+                <option value="2027-0">January 2027</option>
+                <option value="2027-1">February 2027</option>
+                <option value="2027-2">March 2027</option>
+                <option value="2027-3">April 2027</option>
+              </select>
+
+              {/* Color Code Legend */}
+              <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '13.5px', fontWeight: '700' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#991B1B' }}>
+                    <span>🔴</span>- absent
+                  </span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#166534' }}>
+                    <span>🟢</span>- present
+                  </span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#854D0E' }}>
+                    <span>🟡</span>- holiday
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Monthly Stats Strip */}
+            <div style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '16px',
+              border: '1px solid #E2E8F0',
+              padding: '18px 22px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+            }}>
+              <div style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A', marginBottom: '10px' }}>
+                {MONTH_NAMES[calMonth]} {calYear} Summary
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F0FDF4', border: '1px solid #DCFCE7' }}>
+                  <div style={{ fontSize: '11px', color: '#166534', fontWeight: '700' }}>PRESENT</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#16A34A', marginTop: '2px' }}>{mPresent} Days</div>
+                </div>
+                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FEE2E2' }}>
+                  <div style={{ fontSize: '11px', color: '#991B1B', fontWeight: '700' }}>ABSENT</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#DC2626', marginTop: '2px' }}>{mAbsent} Days</div>
+                </div>
+                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#FEF9C3', border: '1px solid #FEF08A' }}>
+                  <div style={{ fontSize: '11px', color: '#854D0E', fontWeight: '700' }}>HOLIDAYS</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#CA8A04', marginTop: '2px' }}>{mHolidays} Days</div>
+                </div>
+                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD' }}>
+                  <div style={{ fontSize: '11px', color: '#0369A1', fontWeight: '700' }}>MONTH RATE</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#0284C7', marginTop: '2px' }}>{mRate}%</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Selected Date Inspector */}
+            {selectedDayInfo && (
+              <div style={{
+                backgroundColor: selectedDayInfo.statusType === 'ABSENT' ? '#FEF2F2' : selectedDayInfo.statusType === 'PRESENT' ? '#F0FDF4' : selectedDayInfo.statusType === 'HOLIDAY' ? '#FEF9C3' : '#F8FAFC',
+                borderRadius: '16px',
+                border: `2px solid ${selectedDayInfo.statusType === 'ABSENT' ? '#EF4444' : selectedDayInfo.statusType === 'PRESENT' ? '#16A34A' : selectedDayInfo.statusType === 'HOLIDAY' ? '#EAB308' : '#CBD5E1'}`,
+                padding: '16px 20px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
+                      {new Date(selectedDayInfo.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                    </div>
+                    <div style={{ display: 'inline-block', marginTop: '6px' }}>
+                      <span style={{
+                        backgroundColor: selectedDayInfo.statusType === 'ABSENT' ? '#DC2626' : selectedDayInfo.statusType === 'PRESENT' ? '#16A34A' : selectedDayInfo.statusType === 'HOLIDAY' ? '#CA8A04' : '#64748B',
+                        color: '#FFFFFF',
+                        fontSize: '11px',
+                        fontWeight: '800',
+                        padding: '3px 8px',
+                        borderRadius: '6px'
+                      }}>
+                        {selectedDayInfo.statusLabel}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '6px' }}>
+                      {selectedDayInfo.details}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDayInfo(null)}
+                    style={{ background: 'transparent', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '16px' }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Subject-Wise Attendance Breakdown Table */}
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', marginBottom: '32px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+          <div style={{ padding: '20px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                Course-Wise Attendance Breakdown
+              </h2>
+              <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
+                Course code, faculty in-charge, hours conducted, and percentage
+              </p>
+            </div>
+            <span style={{ fontSize: '12px', fontWeight: '700', color: '#2563EB', backgroundColor: '#EFF6FF', padding: '4px 10px', borderRadius: '6px' }}>
+              Minimum 75% Required
+            </span>
+          </div>
+
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE CODE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE TITLE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>FACULTY</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>HOURS HELD</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>ATTENDED</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>PERCENTAGE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {subjectWise.map((sub) => {
+                const isSubEligible = sub.percentage >= 75;
+                return (
+                  <tr key={sub.subject_code} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                    <td style={{ padding: '14px 20px', fontWeight: '800', color: '#2563EB', fontSize: '13px' }}>
+                      {sub.subject_code}
+                    </td>
+                    <td style={{ padding: '14px 20px', fontWeight: '700', color: '#0F172A', fontSize: '13.5px' }}>
+                      {sub.subject_name}
+                    </td>
+                    <td style={{ padding: '14px 20px', fontSize: '13px', color: '#475569' }}>
+                      {sub.teacher_name || 'Department Faculty'}
+                    </td>
+                    <td style={{ padding: '14px 20px', fontSize: '13.5px', color: '#0F172A', textAlign: 'center', fontWeight: '600' }}>
+                      {sub.total}
+                    </td>
+                    <td style={{ padding: '14px 20px', fontSize: '13.5px', color: '#16A34A', textAlign: 'center', fontWeight: '700' }}>
+                      {sub.present}
+                    </td>
+                    <td style={{ padding: '14px 20px', textAlign: 'center' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontWeight: '800', fontSize: '14px', color: isSubEligible ? '#16A34A' : '#DC2626' }}>
+                          {sub.percentage}%
+                        </span>
+                      </div>
+                    </td>
+                    <td style={{ padding: '14px 20px', textAlign: 'center' }}>
+                      <span
+                        style={{
+                          backgroundColor: isSubEligible ? '#DCFCE7' : '#FEE2E2',
+                          color: isSubEligible ? '#166534' : '#991B1B',
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          fontSize: '11px',
+                          fontWeight: '800'
+                        }}
+                      >
+                        {isSubEligible ? 'ELIGIBLE' : 'SHORTAGE'}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Detailed Session Logs */}
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+          <div style={{ padding: '18px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <div>
+              <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                Attendance Session Logs ({filteredRecords.length})
+              </h2>
+              <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
+                Complete individual session-by-session history for your register number
+              </p>
+            </div>
+
+            {/* Filter by Subject */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Filter size={15} color="#64748B" />
+              <select
+                value={subjectFilter}
+                onChange={(e) => setSubjectFilter(e.target.value)}
+                style={{
+                  padding: '7px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #CBD5E1',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  color: '#0F172A',
+                  backgroundColor: '#F8FAFC',
+                  outline: 'none'
+                }}
+              >
+                <option value="ALL">All Subjects</option>
+                {subjectWise.map((s) => (
+                  <option key={s.subject_code} value={s.subject_code}>
+                    {s.subject_code} - {s.subject_name.slice(0, 20)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {filteredRecords.length === 0 ? (
+            <div style={{ padding: '36px', textAlign: 'center', color: '#64748B', fontSize: '13.5px' }}>
+              No attendance records recorded for this filter.
+            </div>
+          ) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <thead>
+                <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+                  <th style={{ padding: '12px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>DATE</th>
+                  <th style={{ padding: '12px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE</th>
+                  <th style={{ padding: '12px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>FACULTY</th>
+                  <th style={{ padding: '12px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>RECORDED STATUS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRecords.map((r, idx) => (
+                  <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                    <td style={{ padding: '12px 20px', fontSize: '13px', fontWeight: '700', color: '#0F172A' }}>
+                      {new Date(r.attendance_date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+                    </td>
+                    <td style={{ padding: '12px 20px', fontSize: '13px', color: '#2563EB', fontWeight: '700' }}>
+                      {r.subject_code} • {r.subject_name}
+                    </td>
+                    <td style={{ padding: '12px 20px', fontSize: '13px', color: '#475569' }}>
+                      {r.marked_by_teacher_name || 'Faculty Staff'}
+                    </td>
+                    <td style={{ padding: '12px 20px', textAlign: 'center' }}>
+                      <span
+                        style={{
+                          backgroundColor: r.status === 'PRESENT' ? '#DCFCE7' : r.status === 'LATE' ? '#FEF3C7' : '#FEE2E2',
+                          color: r.status === 'PRESENT' ? '#166534' : r.status === 'LATE' ? '#92400E' : '#991B1B',
+                          padding: '3px 10px',
+                          borderRadius: '12px',
+                          fontSize: '11px',
+                          fontWeight: '800',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        {r.status === 'PRESENT' ? <Check size={12} /> : <X size={12} />}
+                        {r.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // 2. STAFF / ADMIN VIEW: Section Attendance
+  // ==========================================
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
@@ -199,15 +1233,28 @@ export default function Attendance() {
             />
           </div>
 
-          {canMark && students.length > 0 && (
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'flex-end', paddingTop: 18 }}>
-              <button className="btn btn-secondary btn-sm" onClick={() => setAll('PRESENT')}>
-                Mark All Present
+          {canMark && (
+            <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'flex-end', paddingTop: 18, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setIsSmsLogOpen(true)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              >
+                <MessageSquare size={13} />
+                <span>View Sent SMS Log</span>
               </button>
-              <button className="btn btn-primary" onClick={handleSaveAttendance} disabled={saving}>
-                <Save size={15} />
-                <span>{saving ? 'Saving...' : 'Save Attendance'}</span>
-              </button>
+              {students.length > 0 && (
+                <>
+                  <button className="btn btn-secondary btn-sm" onClick={() => setAll('PRESENT')}>
+                    Mark All Present
+                  </button>
+                  <button className="btn btn-primary" onClick={handleSaveAttendance} disabled={saving}>
+                    <Save size={15} />
+                    <span>{saving ? 'Saving...' : 'Save Attendance'}</span>
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -242,10 +1289,51 @@ export default function Attendance() {
               <tbody>
                 {students.map((st) => {
                   const currentStatus = attendanceRecords[st.id] || 'PRESENT';
+                  const isAbsent = currentStatus === 'ABSENT';
+                  const activePhone = targetPhones[st.id] || st.parent_phone || st.father_phone || st.mother_phone || st.emergency_contact;
+                  const sentInfo = smsSentStatus[st.id];
+
                   return (
-                    <tr key={st.id}>
+                    <tr key={st.id} style={{ background: isAbsent ? '#fef2f2' : undefined }}>
                       <td><strong>{st.roll_number || '-'}</strong></td>
-                      <td style={{ fontWeight: 600 }}>{st.full_name}</td>
+                      <td>
+                        <div style={{ fontWeight: 600, color: isAbsent ? '#991b1b' : 'inherit' }}>{st.full_name}</div>
+                        {isAbsent && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
+                            <span style={{ fontSize: 10, background: '#fee2e2', color: '#b91c1c', padding: '1px 6px', borderRadius: 4, fontWeight: 700 }}>
+                              ABSENT
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleDispatchMessage(st.id, 'GENERAL_GATEWAY')}
+                              disabled={dispatchingId === st.id}
+                              style={{
+                                border: '1px solid',
+                                borderColor: sentInfo?.sent ? '#bbf7d0' : '#fed7aa',
+                                background: sentInfo?.sent ? '#dcfce7' : '#ffedd5',
+                                color: sentInfo?.sent ? '#166534' : '#c2410c',
+                                padding: '2px 8px',
+                                borderRadius: 4,
+                                fontSize: 11,
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                              }}
+                            >
+                              <Send size={11} />
+                              <span>
+                                {dispatchingId === st.id
+                                  ? 'Dispatching...'
+                                  : sentInfo?.sent
+                                  ? `Dispatched ✓ (${sentInfo.time})`
+                                  : `Send Msg (${activePhone || 'No Phone'})`}
+                              </span>
+                            </button>
+                          </div>
+                        )}
+                      </td>
                       <td>{st.admission_number}</td>
                       <td>
                         {canMark ? (
@@ -295,6 +1383,347 @@ export default function Attendance() {
               </tbody>
             </table>
           )}
+
+          {/* Absentee Parent SMS Notification Center */}
+          {(() => {
+            const absentList = students.filter((s) => attendanceRecords[s.id] === 'ABSENT');
+            if (absentList.length === 0) return null;
+
+            return (
+              <div
+                style={{
+                  margin: 16,
+                  background: '#fffaf5',
+                  border: '1px solid #fed7aa',
+                  borderRadius: 10,
+                  padding: 16,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: '50%',
+                        background: '#ffedd5',
+                        color: '#ea580c',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Send size={17} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: '#9a3412' }}>
+                        Absentee Parent Message Dispatch ({absentList.length} Absent)
+                      </div>
+                      <div style={{ fontSize: 12, color: '#7c2d12' }}>
+                        General Option: Click <strong>Send Msg</strong> to instantly dispatch message to any Android or iOS phone number.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={() => setIsSmsLogOpen(true)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        background: '#ffffff',
+                        color: '#ea580c',
+                        border: '1px solid #fdba74',
+                        padding: '6px 14px',
+                        borderRadius: 6,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                      }}
+                    >
+                      <MessageSquare size={13} color="#ea580c" />
+                      <span>View Sent SMS Log</span>
+                    </button>
+
+                    {absentList.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleDispatchAllMessages(absentList)}
+                        disabled={batchDispatching}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          background: '#ea580c',
+                          color: '#ffffff',
+                          border: 'none',
+                          padding: '6px 14px',
+                          borderRadius: 6,
+                          fontSize: 12,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          boxShadow: '0 1px 3px rgba(234, 88, 12, 0.3)',
+                        }}
+                      >
+                        <Send size={13} />
+                        <span>{batchDispatching ? 'Dispatching to All...' : `Dispatch Msg to All (${absentList.length})`}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {absentList.map((s) => {
+                    const activePhone = targetPhones[s.id] || s.parent_phone || s.father_phone || s.mother_phone || s.emergency_contact;
+                    const msgText = absentMessages[s.id] || buildDailyAbsentMessage(s, selectedDate);
+                    const sentInfo = smsSentStatus[s.id];
+
+                    return (
+                      <div
+                        key={s.id}
+                        style={{
+                          background: '#ffffff',
+                          border: '1px solid #fed7aa',
+                          borderLeft: '4px solid #f97316',
+                          borderRadius: 8,
+                          padding: '12px 14px',
+                          boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
+                          <div>
+                            <strong style={{ fontSize: 13, color: '#1e293b' }}>{s.full_name}</strong>
+                            <span style={{ fontSize: 11, color: '#64748b', marginLeft: 6 }}>({s.admission_number})</span>
+                          </div>
+
+                          {sentInfo?.sent ? (
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                background: '#dcfce7',
+                                color: '#166534',
+                                padding: '2px 8px',
+                                borderRadius: 12,
+                                fontSize: 10,
+                                fontWeight: 700,
+                                border: '1px solid #bbf7d0',
+                              }}
+                            >
+                              <CheckCircle2 size={11} />
+                              <span>Dispatched to {sentInfo.phone} ({sentInfo.dispatchId ? `Ref: ${sentInfo.dispatchId}` : 'Gateway'}) at {sentInfo.time}</span>
+                            </span>
+                          ) : (
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                background: '#fee2e2',
+                                color: '#991b1b',
+                                padding: '2px 8px',
+                                borderRadius: 12,
+                                fontSize: 10,
+                                fontWeight: 600,
+                              }}
+                            >
+                              <AlertCircle size={11} />
+                              <span>Ready to Dispatch</span>
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Recipient Phone Selector */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: '#475569' }}>Recipient Phone:</span>
+                          {s.father_phone && (
+                            <button
+                              type="button"
+                              onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.father_phone }))}
+                              style={{
+                                border: '1px solid',
+                                borderColor: activePhone === s.father_phone ? '#3b82f6' : '#cbd5e1',
+                                background: activePhone === s.father_phone ? '#eff6ff' : '#ffffff',
+                                color: activePhone === s.father_phone ? '#1d4ed8' : '#475569',
+                                borderRadius: 5,
+                                padding: '2px 8px',
+                                fontSize: 11,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Father: {s.father_name || 'Father'} ({s.father_phone})
+                            </button>
+                          )}
+                          {s.mother_phone && (
+                            <button
+                              type="button"
+                              onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.mother_phone }))}
+                              style={{
+                                border: '1px solid',
+                                borderColor: activePhone === s.mother_phone ? '#ec4899' : '#cbd5e1',
+                                background: activePhone === s.mother_phone ? '#fdf2f8' : '#ffffff',
+                                color: activePhone === s.mother_phone ? '#be185d' : '#475569',
+                                borderRadius: 5,
+                                padding: '2px 8px',
+                                fontSize: 11,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Mother: {s.mother_name || 'Mother'} ({s.mother_phone})
+                            </button>
+                          )}
+                          {s.emergency_contact &&
+                            s.emergency_contact !== s.father_phone &&
+                            s.emergency_contact !== s.mother_phone && (
+                              <button
+                                type="button"
+                                onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.emergency_contact }))}
+                                style={{
+                                  border: '1px solid',
+                                  borderColor: activePhone === s.emergency_contact ? '#f97316' : '#cbd5e1',
+                                  background: activePhone === s.emergency_contact ? '#fff7ed' : '#ffffff',
+                                  color: activePhone === s.emergency_contact ? '#c2410c' : '#475569',
+                                  borderRadius: 5,
+                                  padding: '2px 8px',
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                Emergency ({s.emergency_contact})
+                              </button>
+                            )}
+                        </div>
+
+                        {/* Editable Message Box */}
+                        <div style={{ marginBottom: 8 }}>
+                          <label style={{ display: 'block', fontSize: 10, color: '#64748b', marginBottom: 3, fontWeight: 600 }}>
+                            Message Body (Will be dispatched to parent):
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={msgText}
+                            onChange={(e) => setAbsentMessages((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                            style={{
+                              width: '100%',
+                              fontSize: 11,
+                              padding: '6px 8px',
+                              borderRadius: 6,
+                              border: '1px solid #cbd5e1',
+                              fontFamily: 'inherit',
+                              resize: 'vertical',
+                              lineHeight: 1.4,
+                            }}
+                          />
+                        </div>
+
+                        {/* Action Buttons: General Dispatch + WhatsApp + Device SMS + Copy */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                            {/* General Option: Direct Server Dispatch */}
+                            <button
+                              type="button"
+                              onClick={() => handleDispatchMessage(s.id, 'GENERAL_GATEWAY')}
+                              disabled={dispatchingId === s.id}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 5,
+                                background: '#ea580c',
+                                color: '#ffffff',
+                                border: 'none',
+                                padding: '6px 14px',
+                                borderRadius: 6,
+                                fontSize: 11,
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                boxShadow: '0 1px 2px rgba(234, 88, 12, 0.2)',
+                              }}
+                            >
+                              <Send size={12} />
+                              <span>{dispatchingId === s.id ? 'Dispatching...' : 'Send Msg (Dispatch)'}</span>
+                            </button>
+
+                            {/* WhatsApp Option: Universal for Android & iOS */}
+                            <button
+                              type="button"
+                              onClick={() => handleDispatchMessage(s.id, 'WHATSAPP')}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                background: '#16a34a',
+                                color: '#ffffff',
+                                border: 'none',
+                                padding: '6px 12px',
+                                borderRadius: 6,
+                                fontSize: 11,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <ExternalLink size={11} />
+                              <span>WhatsApp (Android & iOS)</span>
+                            </button>
+
+                            {/* Device Messaging App Option */}
+                            <button
+                              type="button"
+                              onClick={() => handleDispatchMessage(s.id, 'DEVICE_SMS')}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                background: '#f1f5f9',
+                                color: '#334155',
+                                border: '1px solid #cbd5e1',
+                                padding: '6px 10px',
+                                borderRadius: 6,
+                                fontSize: 11,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <MessageSquare size={11} />
+                              <span>Device SMS</span>
+                            </button>
+
+                            {/* Copy Text */}
+                            <button
+                              type="button"
+                              onClick={() => copyMessageText(msgText, s.id)}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                background: '#f8fafc',
+                                color: '#475569',
+                                border: '1px solid #cbd5e1',
+                                padding: '6px 10px',
+                                borderRadius: 6,
+                                fontSize: 11,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {copiedStudentId === s.id ? <Check size={11} color="#16a34a" /> : <Copy size={11} />}
+                              <span>{copiedStudentId === s.id ? 'Copied!' : 'Copy Text'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
 
@@ -336,6 +1765,9 @@ export default function Attendance() {
           )}
         </div>
       </div>
+
+      {/* Sent SMS Dispatches History Modal */}
+      <SentSmsLogModal isOpen={isSmsLogOpen} onClose={() => setIsSmsLogOpen(false)} />
     </div>
   );
 }

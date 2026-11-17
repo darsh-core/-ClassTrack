@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { getInstituteContext } = require('../services/instituteDatabaseService');
+const { getInstituteContext, getInstituteContextByCode } = require('../services/instituteDatabaseService');
 const { JWT_SECRET } = require('../middleware/authenticate');
 
 /**
@@ -17,19 +17,22 @@ async function login(req, res, next) {
       });
     }
 
-    // Resolve tenant database and institute context
-    const context = await getInstituteContext(process.env.INSTITUTE_ID);
-    const { pool, institute } = context;
+    let targetCode = instituteCode;
+    let normalizedEmail = email.trim().toLowerCase();
 
-    // If client supplied instituteCode, verify it matches the resolved institute
-    if (instituteCode && instituteCode.trim().toUpperCase() !== institute.institute_code.toUpperCase()) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid institute code.',
-      });
+    // If student entered just register number e.g. 727824tuit001
+    if (!normalizedEmail.includes('@') && (normalizedEmail.startsWith('727824') || normalizedEmail.startsWith('727825'))) {
+      normalizedEmail = `${normalizedEmail}@skct.edu.in`;
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    // Auto-detect SKCT from email domain
+    if (normalizedEmail.endsWith('@skct.edu.in')) {
+      targetCode = 'SKCT26';
+    }
+
+    // Resolve tenant database and institute context dynamically
+    const context = await getInstituteContextByCode(targetCode);
+    const { pool, institute } = context;
 
     // Query user and primary assigned role
     const userQuery = `
@@ -73,14 +76,55 @@ async function login(req, res, next) {
     // Check additional entity mappings for specific roles
     let teacherProfile = null;
     let parentProfile = null;
+    let studentProfile = null;
+    let childrenList = [];
 
-    if (user.role_code === 'TEACHER') {
+    if (user.role_code === 'TEACHER' || user.role_code === 'HOD') {
       const tRes = await pool.query(
         'SELECT id, employee_number, department FROM teachers WHERE user_id = $1',
         [user.id]
       );
       if (tRes.rows.length > 0) {
         teacherProfile = tRes.rows[0];
+        // Check if teacher is a class tutor
+        const tutorRes = await pool.query(`
+          SELECT s.id AS section_id, s.section_name, c.id AS class_id, c.class_name
+          FROM sections s
+          JOIN classes c ON s.class_id = c.id
+          WHERE s.class_teacher_id = $1
+          LIMIT 1
+        `, [teacherProfile.id]);
+        if (tutorRes.rows.length > 0) {
+          teacherProfile.isClassTutor = true;
+          teacherProfile.tutoredSection = tutorRes.rows[0];
+          teacherProfile.tutoredSectionId = tutorRes.rows[0].section_id;
+        } else {
+          teacherProfile.isClassTutor = false;
+          teacherProfile.tutoredSection = null;
+          teacherProfile.tutoredSectionId = null;
+        }
+      }
+    } else if (user.role_code === 'STUDENT') {
+      const sRes = await pool.query(`
+        SELECT s.*,
+               se.id AS enrollment_id, se.roll_number,
+               c.id AS class_id, c.class_name,
+               sec.id AS section_id, sec.section_name,
+               ay.id AS academic_year_id, ay.name AS academic_year_name,
+               tu.full_name AS class_teacher,
+               tu.email AS class_teacher_email
+        FROM students s
+        LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
+        LEFT JOIN classes c ON se.class_id = c.id
+        LEFT JOIN sections sec ON se.section_id = sec.id
+        LEFT JOIN academic_years ay ON se.academic_year_id = ay.id
+        LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+        LEFT JOIN users tu ON t.user_id = tu.id
+        WHERE s.user_id = $1 OR LOWER(s.admission_number) = LOWER(SPLIT_PART($2, '@', 1))
+        LIMIT 1
+      `, [user.id, user.email]);
+      if (sRes.rows.length > 0) {
+        studentProfile = sRes.rows[0];
       }
     } else if (user.role_code === 'PARENT') {
       const pRes = await pool.query(
@@ -89,6 +133,24 @@ async function login(req, res, next) {
       );
       if (pRes.rows.length > 0) {
         parentProfile = pRes.rows[0];
+        const kidsRes = await pool.query(`
+          SELECT s.*, ps.relationship, ps.is_primary_guardian,
+                 se.roll_number,
+                 c.class_name,
+                 sec.section_name,
+                 ay.name AS academic_year,
+                 tu.full_name AS class_teacher
+          FROM students s
+          JOIN parent_students ps ON s.id = ps.student_id
+          LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
+          LEFT JOIN classes c ON se.class_id = c.id
+          LEFT JOIN sections sec ON se.section_id = sec.id
+          LEFT JOIN academic_years ay ON se.academic_year_id = ay.id
+          LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+          LEFT JOIN users tu ON t.user_id = tu.id
+          WHERE ps.parent_id = $1
+        `, [parentProfile.id]);
+        childrenList = kidsRes.rows;
       }
     }
 
@@ -102,7 +164,12 @@ async function login(req, res, next) {
       instituteCode: institute.institute_code,
       instituteName: institute.institute_name,
       teacherId: teacherProfile ? teacherProfile.id : null,
+      isClassTutor: teacherProfile ? teacherProfile.isClassTutor : false,
+      tutoredSectionId: teacherProfile ? teacherProfile.tutoredSectionId : null,
       parentId: parentProfile ? parentProfile.id : null,
+      studentId: studentProfile ? studentProfile.id : null,
+      sectionId: studentProfile ? studentProfile.section_id : null,
+      classId: studentProfile ? studentProfile.class_id : null,
     };
 
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
@@ -125,6 +192,8 @@ async function login(req, res, next) {
         },
         teacher: teacherProfile,
         parent: parentProfile,
+        student: studentProfile,
+        children: childrenList,
       },
     });
   } catch (error) {
@@ -172,18 +241,69 @@ async function me(req, res, next) {
 
     // Extra role-specific information
     let extra = {};
-    if (user.role_code === 'TEACHER') {
+    if (user.role_code === 'TEACHER' || user.role_code === 'HOD') {
       const tRes = await pool.query('SELECT * FROM teachers WHERE user_id = $1', [user.id]);
-      if (tRes.rows.length > 0) extra.teacher = tRes.rows[0];
+      if (tRes.rows.length > 0) {
+        extra.teacher = tRes.rows[0];
+        const tutorRes = await pool.query(`
+          SELECT s.id AS section_id, s.section_name, c.id AS class_id, c.class_name
+          FROM sections s
+          JOIN classes c ON s.class_id = c.id
+          WHERE s.class_teacher_id = $1
+          LIMIT 1
+        `, [extra.teacher.id]);
+        if (tutorRes.rows.length > 0) {
+          extra.teacher.isClassTutor = true;
+          extra.teacher.tutoredSection = tutorRes.rows[0];
+          extra.teacher.tutoredSectionId = tutorRes.rows[0].section_id;
+        } else {
+          extra.teacher.isClassTutor = false;
+          extra.teacher.tutoredSection = null;
+          extra.teacher.tutoredSectionId = null;
+        }
+      }
+    } else if (user.role_code === 'STUDENT') {
+      const sRes = await pool.query(`
+        SELECT s.*,
+               se.id AS enrollment_id, se.roll_number,
+               c.id AS class_id, c.class_name,
+               sec.id AS section_id, sec.section_name,
+               ay.id AS academic_year_id, ay.name AS academic_year_name,
+               tu.full_name AS class_teacher,
+               tu.email AS class_teacher_email
+        FROM students s
+        LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
+        LEFT JOIN classes c ON se.class_id = c.id
+        LEFT JOIN sections sec ON se.section_id = sec.id
+        LEFT JOIN academic_years ay ON se.academic_year_id = ay.id
+        LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+        LEFT JOIN users tu ON t.user_id = tu.id
+        WHERE s.user_id = $1 OR LOWER(s.admission_number) = LOWER(SPLIT_PART($2, '@', 1))
+        LIMIT 1
+      `, [user.id, user.email]);
+      if (sRes.rows.length > 0) {
+        extra.student = sRes.rows[0];
+      }
     } else if (user.role_code === 'PARENT') {
       const pRes = await pool.query('SELECT * FROM parents WHERE user_id = $1', [user.id]);
       if (pRes.rows.length > 0) {
         extra.parent = pRes.rows[0];
         // Fetch linked students
         const kidsRes = await pool.query(`
-          SELECT s.*, ps.relationship, ps.is_primary_guardian
+          SELECT s.*, ps.relationship, ps.is_primary_guardian,
+                 se.roll_number,
+                 c.class_name,
+                 sec.section_name,
+                 ay.name AS academic_year,
+                 tu.full_name AS class_teacher
           FROM students s
           JOIN parent_students ps ON s.id = ps.student_id
+          LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
+          LEFT JOIN classes c ON se.class_id = c.id
+          LEFT JOIN sections sec ON se.section_id = sec.id
+          LEFT JOIN academic_years ay ON se.academic_year_id = ay.id
+          LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+          LEFT JOIN users tu ON t.user_id = tu.id
           WHERE ps.parent_id = $1
         `, [extra.parent.id]);
         extra.children = kidsRes.rows;

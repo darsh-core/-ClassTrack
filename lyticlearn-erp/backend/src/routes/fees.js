@@ -23,7 +23,7 @@ router.get('/invoices', getInvoices);
 router.get('/invoices/:id', getInvoiceById);
 router.post('/invoices', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'ACCOUNTANT']), createInvoice);
 
-router.post('/payments', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'ACCOUNTANT']), recordPayment);
+router.post('/payments', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'ACCOUNTANT', 'STUDENT', 'PARENT']), recordPayment);
 router.get('/summary', getFeeSummary);
 
 module.exports = router;

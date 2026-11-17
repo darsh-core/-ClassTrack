@@ -64,7 +64,7 @@ export default function StudentsScreen() {
           <TextInput
             style={styles.searchInput}
             placeholder="Search students, roll no, or admission..."
-            placeholderTextColor="#64748B"
+            placeholderTextColor="#94A3B8"
             value={search}
             onChangeText={setSearch}
           />
@@ -77,7 +77,7 @@ export default function StudentsScreen() {
 
         <View style={styles.statsStrip}>
           <Text style={styles.statText}>
-            Showing <Text style={{ color: colors.textWhite, fontWeight: '700' }}>{filtered.length}</Text> of {students.length} students
+            Showing <Text style={styles.statBold}>{filtered.length}</Text> of {students.length} students
           </Text>
           <View style={styles.activeTag}>
             <View style={styles.activeDot} />
@@ -102,7 +102,7 @@ export default function StudentsScreen() {
                 setRefreshing(true);
                 loadStudents();
               }}
-              tintColor={colors.primaryLight}
+              tintColor={colors.primary}
             />
           }
           renderItem={({ item }) => (
@@ -171,7 +171,7 @@ export default function StudentsScreen() {
                     {getInitials(selectedStudent.full_name)}
                   </Text>
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={styles.modalHeaderContent}>
                   <Text style={styles.modalName}>{selectedStudent.full_name}</Text>
                   <Text style={styles.modalSub}>
                     {selectedStudent.class_name} - {selectedStudent.section_name} • Roll: {selectedStudent.roll_number || 'N/A'}
@@ -240,7 +240,7 @@ export default function StudentsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgDark,
+    backgroundColor: colors.bgLight,
   },
   searchHeader: {
     paddingHorizontal: 16,
@@ -250,13 +250,13 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bgCard,
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
     paddingHorizontal: 14,
     height: 48,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    ...shadows.card,
+    borderColor: colors.border,
+    ...shadows.subtle,
   },
   searchIcon: {
     fontSize: 14,
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   clearBtn: {
     color: colors.textMuted,
@@ -283,15 +283,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textSecondary,
   },
+  statBold: {
+    color: colors.textPrimary,
+    fontWeight: '700',
+  },
   activeTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: colors.successBg,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
+    borderColor: '#BBF7D0',
   },
   activeDot: {
     width: 6,
@@ -322,7 +326,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: colors.bgCard,
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
@@ -330,7 +334,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: colors.border,
     ...shadows.card,
   },
   cardLeft: {
@@ -365,15 +369,15 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   statusBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: colors.successBg,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: '#BBF7D0',
   },
   statusText: {
     fontSize: 10,
@@ -387,14 +391,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   classPill: {
-    backgroundColor: 'rgba(99, 102, 241, 0.15)',
+    backgroundColor: colors.primarySubtle,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
   },
   classPillText: {
     fontSize: 11,
-    color: colors.primaryLight,
+    color: colors.primary,
     fontWeight: '600',
   },
   rollText: {
@@ -404,7 +408,7 @@ const styles = StyleSheet.create({
   },
   admissionText: {
     fontSize: 11,
-    color: colors.textMuted,
+    color: colors.textSecondary,
   },
   chevron: {
     fontSize: 22,
@@ -422,25 +426,25 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   emptySub: {
     fontSize: 12,
-    color: colors.textMuted,
+    color: colors.textSecondary,
     marginTop: 4,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
     justifyContent: 'center',
     padding: 20,
   },
   modalCard: {
-    backgroundColor: colors.bgCardElevated,
+    backgroundColor: '#FFFFFF',
     borderRadius: 24,
     padding: 22,
     borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.3)',
+    borderColor: colors.border,
     ...shadows.card,
   },
   modalHeader: {
@@ -462,10 +466,13 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '800',
   },
+  modalHeaderContent: {
+    flex: 1,
+  },
   modalName: {
     fontSize: 17,
     fontWeight: '800',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   modalSub: {
     fontSize: 12,
@@ -488,7 +495,7 @@ const styles = StyleSheet.create({
   },
   infoItem: {
     width: '48%',
-    backgroundColor: 'rgba(11, 15, 25, 0.5)',
+    backgroundColor: colors.bgLight,
     padding: 10,
     borderRadius: 12,
     borderWidth: 1,
@@ -497,17 +504,17 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: colors.textMuted,
+    color: colors.textSecondary,
     textTransform: 'uppercase',
     marginBottom: 3,
   },
   infoVal: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   addressBox: {
-    backgroundColor: 'rgba(11, 15, 25, 0.5)',
+    backgroundColor: colors.bgLight,
     padding: 12,
     borderRadius: 12,
     marginBottom: 18,

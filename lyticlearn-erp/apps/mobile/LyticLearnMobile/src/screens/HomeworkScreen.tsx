@@ -56,7 +56,7 @@ export default function HomeworkScreen() {
                 setRefreshing(true);
                 loadHomework();
               }}
-              tintColor={colors.primaryLight}
+              tintColor={colors.primary}
             />
           }
           renderItem={({ item }) => (
@@ -106,7 +106,7 @@ export default function HomeworkScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgDark,
+    backgroundColor: colors.bgLight,
   },
   headerStrip: {
     flexDirection: 'row',
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   headerSub: {
     fontSize: 12,
@@ -142,12 +142,12 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: colors.bgCard,
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: colors.border,
     ...shadows.card,
   },
   cardTop: {
@@ -157,12 +157,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   subjectPill: {
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+    backgroundColor: colors.infoBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.25)',
+    borderColor: '#BAE6FD',
   },
   subjectText: {
     fontSize: 11,
@@ -171,12 +171,12 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   dueBadge: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: colors.warningBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.25)',
+    borderColor: '#FDE68A',
   },
   dueText: {
     fontSize: 11,
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: '800',
-    color: colors.textWhite,
+    color: colors.textPrimary,
     marginBottom: 6,
     letterSpacing: -0.2,
   },
@@ -224,11 +224,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textWhite,
+    color: colors.textPrimary,
   },
   emptySub: {
     fontSize: 12,
-    color: colors.textMuted,
+    color: colors.textSecondary,
     marginTop: 4,
   },
 });

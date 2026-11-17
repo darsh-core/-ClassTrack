@@ -5,10 +5,16 @@ import {
   StatusBar,
   StyleSheet,
   TouchableOpacity,
+  Dimensions,
+  LogBox,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
+LogBox.ignoreAllLogs(true);
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import BottomTabBar from './src/components/BottomTabBar';
+import HamburgerDrawer from './src/components/HamburgerDrawer';
+import MovingGradientBackground from './src/components/MovingGradientBackground';
 import { colors, shadows } from './src/theme/theme';
 
 // Screens
@@ -23,29 +29,53 @@ import HomeworkScreen from './src/screens/HomeworkScreen';
 import FeesScreen from './src/screens/FeesScreen';
 import AnnouncementsScreen from './src/screens/AnnouncementsScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import MarksheetScreen from './src/screens/MarksheetScreen';
+import LeaveScreen from './src/screens/LeaveScreen';
+import CalendarScreen from './src/screens/CalendarScreen';
+import EventsScreen from './src/screens/EventsScreen';
+import FacultyAttendanceScreen from './src/screens/FacultyAttendanceScreen';
+import ClassSectionScreen from './src/screens/ClassSectionScreen';
+import ReportsScreen from './src/screens/ReportsScreen';
+import ParentsScreen from './src/screens/ParentsScreen';
+import NotificationsScreen from './src/screens/NotificationsScreen';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const HEADER_HEIGHT = 118;
+const CURVE_WIDTH = SCREEN_WIDTH * 2.7;
+const CURVE_RADIUS = CURVE_WIDTH / 2;
 
 function MainNavigator() {
-  const { user, token } = useAuth();
+  const { user, token, logout } = useAuth();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(true);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
+  const [drawerVisible, setDrawerVisible] = useState<boolean>(false);
 
   if (!token || !user) {
     if (showOnboarding) {
       return <OnboardingScreen onFinish={() => setShowOnboarding(false)} />;
     }
-    return <LoginScreen onBackToOnboarding={() => setShowOnboarding(true)} />;
+    return <LoginScreen />;
   }
 
   const renderScreen = () => {
     switch (currentTab) {
       case 'dashboard':
-        return <DashboardScreen onNavigate={(s) => setCurrentTab(s)} />;
+        return (
+          <DashboardScreen
+            onNavigate={(s) => setCurrentTab(s)}
+            onOpenDrawer={() => setDrawerVisible(true)}
+          />
+        );
       case 'students':
+        return <StudentsScreen />;
+      case 'student_roster':
         return <StudentsScreen />;
       case 'teachers':
         return <TeachersScreen />;
       case 'attendance':
         return <AttendanceScreen />;
+      case 'faculty_attendance':
+        return <FacultyAttendanceScreen />;
       case 'timetable':
         return <TimetableScreen />;
       case 'homework':
@@ -56,59 +86,110 @@ function MainNavigator() {
         return <AnnouncementsScreen />;
       case 'profile':
         return <ProfileScreen />;
+      case 'marksheet':
+        return <MarksheetScreen onBack={() => setCurrentTab('dashboard')} />;
+      case 'examinations':
+        return <MarksheetScreen onBack={() => setCurrentTab('dashboard')} />;
+      case 'results':
+        return <MarksheetScreen onBack={() => setCurrentTab('dashboard')} />;
+      case 'leaves':
+        return <LeaveScreen onBack={() => setCurrentTab('dashboard')} />;
+      case 'calendar':
+        return <CalendarScreen onBack={() => setCurrentTab('dashboard')} />;
+      case 'classes_sections':
+        return <ClassSectionScreen />;
+      case 'reports':
+        return <ReportsScreen />;
+      case 'parents':
+        return <ParentsScreen />;
+      case 'notifications':
+        return <NotificationsScreen />;
+      case 'events':
+        return <EventsScreen onBack={() => setCurrentTab('dashboard')} />;
       default:
-        return <DashboardScreen onNavigate={(s) => setCurrentTab(s)} />;
+        return (
+          <DashboardScreen
+            onNavigate={(s) => setCurrentTab(s)}
+            onOpenDrawer={() => setDrawerVisible(true)}
+          />
+        );
     }
   };
 
-  const isSubScreen = !['dashboard', 'students', 'attendance', 'fees', 'timetable', 'homework', 'profile'].includes(currentTab);
-
   const getScreenTitle = () => {
     switch (currentTab) {
+      case 'attendance': return 'Student Attendance';
+      case 'faculty_attendance': return 'Faculty Attendance';
+      case 'fees': return 'Fees & Payments';
+      case 'profile': return 'Settings & Profile';
+      case 'timetable': return 'Timetable';
+      case 'homework': return 'Homework & Tasks';
+      case 'students': return 'Students Directory';
+      case 'student_roster': return 'Student Roster';
       case 'teachers': return 'Faculty Directory';
-      case 'announcements': return 'Campus Notices';
-      default: return 'LyticLearn ERP';
+      case 'announcements': return 'Announcements';
+      case 'marksheet': return 'Student Marksheet';
+      case 'examinations': return 'Examinations';
+      case 'results': return 'Results';
+      case 'leaves': return user?.role === 'HOD' ? 'Leave Requests & Approval' : 'Leave Requests';
+      case 'calendar': return 'Academic Calendar';
+      case 'classes_sections': return 'Class & Section';
+      case 'reports': return 'Reports';
+      case 'parents': return 'Parents Directory';
+      case 'notifications': return 'Notifications';
+      case 'events': return 'Campus Events';
+      default: return user?.institute?.name || 'Sri Krishna College of Technology';
     }
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={['top', 'left', 'right']}
+    >
       <StatusBar barStyle="light-content" />
 
-      {/* Top Navbar Header */}
-      <View style={styles.topBar}>
-        <View style={styles.topBarLeft}>
-          {isSubScreen ? (
-            <TouchableOpacity
-              onPress={() => setCurrentTab('dashboard')}
-              style={styles.backButton}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.backButtonText}>←</Text>
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.logoBadge}>
-              <Text style={styles.logoBadgeText}>L</Text>
-            </View>
-          )}
+      {/* Top Navbar Header with Curved Bottom Arc & Circle Moving Gradient Background */}
+      {currentTab !== 'dashboard' && (
+        <View style={styles.curvedHeaderWrapper}>
+          <View style={styles.curvedArcMask}>
+            <View style={styles.gradientContainer}>
+              <MovingGradientBackground style={styles.topBarGradient}>
+                <View style={styles.topBarRow}>
+                  {/* Left: 3-dashes hamburger menu button */}
+                  <TouchableOpacity
+                    style={styles.hamburgerBtn}
+                    onPress={() => setDrawerVisible(true)}
+                    activeOpacity={0.6}
+                    hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+                  >
+                    <View style={styles.hamburgerDash} />
+                    <View style={styles.hamburgerDash} />
+                    <View style={styles.hamburgerDash} />
+                  </TouchableOpacity>
 
-          <View>
-            <Text style={styles.brandTitle}>
-              {isSubScreen ? getScreenTitle() : 'LyticLearn'}
-            </Text>
-            <View style={styles.instituteRow}>
-              <View style={styles.onlineDot} />
-              <Text style={styles.instituteSub} numberOfLines={1}>
-                {user.institute?.name || 'ViviDarsh Public School'}
-              </Text>
+                  {/* Center: Title of the page & School name below */}
+                  <View style={styles.topBarCenter}>
+                    <Text style={styles.topBarTitleText} numberOfLines={1}>
+                      {getScreenTitle()}
+                    </Text>
+                    <Text style={styles.topBarSubTitleText} numberOfLines={1}>
+                      {user.institute?.name || 'ViviDarsh Public School'}
+                    </Text>
+                  </View>
+
+                  {/* Right: School icon badge */}
+                  <View style={styles.headerCorner}>
+                    <View style={styles.logoBadge}>
+                      <Text style={styles.logoBadgeText}>L</Text>
+                    </View>
+                  </View>
+                </View>
+              </MovingGradientBackground>
             </View>
           </View>
         </View>
-
-        <View style={styles.roleTag}>
-          <Text style={styles.roleTagText}>{user.role}</Text>
-        </View>
-      </View>
+      )}
 
       {/* Active Screen Content */}
       <View style={styles.screenContainer}>
@@ -120,6 +201,19 @@ function MainNavigator() {
         currentTab={currentTab}
         onTabChange={(tab) => setCurrentTab(tab)}
         role={user.role}
+      />
+
+      {/* Global Hamburger Drawer Menu accessible from all pages */}
+      <HamburgerDrawer
+        visible={drawerVisible}
+        onClose={() => setDrawerVisible(false)}
+        onNavigate={(screen) => setCurrentTab(screen)}
+        onSignOut={logout}
+        role={user?.role}
+        userName={user?.fullName}
+        instituteName={user?.institute?.name}
+        studentName={user?.role === 'STUDENT' ? user?.fullName : 'Darshini B'}
+        studentClass={user?.role === 'STUDENT' ? 'Class 10 • Section A' : undefined}
       />
     </SafeAreaView>
   );
@@ -138,22 +232,84 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.bgDark,
+    backgroundColor: '#091124',
   },
-  topBar: {
-    height: 62,
-    backgroundColor: colors.bgDark,
+  curvedHeaderWrapper: {
+    width: '100%',
+    height: HEADER_HEIGHT,
+    backgroundColor: colors.bgLight,
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  curvedArcMask: {
+    width: CURVE_WIDTH,
+    height: HEADER_HEIGHT,
+    borderBottomLeftRadius: CURVE_RADIUS,
+    borderBottomRightRadius: CURVE_RADIUS,
+    alignItems: 'center',
+    overflow: 'hidden',
+    backgroundColor: '#091124',
+  },
+  gradientContainer: {
+    width: SCREEN_WIDTH,
+    height: HEADER_HEIGHT,
+  },
+  topBarGradient: {
+    width: SCREEN_WIDTH,
+    height: HEADER_HEIGHT,
+    paddingHorizontal: 16,
+    paddingTop: 18,
+  },
+  topBarRow: {
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
-  topBarLeft: {
-    flexDirection: 'row',
+  hamburgerBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  hamburgerDash: {
+    width: 18,
+    height: 2.2,
+    borderRadius: 1.5,
+    backgroundColor: '#FFFFFF',
+    marginVertical: 1.8,
+  },
+  topBarCenter: {
     flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  topBarTitleText: {
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    letterSpacing: -0.3,
+  },
+  topBarSubTitleText: {
+    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.75)',
+    textAlign: 'center',
+    marginTop: 2,
+    letterSpacing: 0.1,
+  },
+  headerCorner: {
+    width: 42,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   logoBadge: {
     width: 38,
@@ -162,9 +318,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
     borderWidth: 1,
-    borderColor: colors.borderLight,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
     ...shadows.glowPrimary,
   },
   logoBadgeText: {
@@ -172,63 +327,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '900',
   },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: colors.bgCardElevated,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  backButtonText: {
-    color: colors.textWhite,
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  brandTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.textWhite,
-    letterSpacing: -0.3,
-  },
-  instituteRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 2,
-    maxWidth: 200,
-  },
-  onlineDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.accentEmerald,
-    marginRight: 5,
-  },
-  instituteSub: {
-    fontSize: 11,
-    color: colors.textSecondary,
-    fontWeight: '500',
-  },
-  roleTag: {
-    backgroundColor: 'rgba(99, 102, 241, 0.15)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.3)',
-  },
-  roleTagText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.primaryLight,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-  },
   screenContainer: {
     flex: 1,
-    backgroundColor: colors.bgDark,
+    backgroundColor: colors.bgLight,
   },
 });

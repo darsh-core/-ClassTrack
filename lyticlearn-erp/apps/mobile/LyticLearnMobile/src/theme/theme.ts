@@ -1,96 +1,108 @@
 /**
- * LyticLearn Mobile - Ultra-Modern Sleek & Vibrant Design System
- * Deep obsidian/indigo palette, glassmorphism tokens, and vibrant gradient accents.
+ * LyticLearn Mobile - Modern Crisp Light Theme Design System
+ * Crisp white surfaces, soft slate backgrounds, vibrant indigo accents, and refined typography.
  */
 
 export const colors = {
   // Backgrounds
-  bgDark: '#0B0F19',
-  bgSecondary: '#111827',
-  bgCard: 'rgba(22, 31, 48, 0.88)',
-  bgCardElevated: '#1A243A',
-  bgCardHover: '#23304B',
-  bgInput: '#101726',
-  bgModal: '#0F1626',
+  bgLight: '#F8FAFC',
+  bgSecondary: '#F1F5F9',
+  bgCard: '#FFFFFF',
+  bgCardElevated: '#FFFFFF',
+  bgCardHover: '#F8FAFC',
+  bgInput: '#F8FAFC',
+  bgModal: '#FFFFFF',
 
   // Primary & Vibrant Accents
-  primary: '#6366F1', // Indigo
-  primaryDark: '#4F46E5',
-  primaryLight: '#818CF8',
-  primaryGlow: 'rgba(99, 102, 241, 0.35)',
+  primary: '#4F46E5', // Vibrant Indigo
+  primaryDark: '#3730A3',
+  primaryLight: '#6366F1',
+  primarySubtle: '#EEF2FF',
+  primaryGlow: 'rgba(79, 70, 229, 0.15)',
 
-  // Secondary & Functional Accents
-  accentViolet: '#8B5CF6',
-  accentCyan: '#06B6D4',
-  accentEmerald: '#10B981',
-  accentAmber: '#F59E0B',
-  accentRose: '#F43F5E',
-  accentSky: '#38BDF8',
+  // Functional Accents (high-contrast for light surfaces)
+  accentViolet: '#7C3AED',
+  accentCyan: '#0284C7',
+  accentEmerald: '#059669',
+  accentAmber: '#D97706',
+  accentRose: '#E11D48',
+  accentSky: '#0284C7',
 
-  // Borders & Glass
-  border: 'rgba(255, 255, 255, 0.08)',
-  borderLight: 'rgba(255, 255, 255, 0.14)',
-  borderGlow: 'rgba(99, 102, 241, 0.3)',
-  glassOverlay: 'rgba(255, 255, 255, 0.03)',
+  // Borders
+  border: '#E2E8F0',
+  borderLight: '#F1F5F9',
+  borderGlow: 'rgba(79, 70, 229, 0.2)',
 
   // Typography
-  textWhite: '#FFFFFF',
-  textPrimary: '#F8FAFC',
-  textSecondary: '#94A3B8',
-  textMuted: '#64748B',
+  textPrimary: '#0F172A', // Deep slate
+  textSecondary: '#475569', // Muted slate
+  textMuted: '#94A3B8', // Light hint text
+  textWhite: '#FFFFFF', // Text on primary/dark buttons
   textDark: '#0F172A',
 
   // Statuses
-  successBg: 'rgba(16, 185, 129, 0.15)',
-  successText: '#34D399',
-  warningBg: 'rgba(245, 158, 11, 0.15)',
-  warningText: '#FBBF24',
-  dangerBg: 'rgba(244, 63, 94, 0.15)',
-  dangerText: '#FB7185',
-  infoBg: 'rgba(6, 182, 212, 0.15)',
-  infoText: '#38BDF8',
+  successBg: '#DCFCE7',
+  successText: '#15803D',
+  warningBg: '#FEF3C7',
+  warningText: '#B45309',
+  dangerBg: '#FEE2E2',
+  dangerText: '#B91C1C',
+  infoBg: '#E0F2FE',
+  infoText: '#0369A1',
 };
 
 export const shadows = {
   subtle: {
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
   },
   card: {
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 6,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
   },
   glowPrimary: {
-    shadowColor: '#6366F1',
+    shadowColor: '#4F46E5',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 4,
   },
   glowCyan: {
-    shadowColor: '#06B6D4',
+    shadowColor: '#0284C7',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 6,
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 3,
   },
 };
 
+export const fonts = {
+  regular: 'PlusJakartaSans-Regular',
+  medium: 'PlusJakartaSans-Medium',
+  semiBold: 'PlusJakartaSans-SemiBold',
+  bold: 'PlusJakartaSans-Bold',
+  extraBold: 'PlusJakartaSans-ExtraBold',
+  light: 'PlusJakartaSans-Light',
+  italic: 'PlusJakartaSans-Italic',
+  boldItalic: 'PlusJakartaSans-BoldItalic',
+  family: 'PlusJakartaSans-Regular',
+};
+
 export const typography = {
-  heading1: { fontSize: 24, fontWeight: '800' as const, color: colors.textPrimary, letterSpacing: -0.5 },
-  heading2: { fontSize: 20, fontWeight: '700' as const, color: colors.textPrimary, letterSpacing: -0.3 },
-  heading3: { fontSize: 16, fontWeight: '700' as const, color: colors.textPrimary },
-  subtitle: { fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
-  body: { fontSize: 14, color: colors.textPrimary, lineHeight: 20 },
-  bodySmall: { fontSize: 12, color: colors.textSecondary },
-  caption: { fontSize: 11, color: colors.textMuted },
-  badge: { fontSize: 11, fontWeight: '700' as const, letterSpacing: 0.4 },
+  heading1: { fontFamily: fonts.extraBold, fontSize: 24, fontWeight: '800' as const, color: colors.textPrimary, letterSpacing: -0.5 },
+  heading2: { fontFamily: fonts.bold, fontSize: 20, fontWeight: '700' as const, color: colors.textPrimary, letterSpacing: -0.3 },
+  heading3: { fontFamily: fonts.semiBold, fontSize: 16, fontWeight: '700' as const, color: colors.textPrimary },
+  subtitle: { fontFamily: fonts.medium, fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
+  body: { fontFamily: fonts.regular, fontSize: 14, color: colors.textPrimary, lineHeight: 20 },
+  bodySmall: { fontFamily: fonts.regular, fontSize: 12, color: colors.textSecondary },
+  caption: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted },
+  badge: { fontFamily: fonts.bold, fontSize: 11, fontWeight: '700' as const, letterSpacing: 0.4 },
 };
 
 export const layout = {

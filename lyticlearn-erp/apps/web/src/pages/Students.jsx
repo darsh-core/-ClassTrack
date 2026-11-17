@@ -74,7 +74,7 @@ export default function Students() {
   async function loadStudents() {
     try {
       setLoading(true);
-      const params = {};
+      const params = { limit: 100 };
       if (search) params.search = search;
       if (selectedClass) params.classId = selectedClass;
       if (selectedSection) params.sectionId = selectedSection;
@@ -143,9 +143,9 @@ export default function Students() {
       {/* Action Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <h2 style={{ fontSize: 20, fontWeight: 700 }}>Student Directory</h2>
+          <h2 style={{ fontSize: 20, fontWeight: 700 }}>Student Directory ({students.length} Enrolled)</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
-            Manage student admissions, academic enrollments, and profiles
+            Manage student admissions, academic enrollments, and student profiles • IT Department
           </p>
         </div>
         {canEdit && (
@@ -231,12 +231,12 @@ export default function Students() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Admission No</th>
+                  <th style={{ width: 70 }}>Roll No</th>
+                  <th>Register / Admission No</th>
                   <th>Student Name</th>
                   <th>Class & Section</th>
-                  <th>Roll No</th>
+                  <th>Institutional Email</th>
                   <th>Gender</th>
-                  <th>Admission Date</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -245,13 +245,19 @@ export default function Students() {
                 {students.map((st) => (
                   <tr key={st.id}>
                     <td>
-                      <strong>{st.admission_number}</strong>
+                      <span style={{ fontWeight: 800, color: '#0F172A', backgroundColor: '#F1F5F9', padding: '3px 8px', borderRadius: '6px', fontSize: '13px' }}>
+                        {st.roll_number || '-'}
+                      </span>
+                    </td>
+                    <td>
+                      <strong style={{ color: '#2563EB', fontFamily: 'monospace', fontSize: '13px' }}>
+                        {st.admission_number}
+                      </strong>
                     </td>
                     <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{st.full_name}</td>
-                    <td>{st.class_name ? `${st.class_name} - ${st.section_name}` : 'Unassigned'}</td>
-                    <td>{st.roll_number || '-'}</td>
+                    <td>{st.class_name ? `${st.class_name} • ${st.section_name}` : 'III Year IT • Section E'}</td>
+                    <td style={{ fontSize: '12.5px', color: '#64748B' }}>{st.email || '—'}</td>
                     <td>{st.gender || '-'}</td>
-                    <td>{st.admission_date ? new Date(st.admission_date).toLocaleDateString() : '-'}</td>
                     <td>
                       <span className={`badge ${st.status === 'ACTIVE' ? 'badge-success' : 'badge-neutral'}`}>
                         {st.status}
