@@ -760,6 +760,56 @@ async function downloadSeatingChartPDF(req, res, next) {
   }
 }
 
+/**
+ * Streams Official Exam Timetable PDF for Current Logged-in Student
+ * Route: GET /api/examinations/my-timetable/pdf
+ */
+async function downloadMyTimetablePDF(req, res, next) {
+  try {
+    const sRes = await req.db.query(`SELECT id, admission_number, register_no FROM students WHERE user_id = $1 LIMIT 1`, [req.user.id]);
+    if (sRes.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'No student profile linked to your user account.' });
+    }
+    const student = sRes.rows[0];
+
+    const ticketData = await seatingService.getStudentHallTicketData({
+      db: req.db,
+      studentId: student.id,
+      examId: req.query.examId || null,
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="ExamTimetable_${ticketData.student.register_no}.pdf"`);
+
+    seatingService.streamExamTimetablePDF({ res, ticketData });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Streams Official Exam Timetable PDF for a specific Student
+ * Route: GET /api/examinations/:examId/timetable/:studentId/pdf
+ */
+async function downloadStudentTimetablePDF(req, res, next) {
+  try {
+    const { examId, studentId } = req.params;
+
+    const ticketData = await seatingService.getStudentHallTicketData({
+      db: req.db,
+      studentId,
+      examId,
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="ExamTimetable_${ticketData.student.register_no}.pdf"`);
+
+    seatingService.streamExamTimetablePDF({ res, ticketData });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getExams,
   createExam,
@@ -778,5 +828,7 @@ module.exports = {
   downloadStudentHallTicketPDF,
   getMyHallTicketHandler,
   downloadMyHallTicketPDF,
+  downloadMyTimetablePDF,
+  downloadStudentTimetablePDF,
   downloadSeatingChartPDF,
 };

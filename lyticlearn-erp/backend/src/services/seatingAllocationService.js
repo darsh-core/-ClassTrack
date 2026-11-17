@@ -686,10 +686,173 @@ function streamSeatingChartPDF({ res, hall, exam, allocations }) {
   doc.end();
 }
 
+/**
+ * Generates an Official Vector PDF Exam Timetable using PDFKit
+ */
+function streamExamTimetablePDF({ res, ticketData }) {
+  const { student, exam, papers } = ticketData;
+
+  const doc = new PDFDocument({
+    size: 'A4',
+    margin: 40,
+    info: {
+      Title: `ExamTimetable_${student.register_no}`,
+      Author: 'Sri Krishna College of Technology (Autonomous)',
+      Subject: 'Autonomous Examination Timetable & Seating Schedule',
+    }
+  });
+
+  doc.pipe(res);
+
+  // Outer Border
+  doc.rect(36, 36, doc.page.width - 72, doc.page.height - 72)
+     .lineWidth(1.5)
+     .strokeColor('#0284C7')
+     .stroke();
+
+  // Header Box
+  doc.rect(38, 38, doc.page.width - 76, 74)
+     .fillColor('#F0F9FF')
+     .fill();
+
+  doc.fillColor('#0369A1')
+     .fontSize(16)
+     .font('Helvetica-Bold')
+     .text('SRI KRISHNA COLLEGE OF TECHNOLOGY', 40, 48, { align: 'center' });
+
+  doc.fillColor('#475569')
+     .fontSize(9.5)
+     .font('Helvetica')
+     .text('Autonomous Institution | Affiliated to Anna University | Accredited by NAAC with "A" Grade', 40, 68, { align: 'center' });
+
+  doc.fillColor('#0F172A')
+     .fontSize(11.5)
+     .font('Helvetica-Bold')
+     .text('CONTROLLER OF EXAMINATIONS • OFFICIAL EXAMINATION TIMETABLE', 40, 84, { align: 'center' });
+
+  doc.moveTo(38, 114).lineTo(doc.page.width - 38, 114).lineWidth(1).strokeColor('#BAE6FD').stroke();
+
+  // Exam Title
+  doc.rect(45, 124, doc.page.width - 90, 24)
+     .fillColor('#E0F2FE')
+     .fill();
+  doc.fillColor('#0284C7')
+     .fontSize(10)
+     .font('Helvetica-Bold')
+     .text(`${exam.exam_name.toUpperCase()} (SEMESTER ${exam.semester || 5})`, 50, 131, { align: 'center' });
+
+  // Student Details Box
+  let y = 158;
+  doc.rect(45, y, doc.page.width - 90, 56)
+     .fillColor('#F8FAFC')
+     .fill();
+  doc.rect(45, y, doc.page.width - 90, 56)
+     .lineWidth(1)
+     .strokeColor('#E2E8F0')
+     .stroke();
+
+  function drawInfo(label, val, x, yPos) {
+    doc.fillColor('#64748B').fontSize(9).font('Helvetica-Bold').text(label, x, yPos);
+    doc.fillColor('#0F172A').fontSize(9.5).font('Helvetica').text(val || '—', x + 85, yPos);
+  }
+
+  drawInfo('Register No:', student.register_no || student.admission_number, 55, y + 10);
+  drawInfo('Candidate:', (student.full_name || '').toUpperCase(), 55, y + 30);
+  drawInfo('Department:', student.department_name || 'Information Technology', 280, y + 10);
+  drawInfo('Class / Section:', `${student.class_name || 'III Year'} - ${student.section_name || 'Section E'}`, 280, y + 30);
+
+  y += 70;
+
+  // Timetable Schedule Table
+  doc.fillColor('#0F172A').fontSize(11).font('Helvetica-Bold').text('COURSE EXAMINATION TIMETABLE & SEAT SCHEDULE', 45, y);
+  y += 18;
+
+  // Table Header
+  const headers = [
+    { text: 'S.No', x: 45, width: 35, align: 'center' },
+    { text: 'Date & Day', x: 80, width: 90, align: 'left' },
+    { text: 'Session & Timing', x: 170, width: 110, align: 'left' },
+    { text: 'Code', x: 280, width: 55, align: 'left' },
+    { text: 'Course Title', x: 335, width: 130, align: 'left' },
+    { text: 'Hall & Seat', x: 465, width: 90, align: 'center' },
+  ];
+
+  doc.rect(45, y, doc.page.width - 90, 22)
+     .fillColor('#0284C7')
+     .fill();
+
+  headers.forEach(h => {
+    doc.fillColor('#FFFFFF')
+       .fontSize(8.5)
+       .font('Helvetica-Bold')
+       .text(h.text, h.x, y + 6, { width: h.width, align: h.align });
+  });
+
+  y += 22;
+
+  // Table Rows
+  papers.forEach((p, idx) => {
+    const isAlt = idx % 2 === 1;
+    doc.rect(45, y, doc.page.width - 90, 32)
+       .fillColor(isAlt ? '#F0F9FF' : '#FFFFFF')
+       .fill();
+    doc.rect(45, y, doc.page.width - 90, 32)
+       .lineWidth(0.5)
+       .strokeColor('#E2E8F0')
+       .stroke();
+
+    const dtStr = p.exam_date ? new Date(p.exam_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Nov 2026';
+    const dayStr = p.exam_date ? new Date(p.exam_date).toLocaleDateString('en-GB', { weekday: 'short' }) : '—';
+    const sessStr = p.session === 'AN' ? 'AN (01:30 PM - 04:30 PM)' : 'FN (09:30 AM - 12:30 PM)';
+
+    doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica-Bold').text(`${idx + 1}`, 45, y + 10, { width: 35, align: 'center' });
+    doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica-Bold').text(dtStr, 80, y + 6, { width: 90, align: 'left' });
+    doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text(dayStr, 80, y + 17, { width: 90, align: 'left' });
+
+    doc.fillColor('#0284C7').fontSize(8).font('Helvetica-Bold').text(sessStr, 170, y + 10, { width: 110, align: 'left' });
+    doc.fillColor('#1E293B').fontSize(8.5).font('Helvetica-Bold').text(p.subject_code, 280, y + 10, { width: 55, align: 'left' });
+    doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica').text(p.subject_name, 335, y + 8, { width: 130, align: 'left' });
+
+    doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica-Bold').text(p.hall_id || 'LH-101', 465, y + 5, { width: 90, align: 'center' });
+    doc.fillColor('#0284C7').fontSize(7.5).font('Helvetica-Bold').text(p.seat_code || 'Desk Assigned', 465, y + 17, { width: 90, align: 'center' });
+
+    y += 32;
+  });
+
+  y += 20;
+
+  // Instructions Box
+  doc.rect(45, y, doc.page.width - 90, 85)
+     .fillColor('#F8FAFC')
+     .fill();
+  doc.rect(45, y, doc.page.width - 90, 85)
+     .lineWidth(1)
+     .strokeColor('#E2E8F0')
+     .stroke();
+
+  doc.fillColor('#0F172A').fontSize(9).font('Helvetica-Bold').text('EXAMINATION GUIDELINES FOR CANDIDATES:', 55, y + 8);
+  doc.fillColor('#475569').fontSize(7.8).font('Helvetica');
+  doc.text('1. Candidates must occupy their designated desks at least 15 minutes before the commencement of the examination.', 55, y + 22);
+  doc.text('2. Possession of mobile phones, smartwatches, programmable calculators, or any unauthorized material is strictly prohibited.', 55, y + 34);
+  doc.text('3. Candidates must produce their valid College Identity Card along with the official Hall Ticket.', 55, y + 46);
+  doc.text('4. No candidate will be allowed to leave the examination hall until 60 minutes after the start of the session.', 55, y + 58);
+  doc.text('5. Any malpractice or violation of exam rules will be dealt with under autonomous disciplinary regulations.', 55, y + 70);
+
+  // Signatures
+  const sigY = doc.page.height - 85;
+  doc.fillColor('#0F172A').fontSize(9).font('Helvetica-Bold');
+  doc.text('Candidate Signature', 60, sigY);
+  doc.text('Chief Superintendent', doc.page.width / 2 - 50, sigY);
+  doc.text('Controller of Examinations', doc.page.width - 180, sigY);
+
+  doc.end();
+}
+
 module.exports = {
   allocateSeating,
   getSeatingAllocations,
   getStudentHallTicketData,
   streamHallTicketPDF,
+  streamExamTimetablePDF,
   streamSeatingChartPDF,
 };

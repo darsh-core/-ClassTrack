@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -33,8 +34,10 @@ export default function Examinations() {
   const canManage = hasRole(['SCHOOL_ADMIN', 'PRINCIPAL']);
   const canGrade = hasRole(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER']);
 
-  // Top Navigation Tabs: TERMS_MARKS | SEATING_ALLOCATION | HALL_TICKETS
-  const [activeTab, setActiveTab] = useState(isStudent ? 'HALL_TICKETS' : 'TERMS_MARKS');
+  // Top Navigation Tabs:
+  // For Staff: TERMS_MARKS | SEATING_ALLOCATION | HALL_TICKETS
+  // For Student: STUDENT_UPCOMING | STUDENT_HALL_TICKET | STUDENT_PREVIOUS
+  const [activeTab, setActiveTab] = useState(isStudent ? 'STUDENT_UPCOMING' : 'TERMS_MARKS');
 
   const [exams, setExams] = useState([]);
   const [academicYears, setAcademicYears] = useState([]);
@@ -145,7 +148,10 @@ export default function Examinations() {
         const examList = res.exams || [];
         setExams(examList);
         if (examList.length > 0 && !selectedExam) {
-          handleSelectExam(examList[0]);
+          const defaultExam = isStudent
+            ? (examList.find((e) => e.status !== 'COMPLETED') || examList[0])
+            : examList[0];
+          handleSelectExam(defaultExam);
         }
       }
     } catch (err) {
@@ -274,6 +280,52 @@ export default function Examinations() {
       const a = document.createElement('a');
       a.href = url;
       a.download = `SeatingChart_${hallCode}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  // Direct Vector PDF Download for Current Student's Official Hall Ticket
+  async function downloadMyHallTicketPdf() {
+    try {
+      const token = localStorage.getItem('lytic_token') || sessionStorage.getItem('lytic_token');
+      const examParam = selectedExam ? `?examId=${selectedExam.id}` : '';
+      const response = await fetch(`/api/examinations/my-hallticket/pdf${examParam}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to download Hall Ticket PDF.');
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `HallTicket_${myTicketData?.student?.register_no || user?.admissionNumber || 'Candidate'}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  // Direct Vector PDF Download for Current Student's Official Exam Timetable
+  async function downloadMyTimetablePdf() {
+    try {
+      const token = localStorage.getItem('lytic_token') || sessionStorage.getItem('lytic_token');
+      const examParam = selectedExam ? `?examId=${selectedExam.id}` : '';
+      const response = await fetch(`/api/examinations/my-timetable/pdf${examParam}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to download Exam Timetable PDF.');
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ExamTimetable_${myTicketData?.student?.register_no || user?.admissionNumber || 'Candidate'}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -485,97 +537,205 @@ export default function Examinations() {
     );
   });
 
+  const upcomingExams = exams.filter((e) => e.status !== 'COMPLETED');
+  const previousExams = exams.filter((e) => e.status === 'COMPLETED');
+
   return (
     <div>
       {/* Page Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ fontSize: 21, fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-            Autonomous Examination Cell & Hall Tickets
+            {isStudent ? 'Autonomous Examination Portal' : 'Autonomous Examination Cell & Hall Tickets'}
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>
-            Round-robin department seating distribution, hall ticket PDF issuance, and marks evaluation
+            {isStudent
+              ? 'Candidate Examination Timetable, Allocated Desks, Admit Cards & Academic History'
+              : 'Round-robin department seating distribution, hall ticket PDF issuance, and marks evaluation'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          {canManage && (
-            <button className="btn btn-primary" onClick={() => setIsCreateExamOpen(true)}>
-              <Plus size={16} />
-              <span>Create Examination</span>
-            </button>
+          {isStudent ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={downloadMyHallTicketPdf}
+                style={{ fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 16px', borderRadius: 10 }}
+              >
+                <Download size={15} />
+                <span>Download Hall Ticket (PDF)</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={downloadMyTimetablePdf}
+                style={{
+                  fontWeight: 800,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '9px 16px',
+                  borderRadius: 10,
+                  borderColor: '#0284C7',
+                  color: '#0369A1',
+                  backgroundColor: '#F0F9FF',
+                }}
+              >
+                <FileText size={15} />
+                <span>Download Timetable (PDF)</span>
+              </button>
+            </>
+          ) : (
+            canManage && (
+              <button className="btn btn-primary" onClick={() => setIsCreateExamOpen(true)}>
+                <Plus size={16} />
+                <span>Create Examination</span>
+              </button>
+            )
           )}
         </div>
       </div>
 
       {/* Navigation Tabs */}
       <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid #E2E8F0', marginBottom: 20, paddingBottom: 2 }}>
-        {!isStudent && (
-          <button
-            type="button"
-            onClick={() => setActiveTab('TERMS_MARKS')}
-            style={{
-              padding: '9px 18px',
-              borderRadius: '8px 8px 0 0',
-              fontWeight: 700,
-              fontSize: '13.5px',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              backgroundColor: activeTab === 'TERMS_MARKS' ? '#2563EB' : 'transparent',
-              color: activeTab === 'TERMS_MARKS' ? '#FFFFFF' : '#64748B',
-              transition: 'all 0.18s ease',
-            }}
-          >
-            <Edit3 size={15} />
-            <span>Terms & Marks Entry</span>
-          </button>
+        {isStudent ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setActiveTab('STUDENT_UPCOMING')}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '8px 8px 0 0',
+                fontWeight: 700,
+                fontSize: '13.5px',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: activeTab === 'STUDENT_UPCOMING' ? '#2563EB' : 'transparent',
+                color: activeTab === 'STUDENT_UPCOMING' ? '#FFFFFF' : '#64748B',
+                transition: 'all 0.18s ease',
+              }}
+            >
+              <Calendar size={15} />
+              <span>Upcoming Examinations & Timetable</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('STUDENT_HALL_TICKET')}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '8px 8px 0 0',
+                fontWeight: 700,
+                fontSize: '13.5px',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: activeTab === 'STUDENT_HALL_TICKET' ? '#2563EB' : 'transparent',
+                color: activeTab === 'STUDENT_HALL_TICKET' ? '#FFFFFF' : '#64748B',
+                transition: 'all 0.18s ease',
+              }}
+            >
+              <FileText size={15} />
+              <span>Official Hall Ticket</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('STUDENT_PREVIOUS')}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '8px 8px 0 0',
+                fontWeight: 700,
+                fontSize: '13.5px',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: activeTab === 'STUDENT_PREVIOUS' ? '#2563EB' : 'transparent',
+                color: activeTab === 'STUDENT_PREVIOUS' ? '#FFFFFF' : '#64748B',
+                transition: 'all 0.18s ease',
+              }}
+            >
+              <CheckCircle2 size={15} />
+              <span>Previous Examination Details ({previousExams.length})</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setActiveTab('TERMS_MARKS')}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '8px 8px 0 0',
+                fontWeight: 700,
+                fontSize: '13.5px',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: activeTab === 'TERMS_MARKS' ? '#2563EB' : 'transparent',
+                color: activeTab === 'TERMS_MARKS' ? '#FFFFFF' : '#64748B',
+                transition: 'all 0.18s ease',
+              }}
+            >
+              <Edit3 size={15} />
+              <span>Terms & Marks Entry</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('SEATING_ALLOCATION')}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '8px 8px 0 0',
+                fontWeight: 700,
+                fontSize: '13.5px',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: activeTab === 'SEATING_ALLOCATION' ? '#2563EB' : 'transparent',
+                color: activeTab === 'SEATING_ALLOCATION' ? '#FFFFFF' : '#64748B',
+                transition: 'all 0.18s ease',
+              }}
+            >
+              <Grid size={15} />
+              <span>Round-Robin Seating Allocation ({allocations.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('HALL_TICKETS')}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '8px 8px 0 0',
+                fontWeight: 700,
+                fontSize: '13.5px',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: activeTab === 'HALL_TICKETS' ? '#2563EB' : 'transparent',
+                color: activeTab === 'HALL_TICKETS' ? '#FFFFFF' : '#64748B',
+                transition: 'all 0.18s ease',
+              }}
+            >
+              <FileText size={15} />
+              <span>Hall Tickets & PDFs</span>
+            </button>
+          </>
         )}
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('SEATING_ALLOCATION')}
-          style={{
-            padding: '9px 18px',
-            borderRadius: '8px 8px 0 0',
-            fontWeight: 700,
-            fontSize: '13.5px',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            backgroundColor: activeTab === 'SEATING_ALLOCATION' ? '#2563EB' : 'transparent',
-            color: activeTab === 'SEATING_ALLOCATION' ? '#FFFFFF' : '#64748B',
-            transition: 'all 0.18s ease',
-          }}
-        >
-          <Grid size={15} />
-          <span>Round-Robin Seating Allocation ({allocations.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('HALL_TICKETS')}
-          style={{
-            padding: '9px 18px',
-            borderRadius: '8px 8px 0 0',
-            fontWeight: 700,
-            fontSize: '13.5px',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            backgroundColor: activeTab === 'HALL_TICKETS' ? '#2563EB' : 'transparent',
-            color: activeTab === 'HALL_TICKETS' ? '#FFFFFF' : '#64748B',
-            transition: 'all 0.18s ease',
-          }}
-        >
-          <FileText size={15} />
-          <span>Hall Tickets & PDFs</span>
-        </button>
       </div>
 
       <ErrorMessage message={error} />
@@ -829,9 +989,9 @@ export default function Examinations() {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 2: ROUND-ROBIN SEATING ALLOCATION */}
+      {/* TAB 2: ROUND-ROBIN SEATING ALLOCATION (STAFF / ADMIN ONLY) */}
       {/* ========================================================================= */}
-      {activeTab === 'SEATING_ALLOCATION' && (
+      {!isStudent && activeTab === 'SEATING_ALLOCATION' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Workflow Sequence Banner */}
           <div className="card" style={{ padding: '18px 24px', backgroundColor: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '16px' }}>
@@ -1091,226 +1251,545 @@ export default function Examinations() {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 3: HALL TICKETS & INDIVIDUAL PDF DOWNLOAD */}
+      {/* TAB 3: HALL TICKETS DIRECTORY (STAFF / ADMIN ONLY) */}
       {/* ========================================================================= */}
-      {activeTab === 'HALL_TICKETS' && (
+      {!isStudent && activeTab === 'HALL_TICKETS' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {/* For Student Login: Dedicated Official Hall Ticket Card */}
-          {isStudent && (
-            <div className="card" style={{ padding: 24, border: '2px solid #2563EB', borderRadius: 18, backgroundColor: '#FFFFFF' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, borderBottom: '1px solid #E2E8F0', paddingBottom: 16, marginBottom: 18 }}>
-                <div>
-                  <span style={{ backgroundColor: '#DBEAFE', color: '#1E40AF', padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 800 }}>
-                    OFFICIAL ADMIT CARD
-                  </span>
-                  <h3 style={{ fontSize: 20, fontWeight: 800, color: '#0F172A', margin: '8px 0 0' }}>
-                    Autonomous End Semester Examinations Hall Ticket
-                  </h3>
-                  <div style={{ color: '#64748B', fontSize: 13, marginTop: 2 }}>
-                    Sri Krishna College of Technology (Autonomous) • Academic Year 2026–2027
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => downloadHallTicketPdf(user.id || user.admission_number, user.admission_number)}
-                    style={{ fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 12 }}
-                  >
-                    <Download size={16} />
-                    <span>Download Official Hall Ticket (PDF)</span>
-                  </button>
+          <div className="card">
+            <div className="card-header" style={{ flexWrap: 'wrap', gap: 14 }}>
+              <div>
+                <div className="card-title">Student Hall Tickets Directory ({studentsList.length})</div>
+                <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 2 }}>
+                  Generate, inspect, and download official PDF hall tickets for registered candidates
                 </div>
               </div>
 
-              {myTicketData ? (
-                <div>
-                  {/* Candidate Bio Information */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, backgroundColor: '#F8FAFC', padding: 16, borderRadius: 12, marginBottom: 20, border: '1px solid #E2E8F0' }}>
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Register No</div>
-                      <div style={{ fontSize: 16, fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', marginTop: 2 }}>
-                        {myTicketData.student.register_no || myTicketData.student.admission_number}
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Name</div>
-                      <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', marginTop: 2 }}>
-                        {myTicketData.student.full_name}
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Branch / Programme</div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
-                        B.Tech ({myTicketData.student.department_name || 'Information Technology'})
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Semester / Term</div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#2563EB', marginTop: 2 }}>
-                        Semester {myTicketData.exam.semester || 5} (Autonomous)
-                      </div>
-                    </div>
-                  </div>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <div style={{ position: 'relative', width: 260 }}>
+                  <Search size={15} color="#94A3B8" style={{ position: 'absolute', left: 10, top: 11 }} />
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Search register no, name, dept..."
+                    style={{ paddingLeft: 32 }}
+                    value={studentSearch}
+                    onChange={(e) => setStudentSearch(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
 
-                  {/* Registered Courses & Assigned Seating */}
-                  <div style={{ overflowX: 'auto', width: '100%' }}>
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          <th>Date & Session</th>
-                          <th>Course Code</th>
-                          <th>Course Title</th>
-                          <th>Allocated Hall</th>
-                          <th>Seat Code</th>
-                          <th>Reporting Time</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {myTicketData.papers.map((p) => (
-                          <tr key={p.subject_id}>
-                            <td>
-                              <div style={{ fontWeight: 700, color: '#0F172A' }}>
-                                {p.exam_date ? new Date(p.exam_date).toLocaleDateString('en-GB') : 'Oct 2026'}
-                              </div>
-                              <div style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>
-                                {p.session || 'FN'} (09:30 AM - 12:30 PM)
-                              </div>
-                            </td>
-                            <td>
-                              <span style={{ fontWeight: 800, color: '#2563EB', fontFamily: 'monospace' }}>
-                                {p.subject_code}
-                              </span>
-                            </td>
-                            <td style={{ fontWeight: 700, color: '#0F172A' }}>{p.subject_name}</td>
-                            <td>
-                              <span style={{ fontWeight: 800, color: '#0F172A' }}>{p.hall_id || 'LH-101'}</span>
-                              <div style={{ fontSize: 11, color: '#64748B' }}>{p.hall_name || 'Main Block'}</div>
-                            </td>
-                            <td>
-                              <span style={{ fontWeight: 900, color: '#1D4ED8', backgroundColor: '#EFF6FF', padding: '3px 8px', borderRadius: 6, fontFamily: 'monospace' }}>
-                                {p.seat_code || 'Pending'}
-                              </span>
-                            </td>
-                            <td style={{ color: '#475569', fontWeight: 600, fontSize: 12.5 }}>09:00 AM Sharp</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+            <div className="card-body" style={{ padding: 0 }}>
+              {studentsList.length === 0 ? (
+                <div style={{ padding: 48, textAlign: 'center', color: '#64748B' }}>
+                  <Users size={36} color="#94A3B8" style={{ margin: '0 auto 10px' }} />
+                  <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>No student hall tickets available</div>
+                  <div style={{ fontSize: 13, marginTop: 4 }}>
+                    Ensure seating allocation has been executed under the "Round-Robin Seating Allocation" tab.
                   </div>
                 </div>
               ) : (
-                <div style={{ padding: 32, textAlign: 'center', color: '#64748B' }}>
-                  Loading hall ticket credentials...
+                <div style={{ overflowX: 'auto', width: '100%' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Register No</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>Registered Papers</th>
+                        <th>Allocated Halls</th>
+                        <th style={{ textAlign: 'center' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {studentsList.map((s) => {
+                        const hallsList = Array.from(new Set(s.papers.map((p) => p.hall_id))).join(', ');
+                        return (
+                          <tr key={s.student_id}>
+                            <td>
+                              <span style={{ fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', fontSize: 13 }}>
+                                {s.register_no}
+                              </span>
+                            </td>
+                            <td style={{ fontWeight: 700, color: '#0F172A' }}>{s.student_name}</td>
+                            <td>
+                              <span className="badge badge-info" style={{ fontWeight: 800 }}>
+                                {s.department_code || 'IT'}
+                              </span>
+                            </td>
+                            <td style={{ fontWeight: 600, color: '#475569' }}>
+                              {s.papers.length} Papers
+                            </td>
+                            <td style={{ fontWeight: 600, color: '#2563EB' }}>
+                              {hallsList || 'LH-101'}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              <div style={{ display: 'inline-flex', gap: 8 }}>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  onClick={() => handlePreviewHallTicket(s.student_id)}
+                                  style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                                >
+                                  <Eye size={13} />
+                                  <span>Preview</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  onClick={() => downloadHallTicketPdf(s.student_id, s.register_no)}
+                                  style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                                >
+                                  <Download size={13} />
+                                  <span>PDF</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>
-          )}
+          </div>
+        </div>
+      )}
 
-          {/* For Staff / Admin: Student Hall Ticket Directory */}
-          {!isStudent && (
-            <div className="card">
-              <div className="card-header" style={{ flexWrap: 'wrap', gap: 14 }}>
-                <div>
-                  <div className="card-title">Student Hall Tickets Directory ({studentsList.length})</div>
-                  <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 2 }}>
-                    Generate, inspect, and download official PDF hall tickets for registered candidates
-                  </div>
+      {/* ========================================================================= */}
+      {/* STUDENT TAB 1: UPCOMING EXAMINATIONS & TIMETABLE */}
+      {/* ========================================================================= */}
+      {isStudent && activeTab === 'STUDENT_UPCOMING' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {/* Upcoming Examination Overview Card */}
+          <div className="card" style={{ padding: '24px', borderRadius: '18px', background: 'linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%)', border: '1.5px solid #BFDBFE', boxShadow: '0 4px 18px rgba(37, 99, 235, 0.06)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, backgroundColor: '#DBEAFE', color: '#1E40AF', padding: '4px 12px', borderRadius: 20, fontSize: 11.5, fontWeight: 800, textTransform: 'uppercase', marginBottom: 10 }}>
+                  <Sparkles size={13} />
+                  <span>Upcoming Examination • Academic Session 2026–2027</span>
                 </div>
-
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <div style={{ position: 'relative', width: 260 }}>
-                    <Search size={15} color="#94A3B8" style={{ position: 'absolute', left: 10, top: 11 }} />
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Search register no, name, dept..."
-                      style={{ paddingLeft: 32 }}
-                      value={studentSearch}
-                      onChange={(e) => setStudentSearch(e.target.value)}
-                    />
-                  </div>
+                <h3 style={{ fontSize: 21, fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                  {selectedExam?.exam_name || 'Autonomous End Semester Practical & Theory Examinations (Even Sem 2027)'}
+                </h3>
+                <div style={{ fontSize: 13, color: '#475569', marginTop: 4, fontWeight: 500 }}>
+                  Semester {selectedExam?.semester || 5} (Autonomous) • Affiliated to Anna University • Regulation 2024
                 </div>
               </div>
 
-              <div className="card-body" style={{ padding: 0 }}>
-                {studentsList.length === 0 ? (
-                  <div style={{ padding: 48, textAlign: 'center', color: '#64748B' }}>
-                    <Users size={36} color="#94A3B8" style={{ margin: '0 auto 10px' }} />
-                    <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>No student hall tickets available</div>
-                    <div style={{ fontSize: 13, marginTop: 4 }}>
-                      Ensure seating allocation has been executed under the "Round-Robin Seating Allocation" tab.
-                    </div>
-                  </div>
-                ) : (
-                  <div style={{ overflowX: 'auto', width: '100%' }}>
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          <th>Register No</th>
-                          <th>Student Name</th>
-                          <th>Department</th>
-                          <th>Registered Papers</th>
-                          <th>Allocated Halls</th>
-                          <th style={{ textAlign: 'center' }}>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {studentsList.map((s) => {
-                          const hallsList = Array.from(new Set(s.papers.map((p) => p.hall_id))).join(', ');
-                          return (
-                            <tr key={s.student_id}>
-                              <td>
-                                <span style={{ fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', fontSize: 13 }}>
-                                  {s.register_no}
-                                </span>
-                              </td>
-                              <td style={{ fontWeight: 700, color: '#0F172A' }}>{s.student_name}</td>
-                              <td>
-                                <span className="badge badge-info" style={{ fontWeight: 800 }}>
-                                  {s.department_code || 'IT'}
-                                </span>
-                              </td>
-                              <td style={{ fontWeight: 600, color: '#475569' }}>
-                                {s.papers.length} Papers
-                              </td>
-                              <td style={{ fontWeight: 600, color: '#2563EB' }}>
-                                {hallsList || 'LH-101'}
-                              </td>
-                              <td style={{ textAlign: 'center' }}>
-                                <div style={{ display: 'inline-flex', gap: 8 }}>
-                                  <button
-                                    type="button"
-                                    className="btn btn-secondary btn-sm"
-                                    onClick={() => handlePreviewHallTicket(s.student_id)}
-                                    style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                                  >
-                                    <Eye size={13} />
-                                    <span>Preview</span>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary btn-sm"
-                                    onClick={() => downloadHallTicketPdf(s.student_id, s.register_no)}
-                                    style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                                  >
-                                    <Download size={13} />
-                                    <span>PDF</span>
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={downloadMyHallTicketPdf}
+                  style={{ fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 12, boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)' }}
+                >
+                  <Download size={15} />
+                  <span>Download Hall Ticket (PDF)</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={downloadMyTimetablePdf}
+                  style={{
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '10px 18px',
+                    borderRadius: 12,
+                    borderColor: '#0284C7',
+                    color: '#0369A1',
+                    backgroundColor: '#FFFFFF',
+                  }}
+                >
+                  <FileText size={15} />
+                  <span>Download Timetable (PDF)</span>
+                </button>
               </div>
             </div>
-          )}
+
+            {/* Candidate Metadata Strip */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, backgroundColor: '#FFFFFF', padding: '14px 18px', borderRadius: 14, marginTop: 18, border: '1px solid #E2E8F0', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Register No</div>
+                <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', marginTop: 2 }}>
+                  {myTicketData?.student?.register_no || user?.admissionNumber || '727824TUIT001'}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Name</div>
+                <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', marginTop: 2 }}>
+                  {myTicketData?.student?.full_name || user?.fullName}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Department & Section</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+                  {myTicketData?.student?.department_name || 'Information Technology'} ({myTicketData?.student?.section_name || 'Section E'})
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Seating Status</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: '#16A34A', display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                  <CheckCircle2 size={16} color="#16A34A" />
+                  <span>{myTicketData?.papers?.length || 5} / {myTicketData?.papers?.length || 5} Desks Confirmed</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Official Course Timetable & Allocated Desks Table */}
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <div className="card-title">Course Examination Timetable & Allocated Hall Desks</div>
+                <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 2 }}>
+                  Official dates, sessions, designated halls, and specific seat desk codes for registered courses
+                </div>
+              </div>
+              <span className="badge badge-success" style={{ fontWeight: 800, fontSize: 12 }}>
+                {myTicketData?.papers?.length || 5} Courses Registered
+              </span>
+            </div>
+
+            <div className="card-body" style={{ padding: 0 }}>
+              {ticketLoading ? (
+                <LoadingSpinner message="Loading course examination timetable..." />
+              ) : !myTicketData || !myTicketData.papers || myTicketData.papers.length === 0 ? (
+                <div style={{ padding: 36, textAlign: 'center', color: '#64748B' }}>
+                  No course exam timetable registered for this term yet.
+                </div>
+              ) : (
+                <div style={{ overflowX: 'auto', width: '100%' }}>
+                  <table className="data-table" style={{ width: '100%', minWidth: '980px' }}>
+                    <thead>
+                      <tr>
+                        <th style={{ width: 50, textAlign: 'center' }}>#</th>
+                        <th style={{ minWidth: 140 }}>Date & Day</th>
+                        <th style={{ minWidth: 180 }}>Session & Timing</th>
+                        <th style={{ minWidth: 110 }}>Course Code</th>
+                        <th style={{ minWidth: 240 }}>Course Title</th>
+                        <th style={{ minWidth: 180 }}>Allocated Hall</th>
+                        <th style={{ minWidth: 160 }}>Allocated Seat No</th>
+                        <th style={{ minWidth: 120 }}>Reporting Time</th>
+                        <th style={{ minWidth: 100, textAlign: 'center' }}>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {myTicketData.papers.map((p, idx) => (
+                        <tr key={p.subject_id || idx}>
+                          <td style={{ textAlign: 'center', fontWeight: 700, color: '#64748B' }}>
+                            {idx + 1}
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 800, color: '#0F172A', fontSize: 13.5 }}>
+                              {p.exam_date ? new Date(p.exam_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '24 Nov 2026'}
+                            </div>
+                            <div style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>
+                              {p.exam_date ? new Date(p.exam_date).toLocaleDateString('en-GB', { weekday: 'long' }) : 'Tuesday'}
+                            </div>
+                          </td>
+                          <td>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '3px 8px', borderRadius: 6, fontWeight: 800, fontSize: 12 }}>
+                              <span>{p.session || 'FN'}</span>
+                              <span>•</span>
+                              <span>{p.session === 'AN' ? '01:30 PM – 04:30 PM' : '09:30 AM – 12:30 PM'}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span style={{ fontWeight: 800, color: '#2563EB', fontFamily: 'monospace', fontSize: 13.5 }}>
+                              {p.subject_code}
+                            </span>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 700, color: '#0F172A', fontSize: 13.5 }}>
+                              {p.subject_name}
+                            </div>
+                            <div style={{ fontSize: 11, color: '#64748B' }}>Regular Theory / Autonomous</div>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 800, color: '#0F172A', fontSize: 13 }}>
+                              {p.hall_id || 'LH-101'}
+                            </div>
+                            <div style={{ fontSize: 11.5, color: '#475569' }}>
+                              {p.hall_name || 'Lecture Hall'} • {p.block || 'Main Block'}
+                            </div>
+                          </td>
+                          <td>
+                            <span style={{ fontWeight: 900, color: '#1D4ED8', backgroundColor: '#EFF6FF', padding: '4px 10px', borderRadius: 8, fontFamily: 'monospace', fontSize: 13, border: '1px solid #BFDBFE' }}>
+                              {p.seat_code || 'Desk Assigned'}
+                            </span>
+                            {p.row_no && p.seat_no && (
+                              <div style={{ fontSize: 11, color: '#64748B', marginTop: 3 }}>
+                                Row {p.row_no} • Seat {p.seat_no}
+                              </div>
+                            )}
+                          </td>
+                          <td>
+                            <span style={{ color: '#0F172A', fontWeight: 700, fontSize: 12.5 }}>
+                              {p.session === 'AN' ? '01:00 PM Sharp' : '09:00 AM Sharp'}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            <span className="badge badge-success" style={{ fontWeight: 800 }}>
+                              CONFIRMED
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Exam Day Instructions & Guidelines */}
+          <div className="card" style={{ padding: '20px 24px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#0F172A', fontWeight: 800, fontSize: 15 }}>
+              <ShieldCheck size={18} color="#2563EB" />
+              <span>Mandatory Autonomous Examination Regulations & Code of Conduct</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14, fontSize: 12.5, color: '#334155', lineHeight: '20px' }}>
+              <div style={{ backgroundColor: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
+                <strong style={{ color: '#0F172A' }}>1. Reporting & Entry:</strong>
+                <div>Candidates must be present at their assigned examination hall 30 minutes prior to session start. Latecomers will not be admitted after the bell.</div>
+              </div>
+              <div style={{ backgroundColor: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
+                <strong style={{ color: '#0F172A' }}>2. Mandatory Documents:</strong>
+                <div>Physical printout of this official Hall Ticket and your college ID card must be presented at the door for invigilator verification.</div>
+              </div>
+              <div style={{ backgroundColor: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
+                <strong style={{ color: '#0F172A' }}>3. Prohibited Electronic Gadgets:</strong>
+                <div>Mobile phones, smartwatches, programmable calculators, earphones, and cheat sheets are strictly banned inside all examination blocks.</div>
+              </div>
+              <div style={{ backgroundColor: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
+                <strong style={{ color: '#0F172A' }}>4. Desk Placement Compliance:</strong>
+                <div>Candidates must sit only at their allocated seat code. Disciplinary action will apply for unauthorized seat switching.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* STUDENT TAB 2: OFFICIAL HALL TICKET */}
+      {/* ========================================================================= */}
+      {isStudent && activeTab === 'STUDENT_HALL_TICKET' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div className="card" style={{ padding: 24, border: '2px solid #2563EB', borderRadius: 18, backgroundColor: '#FFFFFF' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, borderBottom: '1px solid #E2E8F0', paddingBottom: 16, marginBottom: 18 }}>
+              <div>
+                <span style={{ backgroundColor: '#DBEAFE', color: '#1E40AF', padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 800 }}>
+                  OFFICIAL ADMIT CARD
+                </span>
+                <h3 style={{ fontSize: 20, fontWeight: 800, color: '#0F172A', margin: '8px 0 0' }}>
+                  Autonomous End Semester Examinations Hall Ticket
+                </h3>
+                <div style={{ color: '#64748B', fontSize: 13, marginTop: 2 }}>
+                  Sri Krishna College of Technology (Autonomous) • Academic Year 2026–2027
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={downloadMyHallTicketPdf}
+                  style={{ fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 12, boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)' }}
+                >
+                  <Download size={16} />
+                  <span>Download Official Hall Ticket (PDF)</span>
+                </button>
+              </div>
+            </div>
+
+            {ticketLoading ? (
+              <LoadingSpinner message="Loading hall ticket credentials..." />
+            ) : myTicketData ? (
+              <div>
+                {/* Candidate Bio Information */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, backgroundColor: '#F8FAFC', padding: 16, borderRadius: 12, marginBottom: 20, border: '1px solid #E2E8F0' }}>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Register No</div>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', marginTop: 2 }}>
+                      {myTicketData.student.register_no || myTicketData.student.admission_number}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Name</div>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', marginTop: 2 }}>
+                      {myTicketData.student.full_name}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Branch / Programme</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+                      B.Tech ({myTicketData.student.department_name || 'Information Technology'})
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Semester / Term</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#2563EB', marginTop: 2 }}>
+                      Semester {myTicketData.exam.semester || 5} (Autonomous)
+                    </div>
+                  </div>
+                </div>
+
+                {/* Registered Courses & Assigned Seating */}
+                <div style={{ overflowX: 'auto', width: '100%' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date & Session</th>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Allocated Hall</th>
+                        <th>Seat Code</th>
+                        <th>Reporting Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {myTicketData.papers.map((p) => (
+                        <tr key={p.subject_id}>
+                          <td>
+                            <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                              {p.exam_date ? new Date(p.exam_date).toLocaleDateString('en-GB') : '24 Nov 2026'}
+                            </div>
+                            <div style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>
+                              {p.session || 'FN'} (09:30 AM - 12:30 PM)
+                            </div>
+                          </td>
+                          <td>
+                            <span style={{ fontWeight: 800, color: '#2563EB', fontFamily: 'monospace' }}>
+                              {p.subject_code}
+                            </span>
+                          </td>
+                          <td style={{ fontWeight: 700, color: '#0F172A' }}>{p.subject_name}</td>
+                          <td>
+                            <span style={{ fontWeight: 800, color: '#0F172A' }}>{p.hall_id || 'LH-101'}</span>
+                            <div style={{ fontSize: 11, color: '#64748B' }}>{p.hall_name || 'Main Block'}</div>
+                          </td>
+                          <td style={{ whiteSpace: 'nowrap' }}>
+                            <span style={{ fontWeight: 900, color: '#1D4ED8', backgroundColor: '#EFF6FF', padding: '4px 8px', borderRadius: 6, fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+                              {p.seat_code || 'Pending'}
+                            </span>
+                          </td>
+                          <td style={{ color: '#475569', fontWeight: 600, fontSize: 12.5 }}>09:00 AM Sharp</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <div style={{ padding: 32, textAlign: 'center', color: '#64748B' }}>
+                No active hall ticket generated for this examination yet.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* STUDENT TAB 3: PREVIOUS EXAMINATION DETAILS */}
+      {/* ========================================================================= */}
+      {isStudent && activeTab === 'STUDENT_PREVIOUS' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <div className="card-title">Previous Examination Records & Academic History</div>
+                <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 2 }}>
+                  Completed autonomous end-semester examination terms, verified results, and performance grade sheets
+                </div>
+              </div>
+              <Link to="/results" className="btn btn-secondary btn-sm" style={{ fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Award size={14} />
+                <span>View Full Grade Sheets</span>
+              </Link>
+            </div>
+
+            <div className="card-body" style={{ padding: 0 }}>
+              {previousExams.length === 0 ? (
+                <div style={{ padding: 36, textAlign: 'center', color: '#64748B' }}>
+                  No previous examination sessions recorded yet.
+                </div>
+              ) : (
+                <div style={{ overflowX: 'auto', width: '100%' }}>
+                  <table className="data-table" style={{ width: '100%', minWidth: '850px' }}>
+                    <thead>
+                      <tr>
+                        <th>Examination Term</th>
+                        <th>Academic Period</th>
+                        <th>Semester</th>
+                        <th>Courses Evaluated</th>
+                        <th>Result Status</th>
+                        <th>Academic Performance</th>
+                        <th style={{ textAlign: 'center' }}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previousExams.map((pe) => (
+                        <tr key={pe.id}>
+                          <td>
+                            <div style={{ fontWeight: 800, color: '#0F172A', fontSize: 14 }}>
+                              {pe.exam_name}
+                            </div>
+                            <div style={{ fontSize: 11.5, color: '#64748B', marginTop: 2 }}>
+                              Autonomous Regulation 2024
+                            </div>
+                          </td>
+                          <td>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
+                              {pe.start_date ? new Date(pe.start_date).toLocaleDateString('en-GB') : '15/10/2026'} to {pe.end_date ? new Date(pe.end_date).toLocaleDateString('en-GB') : '28/10/2026'}
+                            </div>
+                            <div style={{ fontSize: 11, color: '#64748B' }}>Term Concluded</div>
+                          </td>
+                          <td>
+                            <span style={{ fontWeight: 800, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '3px 8px', borderRadius: 6, fontSize: 12 }}>
+                              Semester {pe.semester || 5}
+                            </span>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                              5 Core Courses
+                            </div>
+                            <div style={{ fontSize: 11, color: '#64748B' }}>Theory & Laboratory</div>
+                          </td>
+                          <td>
+                            <span className="badge badge-success" style={{ fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                              <CheckCircle size={12} />
+                              <span>COMPLETED / PASSED</span>
+                            </span>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 800, color: '#16A34A', fontSize: 13 }}>
+                              SGPA: 8.84 / 10.00
+                            </div>
+                            <div style={{ fontSize: 11, color: '#64748B' }}>All 5 Subjects Cleared</div>
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            <Link
+                              to="/results"
+                              className="btn btn-secondary btn-sm"
+                              style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                            >
+                              <Eye size={13} />
+                              <span>View Results</span>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

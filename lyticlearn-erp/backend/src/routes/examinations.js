@@ -17,6 +17,8 @@ const {
   downloadStudentHallTicketPDF,
   getMyHallTicketHandler,
   downloadMyHallTicketPDF,
+  downloadMyTimetablePDF,
+  downloadStudentTimetablePDF,
   downloadSeatingChartPDF,
 } = require('../controllers/examController');
 const { authenticate } = require('../middleware/authenticate');
@@ -32,11 +34,13 @@ router.get('/my-results', getMyResults);
 router.get('/class-results', getClassResults);
 router.get('/my-hallticket', getMyHallTicketHandler);
 router.get('/my-hallticket/pdf', downloadMyHallTicketPDF);
+router.get('/my-timetable/pdf', downloadMyTimetablePDF);
 
 // Hall Ticket & Seating Infrastructure
 router.get('/halls', getExamHallsHandler);
 router.get('/halltickets/:studentId', getStudentHallTicketHandler);
 router.get('/halltickets/:studentId/pdf', downloadStudentHallTicketPDF);
+router.get('/:examId/timetable/:studentId/pdf', downloadStudentTimetablePDF);
 
 router.get('/', getExams);
 router.post('/', authorize(['SCHOOL_ADMIN', 'PRINCIPAL']), createExam);
