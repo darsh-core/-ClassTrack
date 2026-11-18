@@ -3,7 +3,7 @@
  * Automatically manages authentication tokens and handles responses.
  */
 
-const BASE_URL = '/api';
+const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 function getToken() {
   return localStorage.getItem('lytic_token') || sessionStorage.getItem('lytic_token');
