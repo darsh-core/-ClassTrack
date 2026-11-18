@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../../services/api';
 import { Building2, CheckCircle2, ArrowLeft } from 'lucide-react';
 import ErrorMessage from '../../components/common/ErrorMessage';
-import lyticLogo from '../../assets/lyticlearn.png';
+import lyticLogo from '../../assets/LyticLearn.png';
 import signupBg from '../../assets/signup-background.avif';
 
 export default function Register() {
