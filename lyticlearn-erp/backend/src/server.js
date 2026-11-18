@@ -77,7 +77,7 @@ async function startServer() {
 
     app.listen(PORT, () => {
       console.log(`LyticLearn ERP API running at http://localhost:${PORT}`);
-      console.log('Both PostgreSQL databases are connected.');
+      console.log('MySQL databases connected successfully.');
     });
   } catch (error) {
     console.error('Could not start the server:', error.message);

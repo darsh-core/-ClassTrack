@@ -455,6 +455,7 @@ export default function Attendance() {
     const subjectWise = studentAttendance?.subjectWise || [];
     const dailyAttendance = studentAttendance?.dailyAttendance || [];
     const holidays = studentAttendance?.holidays || [];
+    const academicCalendar = studentAttendance?.academicCalendar || [];
     const recentRecords = studentAttendance?.records || studentAttendance?.recentRecords || [];
     const studentInfo = studentAttendance?.student || {};
 
@@ -472,6 +473,11 @@ export default function Attendance() {
     const holidaysMap = {};
     holidays.forEach((h) => {
       holidaysMap[h.date] = h;
+    });
+
+    const academicMap = {};
+    academicCalendar.forEach((c) => {
+      academicMap[c.date] = c;
     });
 
     // Build calendar matrix (STRICTLY CURRENT MONTH DATES ONLY: 1 to daysInMonth, no previous/next month dates)
@@ -496,6 +502,7 @@ export default function Attendance() {
       const isSunday = dayOfWeek === 0;
       const att = dailyMap[dateStr];
       const hol = holidaysMap[dateStr];
+      const calDay = academicMap[dateStr];
 
       let statusType = 'NO_SESSION';
       let statusLabel = 'Regular Day';
@@ -515,14 +522,18 @@ export default function Attendance() {
           statusLabel = 'Late';
           details = `Recorded late (${att.lateCount} period${att.lateCount > 1 ? 's' : ''})`;
         }
-      } else if (hol) {
+      } else if (calDay?.isHoliday || hol) {
         statusType = 'HOLIDAY';
-        statusLabel = hol.activity || 'Holiday';
-        details = `${hol.activity || 'Holiday'} (SKCT Academic Calendar)`;
+        statusLabel = calDay?.activity || hol?.activity || 'Holiday';
+        details = `${calDay?.activity || hol?.activity || 'Holiday'} (SKCT Academic Calendar)`;
       } else if (isSunday) {
         statusType = 'HOLIDAY';
         statusLabel = 'Sunday';
         details = 'Sunday Weekly Institutional Holiday';
+      } else if (calDay?.isWorkingDay) {
+        statusType = 'NO_SESSION';
+        statusLabel = calDay.workingDayCount ? `${calDay.workingDayCount} • Order ${calDay.dayOrder || '-'}` : 'Scheduled Working Day';
+        details = `Instructional Day ${calDay.workingDayCount || ''}${calDay.dayOrder ? ` (Day Order ${calDay.dayOrder})` : ''} - Scheduled in SKCT Academic Calendar`;
       }
 
       calendarMatrix.push({
@@ -534,6 +545,7 @@ export default function Attendance() {
         details,
         att,
         hol,
+        calDay,
         key: `cur-${dateStr}`
       });
     }
@@ -543,8 +555,15 @@ export default function Attendance() {
     const mPresent = activeCurDays.filter((d) => d.statusType === 'PRESENT').length;
     const mAbsent = activeCurDays.filter((d) => d.statusType === 'ABSENT').length;
     const mHolidays = activeCurDays.filter((d) => d.statusType === 'HOLIDAY').length;
-    const mWorking = mPresent + mAbsent;
-    const mRate = mWorking > 0 ? Math.round((mPresent / mWorking) * 100) : 100;
+
+    // Academic calendar total working days calculation
+    const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+    const monthCalDays = academicCalendar.filter(c => c.date.startsWith(monthPrefix));
+    const dbCalWorkingDays = monthCalDays.filter(c => c.isWorkingDay).length;
+    const totalWorkingDays = dbCalWorkingDays > 0 ? dbCalWorkingDays : Math.max(0, activeCurDays.length - mHolidays);
+
+    const mWorkingConducted = mPresent + mAbsent;
+    const mRate = mWorkingConducted > 0 ? Math.round((mPresent / mWorkingConducted) * 100) : 100;
 
     function handlePrevMonth() {
       if (calMonth === 0) {
@@ -936,9 +955,46 @@ export default function Attendance() {
               padding: '18px 22px',
               boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
             }}>
-              <div style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A', marginBottom: '10px' }}>
-                {MONTH_NAMES[calMonth]} {calYear} Summary
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A' }}>
+                  {MONTH_NAMES[calMonth]} {calYear} Summary
+                </span>
+                <span style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', backgroundColor: '#F1F5F9', padding: '2px 8px', borderRadius: '6px' }}>
+                  {activeCurDays.length} Total Days
+                </span>
               </div>
+
+              {/* Total Working Days Card from Database Academic Calendar */}
+              <div style={{
+                padding: '12px 14px',
+                borderRadius: '12px',
+                backgroundColor: '#EEF2FF',
+                border: '1.5px solid #C7D2FE',
+                marginBottom: '12px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <div>
+                  <div style={{ fontSize: '11px', color: '#3730A3', fontWeight: '800', letterSpacing: '0.4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <span>🏛️</span> TOTAL WORKING DAYS
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#4F46E5', fontWeight: '600', marginTop: '2px' }}>
+                    SKCT Academic Calendar
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '22px', fontWeight: '900', color: '#1E1B4B', lineHeight: 1 }}>
+                    {totalWorkingDays} Days
+                  </div>
+                  {monthCalDays.filter(c => c.isWorkingDay).length > 0 && (
+                    <div style={{ fontSize: '10.5px', color: '#4338CA', fontWeight: '700', marginTop: '3px' }}>
+                      {monthCalDays.filter(c => c.isWorkingDay)[0]?.workingDayCount} – {monthCalDays.filter(c => c.isWorkingDay).slice(-1)[0]?.workingDayCount}
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
                 <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F0FDF4', border: '1px solid #DCFCE7' }}>
                   <div style={{ fontSize: '11px', color: '#166534', fontWeight: '700' }}>PRESENT</div>
@@ -973,9 +1029,9 @@ export default function Attendance() {
                     <div style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
                       {new Date(selectedDayInfo.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                     </div>
-                    <div style={{ display: 'inline-block', marginTop: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
                       <span style={{
-                        backgroundColor: selectedDayInfo.statusType === 'ABSENT' ? '#DC2626' : selectedDayInfo.statusType === 'PRESENT' ? '#16A34A' : selectedDayInfo.statusType === 'HOLIDAY' ? '#CA8A04' : '#64748B',
+                        backgroundColor: selectedDayInfo.statusType === 'ABSENT' ? '#DC2626' : selectedDayInfo.statusType === 'PRESENT' ? '#16A34A' : selectedDayInfo.statusType === 'HOLIDAY' ? '#CA8A04' : '#4F46E5',
                         color: '#FFFFFF',
                         fontSize: '11px',
                         fontWeight: '800',
@@ -984,6 +1040,19 @@ export default function Attendance() {
                       }}>
                         {selectedDayInfo.statusLabel}
                       </span>
+                      {selectedDayInfo.calDay?.workingDayCount && (
+                        <span style={{
+                          backgroundColor: '#EEF2FF',
+                          color: '#4338CA',
+                          border: '1px solid #C7D2FE',
+                          fontSize: '11px',
+                          fontWeight: '800',
+                          padding: '2px 8px',
+                          borderRadius: '6px'
+                        }}>
+                          Day Order: {selectedDayInfo.calDay.dayOrder || '-'} ({selectedDayInfo.calDay.workingDayCount})
+                        </span>
+                      )}
                     </div>
                     <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '6px' }}>
                       {selectedDayInfo.details}

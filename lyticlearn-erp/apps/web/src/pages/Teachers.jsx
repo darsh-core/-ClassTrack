@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -254,12 +255,22 @@ export default function Teachers() {
                       </span>
                     </td>
                     <td>
-                      <button
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => handleViewAssignments(t)}
-                      >
-                        Assignments
-                      </button>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <Link
+                          to={`/teachers/${t.id}`}
+                          className="btn btn-primary btn-sm"
+                          style={{ fontSize: '11.5px', padding: '3px 8px', fontWeight: '700' }}
+                        >
+                          Full Profile
+                        </Link>
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          style={{ fontSize: '11.5px', padding: '3px 8px' }}
+                          onClick={() => handleViewAssignments(t)}
+                        >
+                          Assignments
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

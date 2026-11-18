@@ -30,6 +30,15 @@ import AcademicCalendar from './pages/AcademicCalendar';
 import Notifications from './pages/Notifications';
 import Classroom from './pages/Classroom';
 import StudentProfile from './pages/StudentProfile';
+import TeacherProfile from './pages/TeacherProfile';
+
+function ProfileRouter() {
+  const { role } = useAuth();
+  if (role === 'TEACHER' || role === 'HOD') {
+    return <TeacherProfile />;
+  }
+  return <StudentProfile />;
+}
 
 function ProtectedRoute({ children, allowedRoles }) {
   const { isAuthenticated, loading, role } = useAuth();
@@ -118,7 +127,14 @@ export default function App() {
             <Route path="academics" element={<Academics />} />
             <Route path="attendance" element={<Attendance />} />
             <Route path="faculty-attendance" element={<FacultyAttendance />} />
-            <Route path="student-roster" element={<StudentRoster />} />
+            <Route
+              path="student-roster"
+              element={
+                <ProtectedRoute allowedRoles={['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHER']}>
+                  <StudentRoster />
+                </ProtectedRoute>
+              }
+            />
             <Route path="timetable" element={<Timetable />} />
             <Route path="calendar" element={<AcademicCalendar />} />
             <Route path="examinations" element={<Examinations />} />
@@ -128,10 +144,19 @@ export default function App() {
             <Route path="parents" element={<Parents />} />
             <Route path="leaves" element={<Leaves />} />
             <Route path="announcements" element={<Announcements />} />
-            <Route path="reports" element={<Reports />} />
+            <Route
+              path="reports"
+              element={
+                <ProtectedRoute allowedRoles={['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHER']}>
+                  <Reports />
+                </ProtectedRoute>
+              }
+            />
             <Route path="settings" element={<Settings />} />
             <Route path="classroom" element={<Classroom />} />
-            <Route path="profile" element={<StudentProfile />} />
+            <Route path="profile" element={<ProfileRouter />} />
+            <Route path="teacher-profile" element={<TeacherProfile />} />
+            <Route path="teachers/:id" element={<TeacherProfile />} />
             <Route path="notifications" element={<Notifications />} />
           </Route>
 

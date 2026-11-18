@@ -183,7 +183,7 @@ export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
         <div
           className="user-profile-btn"
           style={{ cursor: 'pointer' }}
-          onClick={() => navigate(user?.role === 'STUDENT' ? '/profile' : '/settings')}
+          onClick={() => navigate((user?.role === 'STUDENT' || user?.role === 'TEACHER' || user?.role === 'HOD') ? '/profile' : '/settings')}
           title="View Profile Dossier"
         >
           <div className="user-avatar">{initials}</div>

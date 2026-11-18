@@ -3,8 +3,7 @@
  * Handles multi-tenant institute database resolution, validation, and pool retrieval.
  */
 
-const { Pool } = require('pg');
-const { mainPool, templatePool } = require('../config/database');
+const { mainPool, templatePool, createMySQLPool } = require('../config/database');
 
 // Server-controlled database allowlist
 const ALLOWED_DATABASES = new Set([
@@ -120,17 +119,13 @@ async function getInstituteContext(instituteId = process.env.INSTITUTE_ID) {
     };
   }
 
-  // Create new pool for allowed dynamic database
-  const newPool = new Pool({
-    host: process.env.PGHOST,
-    port: Number(process.env.PGPORT || 5432),
-    user: process.env.PGUSER,
-    password: process.env.PGPASSWORD,
+  // Create new MySQL pool for allowed dynamic database
+  const newPool = createMySQLPool({
+    host: process.env.MYSQL_HOST || 'localhost',
+    port: Number(process.env.MYSQL_PORT || 3306),
+    user: process.env.MYSQL_USER || 'root',
+    password: process.env.MYSQL_PASSWORD || 'darsh0011',
     database: mapping.database_key,
-  });
-
-  newPool.on('error', (err) => {
-    console.error(`Unexpected error on pool for database ${mapping.database_key}:`, err.message);
   });
 
   await newPool.query('SELECT 1');

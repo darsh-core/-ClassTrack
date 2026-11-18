@@ -782,6 +782,12 @@ button, input, select, textarea {
   color: #166534;
 }
 
+@media (max-width: 1080px) {
+  .sgpa-side-by-side-row {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 @media (max-width: 768px) {
   .sidebar {
     transform: translateX(-100%);

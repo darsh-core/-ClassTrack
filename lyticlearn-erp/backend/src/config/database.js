@@ -1,35 +1,24 @@
-
-const { Pool } = require('pg');
 require('dotenv').config();
+const { createMySQLPool } = require('./mysqlAdapter');
 
-const mainPool = new Pool({
-  host: process.env.PGHOST,
-  port: Number(process.env.PGPORT || 5432),
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
-  database: process.env.MAIN_DB,
+const mainPool = createMySQLPool({
+  host: process.env.MYSQL_HOST || 'localhost',
+  port: Number(process.env.MYSQL_PORT || 3306),
+  user: process.env.MYSQL_USER || 'root',
+  password: process.env.MYSQL_PASSWORD || 'darsh0011',
+  database: process.env.MAIN_DB || 'lyticlearn_erp_main',
 });
 
-// Existing shared template database connection.
-// This remains a template connection, not a separate database
-// for each institute.
-const templatePool = new Pool({
-  host: process.env.PGHOST,
-  port: Number(process.env.PGPORT || 5432),
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
-  database: process.env.TEMPLATE_DB,
-});
-
-mainPool.on('error', (err) => {
-  console.error('Unexpected main database error:', err.message);
-});
-
-templatePool.on('error', (err) => {
-  console.error('Unexpected template database error:', err.message);
+const templatePool = createMySQLPool({
+  host: process.env.MYSQL_HOST || 'localhost',
+  port: Number(process.env.MYSQL_PORT || 3306),
+  user: process.env.MYSQL_USER || 'root',
+  password: process.env.MYSQL_PASSWORD || 'darsh0011',
+  database: process.env.TEMPLATE_DB || 'school_erp_template',
 });
 
 module.exports = {
   mainPool,
   templatePool,
+  createMySQLPool,
 };

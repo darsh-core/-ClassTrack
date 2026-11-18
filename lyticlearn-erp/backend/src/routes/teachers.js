@@ -2,6 +2,7 @@ const express = require('express');
 const {
   getTeachers,
   getTeacherById,
+  getMyTeacherProfile,
   createTeacher,
   getAssignments,
   createAssignment,
@@ -18,6 +19,7 @@ router.use(authenticate, enforceTenantIsolation);
 router.get('/', getTeachers);
 router.post('/', authorize(['SCHOOL_ADMIN', 'PRINCIPAL']), createTeacher);
 
+router.get('/my-profile', getMyTeacherProfile);
 router.get('/assignments', getAssignments);
 router.post('/assignments', authorize(['SCHOOL_ADMIN', 'PRINCIPAL']), createAssignment);
 router.delete('/assignments/:id', authorize(['SCHOOL_ADMIN', 'PRINCIPAL']), deleteAssignment);

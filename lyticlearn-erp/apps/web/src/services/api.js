@@ -102,6 +102,7 @@ export const api = {
 
   // Teachers
   teachers: {
+    getMyProfile: () => request('/teachers/my-profile'),
     getAll: (params = {}) => {
       const qs = new URLSearchParams(params).toString();
       return request(`/teachers${qs ? `?${qs}` : ''}`);

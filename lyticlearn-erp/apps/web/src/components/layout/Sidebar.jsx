@@ -81,9 +81,7 @@ export default function Sidebar({ isOpen, onClose }) {
     { label: 'Results', path: '/results', icon: FileSpreadsheet },
     { label: 'Fee', path: '/fees', icon: CreditCard },
     { label: 'Digital Classroom', path: '/classroom', icon: BookOpen },
-    { label: 'Student Roster', path: '/student-roster', icon: ClipboardList },
     { label: 'Leave Approvals', path: '/leaves', icon: CalendarClock },
-    { label: 'Reports', path: '/reports', icon: BarChart3 },
     { label: 'Announcements', path: '/announcements', icon: Megaphone },
     { label: 'Student profile', path: '/profile', icon: UserCheck },
   ];
@@ -102,7 +100,7 @@ export default function Sidebar({ isOpen, onClose }) {
     { label: 'Parents Directory', path: '/parents', icon: Users2 },
     { label: 'Reports & Export', path: '/reports', icon: BarChart3 },
     { label: 'Announcements', path: '/announcements', icon: Megaphone },
-    { label: 'My Faculty Profile', path: '/teachers', icon: Users },
+    { label: 'My Faculty Profile', path: '/teacher-profile', icon: UserCheck },
   ];
 
   // Standard items for parents and others

@@ -418,21 +418,36 @@ async function getMyAttendance(req, res, next) {
       };
     });
 
-    // 5. Institutional holidays from academic calendar
-    const holRes = await req.db.query(`
-      SELECT to_char(calendar_date, 'YYYY-MM-DD') AS holiday_date,
-             COALESCE(activity, 'Holiday') AS activity,
-             day_name
+    // 5. Institutional academic calendar (all days with working day count, day order, holidays, activity)
+    const calRes = await req.db.query(`
+      SELECT to_char(calendar_date, 'YYYY-MM-DD') AS calendar_date,
+             day_name,
+             is_working_day,
+             is_holiday,
+             working_day_count,
+             day_order,
+             activity
       FROM academic_calendar
-      WHERE is_holiday = true OR is_working_day = false
       ORDER BY calendar_date ASC
     `);
-    const holidays = holRes.rows.map(h => ({
-      date: h.holiday_date,
-      activity: h.activity,
-      dayName: h.day_name,
-      isHoliday: true,
+    const academicCalendar = calRes.rows.map(c => ({
+      date: c.calendar_date,
+      dayName: c.day_name,
+      isWorkingDay: !!c.is_working_day,
+      isHoliday: !!c.is_holiday,
+      workingDayCount: c.working_day_count,
+      dayOrder: c.day_order,
+      activity: c.activity || (c.is_holiday ? 'Holiday' : (c.working_day_count ? `Working Day ${c.working_day_count}` : 'Instructional Day')),
     }));
+
+    const holidays = academicCalendar
+      .filter(c => c.isHoliday || !c.isWorkingDay)
+      .map(h => ({
+        date: h.date,
+        activity: h.activity,
+        dayName: h.dayName,
+        isHoliday: true,
+      }));
 
     // 6. Student profile info
     const studRes = await req.db.query(`
@@ -470,6 +485,7 @@ async function getMyAttendance(req, res, next) {
       subjectWise,
       dailyAttendance,
       holidays,
+      academicCalendar,
       records: logRes.rows,
       recentRecords: logRes.rows,
     });
