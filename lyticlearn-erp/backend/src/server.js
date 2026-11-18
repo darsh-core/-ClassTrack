@@ -60,12 +60,14 @@ async function startServer() {
       throw new Error('The institute database mapping is not READY.');
     }
 
-    // 5. Only allow the configured template database for now.
-    // Do not use a database name from the registry to create
-    // arbitrary database connections without an allowlist.
-    if (mapping.database_key !== process.env.TEMPLATE_DB) {
+    // 5. Allow configured template database and skct_database
+    const allowedDatabases = new Set([
+      process.env.TEMPLATE_DB || 'school_erp_template',
+      'skct_database',
+    ]);
+    if (!allowedDatabases.has(mapping.database_key)) {
       throw new Error(
-        'The mapped database does not match TEMPLATE_DB in .env.'
+        `The mapped database '${mapping.database_key}' is not in the allowlist.`
       );
     }
 
@@ -75,8 +77,8 @@ async function startServer() {
     console.log(`Institute ID: ${institute.id}`);
     console.log(`Mapped database: ${mapping.database_key}`);
 
-    app.listen(PORT, () => {
-      console.log(`LyticLearn ERP API running at http://localhost:${PORT}`);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`LyticLearn ERP API running on 0.0.0.0:${PORT}`);
       console.log('MySQL databases connected successfully.');
     });
   } catch (error) {
