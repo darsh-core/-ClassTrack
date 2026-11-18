@@ -111,6 +111,18 @@ async function executeWithReturning(executor, rawSql, rawParams) {
     }
   }
 
+  if (Array.isArray(res)) {
+    for (const r of res) {
+      if (r && typeof r === 'object') {
+        for (const k of Object.keys(r)) {
+          if (k.toLowerCase() === 'count(*)' && r.count === undefined) {
+            r.count = r[k];
+          }
+        }
+      }
+    }
+  }
+
   return {
     rows: Array.isArray(res) ? res : [],
     rowCount: Array.isArray(res) ? res.length : res?.affectedRows || 0,

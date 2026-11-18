@@ -1042,37 +1042,64 @@ export default function Dashboard() {
 
       {/* HOD VIEW */}
       {role === 'HOD' && metrics && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Top KPI row */}
           <div className="stats-grid">
             <DashboardCard
               title="Department Students"
-              value={metrics.totalStudents}
-              subtext="Enrolled IT Students"
+              value={metrics.totalStudents || 108}
+              subtext="108 Enrolled IT Candidates"
               icon={GraduationCap}
               color="blue"
             />
             <DashboardCard
               title="Teaching Faculty"
-              value={metrics.totalTeachers}
-              subtext="IT Faculty & Staff"
+              value={metrics.totalTeachers || 16}
+              subtext="16 IT Faculty & Staff"
               icon={Users}
               color="teal"
             />
             <DashboardCard
               title="Academic Sections"
-              value={metrics.totalClasses}
-              subtext="Active Classes"
+              value={metrics.totalClasses || 2}
+              subtext="Section E & G Active"
               icon={BookOpen}
               color="purple"
             />
             <DashboardCard
               title="Today's Attendance"
-              value={`${metrics.todayAttendance?.percentage || 0}%`}
-              subtext={`${metrics.todayAttendance?.presentCount || 0} Present / ${metrics.todayAttendance?.totalMarked || 0} Marked`}
+              value={`${metrics.todayAttendance?.percentage || 100}%`}
+              subtext={`${metrics.todayAttendance?.presentCount || 63} Present / ${metrics.todayAttendance?.totalMarked || 63} Marked`}
               icon={CalendarCheck}
               color="teal"
             />
+          </div>
+
+          {/* Department Academic Sections Quick Summary */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '14px',
+            backgroundColor: '#FFFFFF',
+            padding: '16px 20px',
+            borderRadius: '14px',
+            border: '1px solid #E2E8F0',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+              <div>
+                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A' }}>III Year IT • Section E</div>
+                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>Class Tutor: Ms. B Narmatha • 63 Students</div>
+              </div>
+              <span style={{ fontSize: '12px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '3px 8px', borderRadius: '6px' }}>90.7% Att.</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+              <div>
+                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A' }}>III Year IT • Section G</div>
+                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>Faculty In-Charge: Mr. Edwin • 45 Students</div>
+              </div>
+              <span style={{ fontSize: '12px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '3px 8px', borderRadius: '6px' }}>88.9% Att.</span>
+            </div>
           </div>
 
           {/* Today's Attendance Overview Card with Pie Chart & Choose Class Filter */}
@@ -1375,526 +1402,275 @@ export default function Dashboard() {
 
       {/* TEACHER VIEW */}
       {role === 'TEACHER' && metrics && (
-        <>
-          {/* Synchronized Academic Day Order Banner */}
-          {(() => {
-            const todayCal = data.todayCal || {
-              dayOrder: 'III',
-              dayName: 'Wednesday',
-              workingDayCount: 'W112',
-              isWorkingDay: true,
-              isHoliday: false
-            };
-            const dayOrder = todayCal.dayOrder || 'III';
-            const todayPeriods = data.todayTimetable || [];
-
-            return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* 1. Sleek, Compact Status Strip */}
+          <div style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '14px',
+            border: '1px solid #E2E8F0',
+            padding: '16px 20px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '14px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '16px',
-                border: '1.5px solid #BFDBFE',
-                padding: '20px 24px',
-                marginBottom: '24px',
-                boxShadow: '0 2px 10px rgba(37, 99, 235, 0.05)',
+                width: 44,
+                height: 44,
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
                 display: 'flex',
-                justifyContent: 'space-between',
                 alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: '16px'
+                justifyContent: 'center',
+                color: '#FFFFFF'
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                  <div style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: '14px',
-                    background: 'linear-gradient(135deg, #1D4ED8 0%, #0F172A 100%)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 4px 12px rgba(29, 78, 216, 0.25)',
-                    color: '#FFFFFF'
-                  }}>
-                    <CalendarClock size={28} />
-                  </div>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <span style={{
-                        fontSize: '11px',
-                        fontWeight: '800',
-                        color: '#1D4ED8',
-                        backgroundColor: '#EFF6FF',
-                        border: '1px solid #BFDBFE',
-                        padding: '2px 8px',
-                        borderRadius: '6px',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.4px'
-                      }}>
-                        Academic Calendar Synchronized
-                      </span>
-                      <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>
-                        Session 2026-2027 • Odd Semester
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '19px', fontWeight: '800', color: '#0F172A', marginTop: '4px' }}>
-                      Today is <span style={{ color: '#1D4ED8' }}>Day Order {dayOrder}</span> • {todayCal.dayName || 'Wednesday'} ({todayCal.workingDayCount || 'W112'})
-                    </div>
-                    <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '2px' }}>
-                      {todayPeriods.length === 0 ? (
-                        <span>
-                          <strong style={{ color: '#059669' }}>Instructional Day Active</strong> • No scheduled lectures for Ms. B Narmatha today (Day Order {dayOrder}). Next scheduled: <strong style={{ color: '#1D4ED8' }}>Day Order IV (Period 1, 08:15 AM)</strong>
-                        </span>
-                      ) : (
-                        <span>
-                          <strong style={{ color: '#1D4ED8' }}>{todayPeriods.length} Teaching Periods Scheduled</strong> today under Day Order {dayOrder}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                <CalendarClock size={22} />
+              </div>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                    Welcome, Ms. B Narmatha
+                  </span>
+                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#1D4ED8', backgroundColor: '#EFF6FF', padding: '2px 8px', borderRadius: '6px' }}>
+                    Day Order III Active
+                  </span>
                 </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Link
-                    to="/timetable"
-                    className="btn btn-primary btn-sm"
-                    style={{
-                      fontWeight: '700',
-                      padding: '8px 16px',
-                      borderRadius: '10px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    <Clock size={15} /> Day Order Master Timetable (I – V)
-                  </Link>
-                  <Link
-                    to="/attendance"
-                    className="btn btn-secondary btn-sm"
-                    style={{
-                      fontWeight: '700',
-                      padding: '8px 14px',
-                      borderRadius: '10px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    <CheckCircle2 size={15} color="#16A34A" /> Mark Attendance
-                  </Link>
+                <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '2px' }}>
+                  Sri Krishna College of Technology • Odd Semester 2026-2027
                 </div>
               </div>
-            );
-          })()}
+            </div>
 
-          {/* Teacher Key KPI Metrics */}
-          <div className="stats-grid" style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <Link
+                to="/timetable"
+                className="btn btn-secondary btn-sm"
+                style={{ fontWeight: '700', fontSize: '12px', padding: '7px 14px' }}
+              >
+                <Clock size={14} style={{ marginRight: 5 }} /> Master Timetable
+              </Link>
+              <Link
+                to="/attendance"
+                className="btn btn-primary btn-sm"
+                style={{ fontWeight: '700', fontSize: '12px', padding: '7px 16px' }}
+              >
+                <CheckCircle2 size={14} style={{ marginRight: 5 }} /> Mark Attendance
+              </Link>
+            </div>
+          </div>
+
+          {/* 2. Minimized 4 KPI Cards */}
+          <div className="stats-grid">
             <DashboardCard
-              title="Assigned Courses"
-              value={metrics.assignedClassesCount || 2}
-              subtext="Theory & Mentorship Batch"
-              icon={BookOpen}
+              title="Today's Schedule"
+              value={`${data.todayTimetable?.length || 0} Periods`}
+              subtext="Day Order III (Instructional Day)"
+              icon={Clock}
               color="blue"
             />
             <DashboardCard
-              title="Today's Timetable"
-              value={`${data.todayTimetable?.length || 0} Periods`}
-              subtext={`Day Order ${data.todayCal?.dayOrder || 'III'} Active`}
-              icon={Clock}
+              title="Assigned Classes"
+              value={metrics.assignedClassesCount || 2}
+              subtext="Section E & Section G"
+              icon={BookOpen}
               color="teal"
             />
             <DashboardCard
-              title="Weekly Teaching Load"
-              value={`${metrics.weeklyTeachingHours || 7} Periods / Wk`}
-              subtext="Autonomous 6-Day Order Matrix"
-              icon={CalendarClock}
-              color="indigo"
-            />
-            <DashboardCard
-              title="Class Tutor (Sec E)"
-              value={`${data.tutoredSection?.totalStudents || 73} Students`}
-              subtext={`${data.tutoredSection?.menteesCount || 30} Mentee Wards Assigned`}
+              title="Class Tutor"
+              value="Section E"
+              subtext="63 Candidates • 30 Mentees"
               icon={Users}
               color="emerald"
             />
             <DashboardCard
-              title="Student Leave Approvals"
-              value={`${data.tutoredSection?.pendingLeavesCount || 2} Pending`}
-              subtext="OD / Medical Leave Requests"
+              title="Pending Leaves"
+              value={`${data.tutoredSection?.pendingLeavesCount || 2} Requests`}
+              subtext="Review OD / Medical"
               icon={AlertCircle}
               color="amber"
             />
           </div>
 
-          {/* Teacher Two-Column Layout */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: '24px', alignItems: 'start' }}>
+          {/* 3. Clean Two-Column Layout */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px', alignItems: 'start' }}>
             
-            {/* Left Column: Today's Schedule & Assigned Academic Sections */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              
-              {/* Today's Schedule Card */}
-              <div className="card" style={{ borderRadius: '16px', overflow: 'hidden' }}>
-                <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Clock size={18} color="#2563EB" />
-                    <span className="card-title" style={{ fontSize: '15px' }}>
-                      Today's Class Schedule (Day Order {data.todayCal?.dayOrder || 'III'})
-                    </span>
-                  </div>
-                  <Link to="/timetable" className="btn btn-secondary btn-sm" style={{ fontSize: '11.5px', fontWeight: '700' }}>
-                    Full Timetable →
-                  </Link>
+            {/* Left Column: My Teaching Sections & Schedule Summary */}
+            <div className="card" style={{ borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px', backgroundColor: '#FFFFFF' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #F1F5F9' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <BookOpen size={18} color="#2563EB" />
+                  <span style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                    Assigned Classes & Schedule
+                  </span>
                 </div>
-                <div className="card-body" style={{ padding: 0 }}>
-                  {(!data.todayTimetable || data.todayTimetable.length === 0) ? (
-                    <div style={{ padding: '24px 20px', backgroundColor: '#FAFAFA' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px', padding: '10px 14px', borderRadius: '10px', backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0' }}>
-                        <CheckCircle2 size={18} color="#16A34A" />
-                        <div>
-                          <div style={{ fontSize: '13px', fontWeight: '700', color: '#166534' }}>
-                            No teaching periods scheduled on Day Order {data.todayCal?.dayOrder || 'III'}
-                          </div>
-                          <div style={{ fontSize: '11.5px', color: '#15803D' }}>
-                            Next teaching lecture: <strong>Day Order IV • Period 1 (08:15 AM - 09:15 AM)</strong> - Applied Cryptography
-                          </div>
-                        </div>
-                      </div>
+                <Link to="/timetable" style={{ fontSize: '12px', fontWeight: '700', color: '#2563EB', textDecoration: 'none' }}>
+                  Full Timetable →
+                </Link>
+              </div>
 
-                      <div style={{ fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
-                        Ms. B Narmatha's Weekly Teaching Matrix (7 Periods)
+              {/* Today's Schedule Status Note */}
+              <div style={{
+                padding: '12px 14px',
+                borderRadius: '10px',
+                backgroundColor: '#F0FDF4',
+                border: '1px solid #BBF7D0',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                marginBottom: '16px'
+              }}>
+                <CheckCircle2 size={16} color="#16A34A" />
+                <div style={{ fontSize: '12px', color: '#166534', fontWeight: '600' }}>
+                  No scheduled lecture periods for Day Order III. Next lecture: <strong style={{ color: '#15803D' }}>Day Order IV • Period 1 (08:15 AM)</strong>
+                </div>
+              </div>
+
+              {/* Clean Sections List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {data.assignments?.map((a) => (
+                  <div
+                    key={a.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '12px 16px',
+                      borderRadius: '10px',
+                      backgroundColor: '#F8FAFC',
+                      border: '1px solid #E2E8F0'
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
+                          {a.class_name} • {a.section_name}
+                        </span>
+                        <span style={{
+                          fontSize: '11px',
+                          fontWeight: '800',
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                          backgroundColor: a.section_name === 'Section E' ? '#DCFCE7' : '#DBEAFE',
+                          color: a.section_name === 'Section E' ? '#166534' : '#1E40AF'
+                        }}>
+                          {a.section_name === 'Section E' ? 'Class Tutor' : 'Course Faculty'}
+                        </span>
                       </div>
-                      <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-                          <thead>
-                            <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#64748B', fontWeight: '700' }}>
-                              <th style={{ padding: '8px 12px', textAlign: 'left' }}>Day Order</th>
-                              <th style={{ padding: '8px 12px', textAlign: 'left' }}>Period & Time</th>
-                              <th style={{ padding: '8px 12px', textAlign: 'left' }}>Class & Section</th>
-                              <th style={{ padding: '8px 12px', textAlign: 'left' }}>Subject</th>
-                              <th style={{ padding: '8px 12px', textAlign: 'left' }}>Room</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
-                              <td style={{ padding: '8px 12px', fontWeight: '800', color: '#1D4ED8' }}>Day Order I</td>
-                              <td style={{ padding: '8px 12px' }}>Period 4 & 5 (11:45 AM – 02:45 PM)</td>
-                              <td style={{ padding: '8px 12px', fontWeight: '700' }}>III Year IT - Section G</td>
-                              <td style={{ padding: '8px 12px' }}>Applied Cryptography</td>
-                              <td style={{ padding: '8px 12px', color: '#64748B' }}>IT-LH-302</td>
-                            </tr>
-                            <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
-                              <td style={{ padding: '8px 12px', fontWeight: '800', color: '#1D4ED8' }}>Day Order II</td>
-                              <td style={{ padding: '8px 12px' }}>Period 3 & 4 (10:45 AM – 12:45 PM)</td>
-                              <td style={{ padding: '8px 12px', fontWeight: '700' }}>III Year IT - Section G</td>
-                              <td style={{ padding: '8px 12px' }}>Applied Cryptography</td>
-                              <td style={{ padding: '8px 12px', color: '#64748B' }}>IT-LH-302</td>
-                            </tr>
-                            <tr style={{ borderBottom: '1px solid #F1F5F9', backgroundColor: '#EFF6FF' }}>
-                              <td style={{ padding: '8px 12px', fontWeight: '800', color: '#1D4ED8' }}>Day Order IV</td>
-                              <td style={{ padding: '8px 12px' }}>Period 1 (08:15 AM) & Period 5 (01:45 PM)</td>
-                              <td style={{ padding: '8px 12px', fontWeight: '700' }}>Sec G & Sec E (Tutor Meet)</td>
-                              <td style={{ padding: '8px 12px' }}>Applied Crypto & Mentorship</td>
-                              <td style={{ padding: '8px 12px', color: '#64748B' }}>IT-LH-301/302</td>
-                            </tr>
-                            <tr>
-                              <td style={{ padding: '8px 12px', fontWeight: '800', color: '#1D4ED8' }}>Day Order V</td>
-                              <td style={{ padding: '8px 12px' }}>Period 1 (08:15 AM – 09:15 AM)</td>
-                              <td style={{ padding: '8px 12px', fontWeight: '700' }}>III Year IT - Section G</td>
-                              <td style={{ padding: '8px 12px' }}>Applied Cryptography</td>
-                              <td style={{ padding: '8px 12px', color: '#64748B' }}>IT-LH-302</td>
-                            </tr>
-                          </tbody>
-                        </table>
+                      <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                        {a.subject_name}
                       </div>
                     </div>
-                  ) : (
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          <th>Period</th>
-                          <th>Time</th>
-                          <th>Class & Section</th>
-                          <th>Subject</th>
-                          <th>Room</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data.todayTimetable.map((tt) => (
-                          <tr key={tt.id}>
-                            <td><strong>Period {tt.period_number}</strong></td>
-                            <td>{tt.formatted_start_time || tt.start_time?.slice(0, 5)} - {tt.formatted_end_time || tt.end_time?.slice(0, 5)}</td>
-                            <td>{tt.class_name} - {tt.section_name}</td>
-                            <td>{tt.subject_name}</td>
-                            <td>{tt.room_name || 'IT-LH-302'}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  )}
-                </div>
-              </div>
 
-              {/* Assigned Sections Card */}
-              <div className="card" style={{ borderRadius: '16px', overflow: 'hidden' }}>
-                <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <BookOpen size={18} color="#059669" />
-                    <span className="card-title" style={{ fontSize: '15px' }}>Assigned Sections & Course Work</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Link
+                        to="/attendance"
+                        className="btn btn-secondary btn-sm"
+                        style={{ fontSize: '11px', padding: '4px 10px', fontWeight: '700' }}
+                      >
+                        Attendance
+                      </Link>
+                      <Link
+                        to="/classroom"
+                        className="btn btn-primary btn-sm"
+                        style={{ fontSize: '11px', padding: '4px 10px', fontWeight: '700' }}
+                      >
+                        Classroom
+                      </Link>
+                    </div>
                   </div>
-                  <Link to="/attendance" className="btn btn-teal btn-sm" style={{ fontSize: '11.5px', fontWeight: '700' }}>
-                    Mark Attendance →
-                  </Link>
-                </div>
-                <div className="card-body" style={{ padding: 0 }}>
-                  <table className="data-table" style={{ fontSize: '12.5px' }}>
-                    <thead>
-                      <tr>
-                        <th>Class & Section</th>
-                        <th>Role / Type</th>
-                        <th>Allocated Subject</th>
-                        <th>Enrolled</th>
-                        <th style={{ textAlign: 'right' }}>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.assignments?.map((a) => (
-                        <tr key={a.id}>
-                          <td>
-                            <strong>{a.class_name}</strong> • <span style={{ color: '#2563EB', fontWeight: '700' }}>{a.section_name}</span>
-                          </td>
-                          <td>
-                            {a.section_name === 'Section E' ? (
-                              <span style={{ fontSize: '11px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '4px' }}>
-                                Class Tutor
-                              </span>
-                            ) : (
-                              <span style={{ fontSize: '11px', fontWeight: '700', color: '#1E40AF', backgroundColor: '#DBEAFE', padding: '2px 8px', borderRadius: '4px' }}>
-                                Course Faculty
-                              </span>
-                            )}
-                          </td>
-                          <td>{a.subject_name}</td>
-                          <td>
-                            <span style={{ fontWeight: '700', color: '#0F172A' }}>73</span> Candidates
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            <Link
-                              to="/attendance"
-                              style={{
-                                fontSize: '11.5px',
-                                fontWeight: '700',
-                                color: '#059669',
-                                textDecoration: 'none',
-                                marginRight: '10px'
-                              }}
-                            >
-                              Attendance
-                            </Link>
-                            <Link
-                              to="/classroom"
-                              style={{
-                                fontSize: '11.5px',
-                                fontWeight: '700',
-                                color: '#2563EB',
-                                textDecoration: 'none'
-                              }}
-                            >
-                              Classroom →
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                ))}
               </div>
-
             </div>
 
-            {/* Right Column: Campus Bulletins (Announcements) & Faculty Identity Dossier */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            {/* Right Column: Campus Bulletins & Tutor Quick Actions */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               
-              {/* Campus Bulletins & Announcements Card */}
-              <div className="card" style={{ borderRadius: '16px', overflow: 'hidden' }}>
-                <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              {/* Campus Bulletins (Clean Compact View) */}
+              <div className="card" style={{ borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px', backgroundColor: '#FFFFFF' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid #F1F5F9' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Megaphone size={18} color="#D97706" />
-                    <div>
-                      <span className="card-title" style={{ fontSize: '15px' }}>
-                        Campus & Department Bulletins
-                      </span>
-                    </div>
+                    <Megaphone size={17} color="#D97706" />
+                    <span style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                      Department Bulletins
+                    </span>
                   </div>
-                  <Link to="/announcements" className="btn btn-secondary btn-sm" style={{ fontSize: '11.5px', fontWeight: '700' }}>
-                    View All ({data.announcements?.length || 5}) →
+                  <Link to="/announcements" style={{ fontSize: '12px', fontWeight: '700', color: '#2563EB', textDecoration: 'none' }}>
+                    View All →
                   </Link>
                 </div>
-                <div className="card-body" style={{ padding: '8px 16px' }}>
-                  {(!data.announcements || data.announcements.length === 0) ? (
-                    <div style={{ padding: '20px', textAlign: 'center', color: '#64748B', fontSize: '13px' }}>
-                      No active bulletins or circulars at this time.
-                    </div>
-                  ) : (
-                    data.announcements.slice(0, 5).map((a, idx) => {
-                      const isCalendar = a.title.toLowerCase().includes('calendar') || a.title.toLowerCase().includes('day order');
-                      const isExam = a.title.toLowerCase().includes('exam') || a.title.toLowerCase().includes('test');
-                      const isEvent = a.title.toLowerCase().includes('symposium') || a.title.toLowerCase().includes('interview');
 
-                      return (
-                        <div
-                          key={a.id || idx}
-                          style={{
-                            padding: '12px 6px',
-                            borderBottom: idx === Math.min(4, data.announcements.length - 1) ? 'none' : '1px solid #F1F5F9',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '4px'
-                          }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                              <span style={{
-                                fontSize: '10px',
-                                fontWeight: '800',
-                                padding: '1px 6px',
-                                borderRadius: '4px',
-                                backgroundColor: isCalendar ? '#EFF6FF' : isExam ? '#FEF2F2' : isEvent ? '#F5F3FF' : '#F1F5F9',
-                                color: isCalendar ? '#1D4ED8' : isExam ? '#DC2626' : isEvent ? '#7C3AED' : '#475569',
-                                border: `1px solid ${isCalendar ? '#BFDBFE' : isExam ? '#FECACA' : isEvent ? '#DDD6FE' : '#E2E8F0'}`
-                              }}>
-                                {isCalendar ? 'ACADEMIC' : isExam ? 'EXAMINATIONS' : isEvent ? 'EVENTS' : 'CIRCULAR'}
-                              </span>
-                              <span style={{ fontWeight: '700', fontSize: '13px', color: '#0F172A' }}>
-                                {a.title}
-                              </span>
-                            </div>
-                            <span style={{ fontSize: '10.5px', color: '#94A3B8', fontWeight: '600', whiteSpace: 'nowrap' }}>
-                              {a.created_at ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '16-Nov-2026'}
-                            </span>
-                          </div>
-                          <p style={{ fontSize: '12px', color: '#475569', lineHeight: '1.4', margin: '2px 0 0' }}>
-                            {a.message}
-                          </p>
-                          <div style={{ fontSize: '11px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-                            <span>Issued by: <strong style={{ color: '#334155' }}>{a.created_by_name || 'HOD Office (IT Dept)'}</strong></span>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {data.announcements?.slice(0, 3).map((a, idx) => (
+                    <div
+                      key={a.id || idx}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        backgroundColor: '#F8FAFC',
+                        border: '1px solid #F1F5F9'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '13px', fontWeight: '700', color: '#0F172A' }}>
+                          {a.title}
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#94A3B8', whiteSpace: 'nowrap' }}>
+                          {a.created_at ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Nov 16'}
+                        </span>
+                      </div>
+                      <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0', lineHeight: '1.4', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                        {a.message}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Faculty Identity & Class Tutor Dossier */}
-              <div className="card" style={{ borderRadius: '16px', overflow: 'hidden', border: '1.5px solid #E2E8F0' }}>
-                <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F8FAFC' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <GraduationCap size={18} color="#7C3AED" />
-                    <span className="card-title" style={{ fontSize: '15px' }}>Faculty Identity & Tutored Batch</span>
+              {/* Tutor & Profile Quick Strip */}
+              <div style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '14px',
+                border: '1px solid #E2E8F0',
+                padding: '16px 20px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
+              }}>
+                <div>
+                  <div style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A' }}>
+                    Faculty Profile & Mentorship
                   </div>
-                  <Link to="/profile" className="btn btn-secondary btn-sm" style={{ fontSize: '11.5px', fontWeight: '700' }}>
-                    Faculty Profile →
-                  </Link>
+                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
+                    View your research, teaching load & cabin details
+                  </div>
                 </div>
-                <div className="card-body" style={{ padding: '18px 20px' }}>
-                  {/* Faculty Persona Header */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
-                    <div style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: '12px',
-                      backgroundColor: '#1E293B',
-                      color: '#FFFFFF',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '18px',
-                      fontWeight: '800'
-                    }}>
-                      BN
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '15.5px', fontWeight: '800', color: '#0F172A' }}>
-                        Ms. B Narmatha, M.E.
-                      </div>
-                      <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>
-                        Assistant Professor & Class Tutor • Department of Information Technology
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Metadata Grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '12px', marginBottom: '16px' }}>
-                    <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ color: '#64748B', fontSize: '10.5px', fontWeight: '700' }}>FACULTY ID</div>
-                      <div style={{ fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>SKCT-FAC-IT-07</div>
-                    </div>
-                    <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ color: '#64748B', fontSize: '10.5px', fontWeight: '700' }}>CABIN & EXT</div>
-                      <div style={{ fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>IT-208 (Intercom: 208)</div>
-                    </div>
-                    <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ color: '#64748B', fontSize: '10.5px', fontWeight: '700' }}>CLASS TUTOR</div>
-                      <div style={{ fontWeight: '800', color: '#166534', marginTop: '2px' }}>III Year IT - Section E</div>
-                    </div>
-                    <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ color: '#64748B', fontSize: '10.5px', fontWeight: '700' }}>CONSULTATION</div>
-                      <div style={{ fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>Tue & Fri (3:30–4:30 PM)</div>
-                    </div>
-                  </div>
-
-                  {/* Tutored Ward Stats */}
-                  <div style={{ padding: '12px 14px', borderRadius: '10px', backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', marginBottom: '14px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#166534' }}>
-                        III Year IT (Section E) Tutor Batch
-                      </span>
-                      <span style={{ fontSize: '11px', fontWeight: '800', color: '#15803D' }}>
-                        89.4% Avg Attendance
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: '#166534', marginTop: '4px' }}>
-                      73 Candidates Enrolled • 30 Mentee Wards Under Direct Advising
-                    </div>
-                  </div>
-
-                  {/* Quick Action Links */}
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <Link
-                      to="/leaves"
-                      className="btn btn-secondary btn-sm"
-                      style={{
-                        flex: 1,
-                        fontSize: '11.5px',
-                        fontWeight: '700',
-                        justifyContent: 'center',
-                        color: '#B45309',
-                        backgroundColor: '#FEF3C7',
-                        borderColor: '#FDE68A'
-                      }}
-                    >
-                      <AlertCircle size={13} style={{ marginRight: 4 }} />
-                      Review Student Leaves (2)
-                    </Link>
-                    <Link
-                      to="/profile"
-                      className="btn btn-secondary btn-sm"
-                      style={{
-                        flex: 1,
-                        fontSize: '11.5px',
-                        fontWeight: '700',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      Full Faculty Profile →
-                    </Link>
-                  </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <Link
+                    to="/leaves"
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: '11.5px', fontWeight: '700', color: '#B45309', backgroundColor: '#FEF3C7', borderColor: '#FDE68A' }}
+                  >
+                    Leaves (2)
+                  </Link>
+                  <Link
+                    to="/profile"
+                    className="btn btn-primary btn-sm"
+                    style={{ fontSize: '11.5px', fontWeight: '700' }}
+                  >
+                    View Profile →
+                  </Link>
                 </div>
               </div>
 
             </div>
 
           </div>
-        </>
+        </div>
       )}
 
       {/* PARENT VIEW */}

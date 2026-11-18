@@ -15,9 +15,9 @@ async function getDashboard(req, res, next) {
       case 'PRINCIPAL': {
         // 1. Total counts & classes list for filtering
         const [studentCountRes, teacherCountRes, classCountRes, classesListRes] = await Promise.all([
-          req.db.query("SELECT COUNT(*) FROM students WHERE status = 'ACTIVE'"),
-          req.db.query("SELECT COUNT(*) FROM teachers WHERE status = 'ACTIVE'"),
-          req.db.query("SELECT COUNT(*) FROM classes"),
+          req.db.query("SELECT COUNT(*) AS count FROM students WHERE status = 'ACTIVE'"),
+          req.db.query("SELECT COUNT(*) AS count FROM teachers WHERE status = 'ACTIVE'"),
+          req.db.query("SELECT COUNT(*) AS count FROM classes"),
           req.db.query(`
             SELECT c.id AS class_id, c.class_name, sec.id AS section_id, sec.section_name
             FROM classes c
@@ -86,7 +86,7 @@ async function getDashboard(req, res, next) {
 
         // 3. Pending leave requests
         const leaveRes = await req.db.query(
-          "SELECT COUNT(*) FROM leave_requests WHERE status = 'SUBMITTED'"
+          "SELECT COUNT(*) AS count FROM leave_requests WHERE status = 'SUBMITTED'"
         );
 
         // 4. Fee collection summary
@@ -126,9 +126,10 @@ async function getDashboard(req, res, next) {
           classes: classesListRes.rows,
           selectedClassId: classId || 'ALL',
           metrics: {
-            totalStudents: parseInt(studentCountRes.rows[0].count, 10),
-            totalTeachers: parseInt(teacherCountRes.rows[0].count, 10),
-            totalClasses: parseInt(classCountRes.rows[0].count, 10),
+            totalStudents: parseInt(studentCountRes.rows[0]?.count || studentCountRes.rows[0]?.['COUNT(*)'] || 0, 10),
+            totalTeachers: parseInt(teacherCountRes.rows[0]?.count || teacherCountRes.rows[0]?.['COUNT(*)'] || 0, 10),
+            totalClasses: parseInt(classCountRes.rows[0]?.count || classCountRes.rows[0]?.['COUNT(*)'] || 0, 10),
+            pendingLeaves: parseInt(leaveRes.rows[0]?.count || leaveRes.rows[0]?.['COUNT(*)'] || 0, 10),
             todayAttendance: {
               totalMarked,
               presentCount,
