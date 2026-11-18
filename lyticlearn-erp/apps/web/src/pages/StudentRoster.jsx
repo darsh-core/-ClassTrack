@@ -10,6 +10,7 @@ export default function StudentRoster() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [genderFilter, setGenderFilter] = useState('ALL');
+  const [classFilter, setClassFilter] = useState('ALL');
 
   useEffect(() => {
     async function loadRoster() {
@@ -28,6 +29,14 @@ export default function StudentRoster() {
     loadRoster();
   }, []);
 
+  const uniqueClasses = Array.from(
+    new Set(
+      students
+        .map((s) => (s.section_name ? `${s.class_name ? s.class_name + ' • ' : ''}${s.section_name}` : s.class_name))
+        .filter(Boolean)
+    )
+  ).sort();
+
   const filtered = students.filter((s) => {
     const q = search.toLowerCase();
     const matchesSearch =
@@ -37,7 +46,13 @@ export default function StudentRoster() {
       (s.email || '').toLowerCase().includes(q);
     const matchesGender =
       genderFilter === 'ALL' || (s.gender || '').toUpperCase() === genderFilter.toUpperCase();
-    return matchesSearch && matchesGender;
+    const classCombo = s.section_name ? `${s.class_name ? s.class_name + ' • ' : ''}${s.section_name}` : s.class_name;
+    const matchesClass =
+      classFilter === 'ALL' ||
+      classCombo === classFilter ||
+      s.section_name === classFilter ||
+      s.class_name === classFilter;
+    return matchesSearch && matchesGender && matchesClass;
   });
 
   return (
@@ -46,11 +61,11 @@ export default function StudentRoster() {
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>Student Roster</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '4px' }}>
-            {user?.institute?.name || 'Sri Krishna College of Technology'} • Department Roster (Total {students.length} Enrolled)
+            {user?.institute?.name || 'Sri Krishna College of Technology'} • Department Roster ({filtered.length} of {students.length} Students)
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative' }}>
             <Search size={16} color="#94A3B8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
             <input
@@ -64,11 +79,42 @@ export default function StudentRoster() {
                 border: '1px solid #E2E8F0',
                 fontSize: '13.5px',
                 outline: 'none',
-                width: '260px'
+                width: '240px'
               }}
             />
           </div>
 
+          {/* Class / Section Filter */}
+          <select
+            value={classFilter}
+            onChange={(e) => setClassFilter(e.target.value)}
+            style={{
+              padding: '9px 12px',
+              borderRadius: '10px',
+              border: '1px solid #E2E8F0',
+              fontSize: '13.5px',
+              backgroundColor: '#FFFFFF',
+              color: '#0F172A',
+              fontWeight: '600',
+              outline: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            <option value="ALL">All Classes / Sections ({students.length})</option>
+            {uniqueClasses.map((c) => {
+              const count = students.filter(
+                (s) =>
+                  (s.section_name ? `${s.class_name ? s.class_name + ' • ' : ''}${s.section_name}` : s.class_name) === c
+              ).length;
+              return (
+                <option key={c} value={c}>
+                  {c} ({count})
+                </option>
+              );
+            })}
+          </select>
+
+          {/* Gender Filter */}
           <select
             value={genderFilter}
             onChange={(e) => setGenderFilter(e.target.value)}
@@ -80,7 +126,8 @@ export default function StudentRoster() {
               backgroundColor: '#FFFFFF',
               color: '#0F172A',
               fontWeight: '600',
-              outline: 'none'
+              outline: 'none',
+              cursor: 'pointer'
             }}
           >
             <option value="ALL">All Genders</option>
@@ -120,7 +167,7 @@ export default function StudentRoster() {
                     <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>{s.email || s.address}</div>
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '13px', color: '#0F172A', fontWeight: '600' }}>
-                    {s.class_name ? `${s.class_name} • ${s.section_name}` : 'III Year IT • Section E'}
+                    {s.class_name && s.section_name ? `${s.class_name} • ${s.section_name}` : (s.class_name || s.section_name || 'III Year IT')}
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '13px' }}>
                     <div style={{ fontWeight: '600', color: '#0F172A' }}>{s.gender || '—'}</div>
@@ -129,7 +176,7 @@ export default function StudentRoster() {
                     </span>
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '13px', color: '#475569' }}>
-                    <div>📞 {s.emergency_contact || '—'}</div>
+                    <div>📞 {s.emergency_contact || s.parent_phone || s.phone || '—'}</div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>
