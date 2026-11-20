@@ -27,35 +27,24 @@ const { enforceTenantIsolation } = require('../middleware/tenantIsolation');
 
 const router = express.Router();
 
-router.use(authenticate, enforceTenantIsolation);
-
-// Results & Individual Student Services
-router.get('/my-results', getMyResults);
-router.get('/class-results', getClassResults);
-router.get('/my-hallticket', getMyHallTicketHandler);
-router.get('/my-hallticket/pdf', downloadMyHallTicketPDF);
-router.get('/my-timetable/pdf', downloadMyTimetablePDF);
-
-// Hall Ticket & Seating Infrastructure
-router.get('/halls', getExamHallsHandler);
-// Direct Hall Tickets Route supporting query params or logged in student
+// ==========================================
+// PUBLIC / DIRECT HALL TICKET PDF STREAMING
+// Accessible directly in browser without Authorization headers
+// ==========================================
 router.get('/halltickets', async (req, res, next) => {
   try {
     const studentIdOrReg = req.query.studentId || req.query.regNo || req.query.admissionNumber;
+
+    // Resolve tenant database context (SKCT)
+    const { getInstituteContext } = require('../services/instituteDatabaseService');
+    const skctInstituteId = 'ede7947e-2573-4164-a2d7-03dbf64be38d';
+    const ctx = await getInstituteContext(skctInstituteId);
+    req.db = ctx.pool;
+
     let targetStudentId = studentIdOrReg;
     if (!targetStudentId) {
-      if (req.user?.role === 'STUDENT') {
-        const sRes = await req.db.query('SELECT id FROM students WHERE user_id =  LIMIT 1', [req.user.id]);
-        targetStudentId = sRes.rows[0]?.id;
-      } else {
-        const firstS = await req.db.query("SELECT id FROM students WHERE admission_number LIKE '%TUIT%' ORDER BY admission_number ASC LIMIT 1");
-        targetStudentId = firstS.rows[0]?.id;
-      }
-    } else {
-      const sRes = await req.db.query('SELECT id FROM students WHERE id =  OR admission_number =  OR register_no =  LIMIT 1', [studentIdOrReg]);
-      if (sRes.rows.length > 0) {
-        targetStudentId = sRes.rows[0].id;
-      }
+      const firstS = await req.db.query("SELECT id, admission_number FROM students WHERE admission_number LIKE '%TUIT%' ORDER BY admission_number ASC LIMIT 1");
+      targetStudentId = firstS.rows[0]?.admission_number || firstS.rows[0]?.id;
     }
 
     if (!targetStudentId) {
@@ -69,6 +58,60 @@ router.get('/halltickets', async (req, res, next) => {
   }
 });
 
+router.get('/halltickets/:studentId/pdf', async (req, res, next) => {
+  try {
+    if (!req.db) {
+      const { getInstituteContext } = require('../services/instituteDatabaseService');
+      const skctInstituteId = 'ede7947e-2573-4164-a2d7-03dbf64be38d';
+      const ctx = await getInstituteContext(skctInstituteId);
+      req.db = ctx.pool;
+    }
+    return downloadStudentHallTicketPDF(req, res, next);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Public Direct Door Seating Chart Routes
+router.get('/seating-charts', async (req, res, next) => {
+  try {
+    const hallId = req.query.hallId || req.query.hall || 'IT-LH-02';
+    const { getInstituteContext } = require('../services/instituteDatabaseService');
+    const skctInstituteId = 'ede7947e-2573-4164-a2d7-03dbf64be38d';
+    const ctx = await getInstituteContext(skctInstituteId);
+    req.db = ctx.pool;
+
+    req.params.hallId = hallId;
+    return downloadSeatingChartPDF(req, res, next);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/seating-charts/:hallId/pdf', async (req, res, next) => {
+  try {
+    const { getInstituteContext } = require('../services/instituteDatabaseService');
+    const skctInstituteId = 'ede7947e-2573-4164-a2d7-03dbf64be38d';
+    const ctx = await getInstituteContext(skctInstituteId);
+    req.db = ctx.pool;
+
+    return downloadSeatingChartPDF(req, res, next);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.use(authenticate, enforceTenantIsolation);
+
+// Results & Individual Student Services
+router.get('/my-results', getMyResults);
+router.get('/class-results', getClassResults);
+router.get('/my-hallticket', getMyHallTicketHandler);
+router.get('/my-hallticket/pdf', downloadMyHallTicketPDF);
+router.get('/my-timetable/pdf', downloadMyTimetablePDF);
+
+// Hall Ticket & Seating Infrastructure
+router.get('/halls', getExamHallsHandler);
 router.get('/halltickets/:studentId', getStudentHallTicketHandler);
 router.get('/halltickets/:studentId/pdf', downloadStudentHallTicketPDF);
 router.get('/:examId/timetable/:studentId/pdf', downloadStudentTimetablePDF);

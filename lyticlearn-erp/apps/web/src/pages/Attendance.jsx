@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorMessage from '../components/common/ErrorMessage';
 import EmptyState from '../components/common/EmptyState';
+import Modal from '../components/common/Modal';
 import SentSmsLogModal from '../components/attendance/SentSmsLogModal';
 import {
   CalendarCheck,
@@ -26,7 +27,12 @@ import {
   Send,
   Copy,
   ExternalLink,
-  Phone
+  Phone,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  TrendingDown,
+  Users
 } from 'lucide-react';
 
 const MONTH_NAMES = [
@@ -71,6 +77,32 @@ export default function Attendance() {
   const [dispatchingId, setDispatchingId] = useState(null);
   const [batchDispatching, setBatchDispatching] = useState(false);
   const [isSmsLogOpen, setIsSmsLogOpen] = useState(false);
+
+  // CSV Attendance Reports State
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportReportType, setExportReportType] = useState('FULL'); // 'FULL' | 'ABSENTEES' | 'SHORTAGE'
+  const [exportStartDate, setExportStartDate] = useState('2026-06-01');
+  const [exportEndDate, setExportEndDate] = useState(new Date().toISOString().split('T')[0]);
+  const [exportSectionId, setExportSectionId] = useState('ALL');
+  const [isExporting, setIsExporting] = useState(false);
+
+  function getExportUrl() {
+    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+    const cleanBase = backendUrl.endsWith('/') ? backendUrl.slice(0, -1) : backendUrl;
+    return `${cleanBase}/attendance/reports/export-csv?type=${exportReportType}&startDate=${exportStartDate}&endDate=${exportEndDate}&sectionId=${exportSectionId}`;
+  }
+
+  function handleDownloadAttendanceCSV() {
+    setIsExporting(true);
+    const url = getExportUrl();
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Attendance_${exportReportType}_${exportStartDate}_to_${exportEndDate}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => setIsExporting(false), 800);
+  }
 
   useEffect(() => {
     if (isStudent) {
@@ -1252,6 +1284,30 @@ export default function Attendance() {
             Record and review daily attendance logs and institutional attendance percentages
           </p>
         </div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => setIsExportModalOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              background: '#F0FDF4',
+              color: '#166534',
+              borderColor: '#86EFAC',
+              fontWeight: 600,
+              padding: '9px 16px',
+              borderRadius: 8,
+              cursor: 'pointer',
+              boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+              transition: 'all 0.15s ease'
+            }}
+          >
+            <FileSpreadsheet size={18} color="#16A34A" />
+            <span>Attendance Reports & CSV Export</span>
+          </button>
+        </div>
       </div>
 
       <ErrorMessage message={error} />
@@ -1837,6 +1893,210 @@ export default function Attendance() {
 
       {/* Sent SMS Dispatches History Modal */}
       <SentSmsLogModal isOpen={isSmsLogOpen} onClose={() => setIsSmsLogOpen(false)} />
+
+      {/* Institutional Attendance Reports & CSV Export Modal */}
+      <Modal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        title="Institutional Attendance Reports & CSV Export"
+        maxWidth={720}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              Source: SKCT autonomous attendance registry
+            </span>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setIsExportModalOpen(false)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleDownloadAttendanceCSV}
+                disabled={isExporting}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#16A34A', borderColor: '#16A34A' }}
+              >
+                <Download size={16} />
+                <span>{isExporting ? 'Generating CSV...' : 'Download CSV Report'}</span>
+              </button>
+            </div>
+          </div>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {/* Step 1: Report Criteria */}
+          <div>
+            <label className="form-label" style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, display: 'block' }}>
+              1. Select Report Criteria
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+              {/* Option 1: FULL */}
+              <div
+                onClick={() => setExportReportType('FULL')}
+                style={{
+                  padding: '14px 12px',
+                  borderRadius: 10,
+                  border: `2px solid ${exportReportType === 'FULL' ? '#2563EB' : '#E2E8F0'}`,
+                  backgroundColor: exportReportType === 'FULL' ? '#EFF6FF' : '#FFFFFF',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <FileSpreadsheet size={18} color={exportReportType === 'FULL' ? '#2563EB' : '#64748B'} />
+                  <strong style={{ fontSize: 13, color: exportReportType === 'FULL' ? '#1E40AF' : '#1E293B' }}>
+                    Full Roster
+                  </strong>
+                </div>
+                <p style={{ fontSize: 11, color: '#64748B', margin: 0, lineHeight: 1.4 }}>
+                  Comprehensive student list with attendance %, conducted sessions, present, absent, and 75% exam eligibility.
+                </p>
+              </div>
+
+              {/* Option 2: ABSENTEES */}
+              <div
+                onClick={() => setExportReportType('ABSENTEES')}
+                style={{
+                  padding: '14px 12px',
+                  borderRadius: 10,
+                  border: `2px solid ${exportReportType === 'ABSENTEES' ? '#EF4444' : '#E2E8F0'}`,
+                  backgroundColor: exportReportType === 'ABSENTEES' ? '#FEF2F2' : '#FFFFFF',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <Users size={18} color={exportReportType === 'ABSENTEES' ? '#EF4444' : '#64748B'} />
+                  <strong style={{ fontSize: 13, color: exportReportType === 'ABSENTEES' ? '#991B1B' : '#1E293B' }}>
+                    Absentees Only
+                  </strong>
+                </div>
+                <p style={{ fontSize: 11, color: '#64748B', margin: 0, lineHeight: 1.4 }}>
+                  Detailed log of all absent students, specific dates, period numbers, reasons, and parent phone contacts.
+                </p>
+              </div>
+
+              {/* Option 3: SHORTAGE */}
+              <div
+                onClick={() => setExportReportType('SHORTAGE')}
+                style={{
+                  padding: '14px 12px',
+                  borderRadius: 10,
+                  border: `2px solid ${exportReportType === 'SHORTAGE' ? '#D97706' : '#E2E8F0'}`,
+                  backgroundColor: exportReportType === 'SHORTAGE' ? '#FFFBEB' : '#FFFFFF',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <TrendingDown size={18} color={exportReportType === 'SHORTAGE' ? '#D97706' : '#64748B'} />
+                  <strong style={{ fontSize: 13, color: exportReportType === 'SHORTAGE' ? '#92400E' : '#1E293B' }}>
+                    &lt; 75% Shortage
+                  </strong>
+                </div>
+                <p style={{ fontSize: 11, color: '#64748B', margin: 0, lineHeight: 1.4 }}>
+                  Isolates students below 75% threshold with shortage deficit %, required sessions, and condonation / detention flags.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Step 2: Date Range */}
+          <div>
+            <label className="form-label" style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, display: 'block' }}>
+              2. Date Range
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div>
+                <label className="form-label" style={{ fontSize: 12, color: '#64748B', marginBottom: 4 }}>
+                  From Date
+                </label>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={exportStartDate}
+                  onChange={(e) => setExportStartDate(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="form-label" style={{ fontSize: 12, color: '#64748B', marginBottom: 4 }}>
+                  To Date
+                </label>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={exportEndDate}
+                  onChange={(e) => setExportEndDate(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Step 3: Class & Section Filter */}
+          <div>
+            <label className="form-label" style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, display: 'block' }}>
+              3. Class & Section Selection
+            </label>
+            <select
+              className="form-control"
+              value={exportSectionId}
+              onChange={(e) => setExportSectionId(e.target.value)}
+            >
+              <option value="ALL">All Classes & Sections (Entire Department)</option>
+              {sections.map((s) => {
+                const cls = classes.find((c) => c.id === s.class_id);
+                return (
+                  <option key={s.id} value={s.id}>
+                    {cls?.class_name ? `${cls.class_name} - ${s.section_name}` : s.section_name}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          {/* Quick Direct Link Box */}
+          <div style={{
+            background: '#F8FAFC',
+            border: '1px solid #E2E8F0',
+            borderRadius: 8,
+            padding: '12px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12
+          }}>
+            <div style={{ overflow: 'hidden' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: '#64748B', textTransform: 'uppercase' }}>
+                Direct API / Browser CSV URL
+              </div>
+              <div style={{
+                fontSize: 12,
+                color: '#2563EB',
+                textOverflow: 'ellipsis',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                maxWidth: 480
+              }}>
+                {getExportUrl()}
+              </div>
+            </div>
+            <a
+              href={getExportUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sm btn-secondary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}
+            >
+              <ExternalLink size={13} />
+              <span>Open in Tab</span>
+            </a>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

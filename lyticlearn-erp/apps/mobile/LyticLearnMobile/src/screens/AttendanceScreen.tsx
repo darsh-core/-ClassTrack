@@ -260,6 +260,33 @@ export default function AttendanceScreen({ navigation, route }: any) {
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
 
+  // Attendance CSV Export Modal State
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [exportReportType, setExportReportType] = useState<'FULL' | 'ABSENTEES' | 'SHORTAGE'>('FULL');
+  const [exportStartDate, setExportStartDate] = useState('2026-06-01');
+  const [exportEndDate, setExportEndDate] = useState(new Date().toISOString().split('T')[0]);
+  const [exportSectionFilter, setExportSectionFilter] = useState('ALL');
+
+  const getMobileExportUrl = () => {
+    return `http://localhost:5001/api/attendance/reports/export-csv?type=${exportReportType}&startDate=${exportStartDate}&endDate=${exportEndDate}&sectionId=${exportSectionFilter}`;
+  };
+
+  const handleDownloadCsv = async () => {
+    const url = getMobileExportUrl();
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (supported) {
+        await Linking.openURL(url);
+      } else {
+        Clipboard.setString(url);
+        Alert.alert('Link Copied', `Direct CSV download URL copied to clipboard:\n\n${url}`);
+      }
+    } catch (err) {
+      Clipboard.setString(url);
+      Alert.alert('Download URL Copied', `Direct CSV download URL copied to clipboard:\n\n${url}`);
+    }
+  };
+
 
   
   // Open student profile modal with full DB details
@@ -943,6 +970,27 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 </TouchableOpacity>
               </View>
             </View>
+
+            {/* Quick Export CSV Action Pill for HOD */}
+            <TouchableOpacity
+              style={[
+                styles.hodExportBtn,
+                {
+                  backgroundColor: isDark ? '#064E3B' : '#F0FDF4',
+                  borderColor: isDark ? '#14532D' : '#BBF7D0',
+                },
+              ]}
+              onPress={() => setShowExportModal(true)}
+              activeOpacity={0.7}
+            >
+              <Text style={{ fontSize: 15 }}>📥</Text>
+              <Text style={[styles.hodExportBtnText, { color: isDark ? '#86EFAC' : '#166534' }]}>
+                Attendance Reports & CSV Export
+              </Text>
+              <Text style={{ fontSize: 11, color: isDark ? '#86EFAC' : '#166534', marginLeft: 'auto', fontWeight: '600' }}>
+                Full • Absentees • &lt;75% ▾
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {/* Department Attendance Summary Card */}
@@ -1923,13 +1971,24 @@ export default function AttendanceScreen({ navigation, route }: any) {
               </Text>
             </View>
 
-            <TouchableOpacity
-              style={[styles.facultyDatePill, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }]}
-              onPress={() => setIsCalendarModalOpen(true)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.facultyDatePillText}>📅</Text>
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              <TouchableOpacity
+                style={[styles.facultyDatePill, { backgroundColor: isDark ? '#064E3B' : '#F0FDF4', borderColor: '#BBF7D0', borderWidth: 1 }]}
+                onPress={() => setShowExportModal(true)}
+                activeOpacity={0.7}
+                accessibilityLabel="Export Attendance CSV"
+              >
+                <Text style={{ fontSize: 13 }}>📥</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.facultyDatePill, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }]}
+                onPress={() => setIsCalendarModalOpen(true)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.facultyDatePillText}>📅</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Card 1: Fast Absent Marking (Enter Last Digits) */}
@@ -2363,6 +2422,204 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 </TouchableOpacity>
               );
             })}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* Attendance CSV Export Modal */}
+      <Modal
+        visible={showExportModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowExportModal(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalBackdrop}
+          activeOpacity={1}
+          onPress={() => setShowExportModal(false)}
+        >
+          <View
+            style={[styles.exportModalBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}
+            onStartShouldSetResponder={() => true}
+          >
+            {/* Header */}
+            <View style={styles.exportModalHeader}>
+              <View>
+                <Text style={[styles.exportModalTitle, { color: colors.textPrimary }]}>
+                  📥 Attendance Reports & CSV
+                </Text>
+                <Text style={{ fontSize: 11, color: colors.textSecondary, marginTop: 2 }}>
+                  Official SKCT Autonomous Format
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowExportModal(false)}
+                style={styles.exportCloseBtn}
+              >
+                <Text style={{ fontSize: 16, color: colors.textSecondary }}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 380 }} showsVerticalScrollIndicator={false}>
+              {/* Step 1: Report Criteria */}
+              <Text style={[styles.exportSectionLabel, { color: colors.textSecondary }]}>
+                1. SELECT REPORT CRITERIA
+              </Text>
+
+              {/* FULL */}
+              <TouchableOpacity
+                style={[
+                  styles.exportOptionCard,
+                  exportReportType === 'FULL' && {
+                    borderColor: '#2563EB',
+                    backgroundColor: isDark ? '#1E293B' : '#EFF6FF',
+                  },
+                ]}
+                onPress={() => setExportReportType('FULL')}
+              >
+                <Text style={{ fontSize: 18 }}>📊</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
+                    Full Roster with Percentages
+                  </Text>
+                  <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
+                    Complete roster with total sessions, present, absent, % & 75% exam eligibility.
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              {/* ABSENTEES */}
+              <TouchableOpacity
+                style={[
+                  styles.exportOptionCard,
+                  exportReportType === 'ABSENTEES' && {
+                    borderColor: '#EF4444',
+                    backgroundColor: isDark ? '#2D1515' : '#FEF2F2',
+                  },
+                ]}
+                onPress={() => setExportReportType('ABSENTEES')}
+              >
+                <Text style={{ fontSize: 18 }}>❌</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
+                    Absentees Only Report
+                  </Text>
+                  <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
+                    Period-wise list of absent students, reasons, and parent phone contacts.
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              {/* SHORTAGE */}
+              <TouchableOpacity
+                style={[
+                  styles.exportOptionCard,
+                  exportReportType === 'SHORTAGE' && {
+                    borderColor: '#D97706',
+                    backgroundColor: isDark ? '#2D2015' : '#FFFBEB',
+                  },
+                ]}
+                onPress={() => setExportReportType('SHORTAGE')}
+              >
+                <Text style={{ fontSize: 18 }}>⚠️</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
+                    &lt; 75% Attendance Shortage
+                  </Text>
+                  <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
+                    Students below 75% with deficit %, sessions required & condonation status.
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              {/* Step 2: Date Range */}
+              <Text style={[styles.exportSectionLabel, { color: colors.textSecondary, marginTop: 14 }]}>
+                2. DATE RANGE
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 11, color: colors.textSecondary, marginBottom: 4 }}>From Date</Text>
+                  <TextInput
+                    style={[
+                      styles.exportDateInput,
+                      { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border, color: colors.textPrimary },
+                    ]}
+                    value={exportStartDate}
+                    onChangeText={setExportStartDate}
+                    placeholder="YYYY-MM-DD"
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 11, color: colors.textSecondary, marginBottom: 4 }}>To Date</Text>
+                  <TextInput
+                    style={[
+                      styles.exportDateInput,
+                      { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border, color: colors.textPrimary },
+                    ]}
+                    value={exportEndDate}
+                    onChangeText={setExportEndDate}
+                    placeholder="YYYY-MM-DD"
+                  />
+                </View>
+              </View>
+
+              {/* Step 3: Class / Section Filter */}
+              <Text style={[styles.exportSectionLabel, { color: colors.textSecondary, marginTop: 10 }]}>
+                3. SECTION FILTER
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
+                {[
+                  { label: 'All Classes', id: 'ALL' },
+                  { label: 'Section G', id: '731ca881-7aef-42ac-983c-0e34e59b27cd' },
+                  { label: 'Section E', id: '1f8361fc-ab2c-473d-92c4-451c8e26b8ea' },
+                  { label: 'Section A', id: 'f94f44ff-50ce-4dbe-a3f3-bdcf2fc4402d' },
+                ].map((sec) => {
+                  const isSel = exportSectionFilter === sec.id;
+                  return (
+                    <TouchableOpacity
+                      key={sec.id}
+                      style={[
+                        styles.exportChip,
+                        {
+                          backgroundColor: isSel ? '#2563EB' : isDark ? '#1E293B' : '#F1F5F9',
+                          borderColor: isSel ? '#2563EB' : colors.border,
+                        },
+                      ]}
+                      onPress={() => setExportSectionFilter(sec.id)}
+                    >
+                      <Text
+                        style={[
+                          styles.exportChipText,
+                          { color: isSel ? '#FFFFFF' : colors.textPrimary },
+                        ]}
+                      >
+                        {sec.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </ScrollView>
+
+            {/* Action Buttons */}
+            <View style={styles.exportActionRow}>
+              <TouchableOpacity
+                style={[styles.exportCopyBtn, { borderColor: colors.border }]}
+                onPress={() => {
+                  Clipboard.setString(getMobileExportUrl());
+                  Alert.alert('Link Copied', 'Direct CSV URL copied to clipboard.');
+                }}
+              >
+                <Text style={[styles.exportCopyBtnText, { color: colors.textPrimary }]}>📋 Copy Link</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.exportDownloadBtn, { backgroundColor: '#16A34A' }]}
+                onPress={handleDownloadCsv}
+              >
+                <Text style={styles.exportDownloadBtnText}>⬇️ Download CSV</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </TouchableOpacity>
       </Modal>
@@ -3353,5 +3610,118 @@ const styles = StyleSheet.create({
   legendText: {
     fontSize: 11,
     fontWeight: '600',
+  },
+  hodExportBtn: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    gap: 8,
+  },
+  hodExportBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  exportModalBox: {
+    width: '92%',
+    maxWidth: 420,
+    borderRadius: 16,
+    padding: 18,
+    borderWidth: 1,
+    ...shadows.elevated,
+  },
+  exportModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+    marginBottom: 12,
+  },
+  exportModalTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  exportCloseBtn: {
+    padding: 6,
+  },
+  exportSectionLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginBottom: 8,
+  },
+  exportOptionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    marginBottom: 8,
+  },
+  exportOptionTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  exportOptionSub: {
+    fontSize: 11,
+    marginTop: 2,
+    lineHeight: 15,
+  },
+  exportDateInput: {
+    height: 38,
+    borderRadius: 8,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  exportChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  exportChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  exportActionRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+  },
+  exportCopyBtn: {
+    flex: 1,
+    height: 42,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  exportCopyBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  exportDownloadBtn: {
+    flex: 1.4,
+    height: 42,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  exportDownloadBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
   },
 });

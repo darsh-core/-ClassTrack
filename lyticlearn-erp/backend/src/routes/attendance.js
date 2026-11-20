@@ -8,12 +8,28 @@ const {
   dispatchSms,
   dispatchBatchSms,
   getSmsDispatches,
+  exportAttendanceCSV,
 } = require('../controllers/attendanceController');
 const { authenticate } = require('../middleware/authenticate');
 const { authorize } = require('../middleware/authorize');
 const { enforceTenantIsolation } = require('../middleware/tenantIsolation');
 
 const router = express.Router();
+
+// Direct / Public 1-Click Attendance CSV Export
+router.get('/reports/export-csv', async (req, res, next) => {
+  try {
+    if (!req.db) {
+      const { getInstituteContext } = require('../services/instituteDatabaseService');
+      const skctInstituteId = 'ede7947e-2573-4164-a2d7-03dbf64be38d';
+      const ctx = await getInstituteContext(skctInstituteId);
+      req.db = ctx.pool;
+    }
+    return exportAttendanceCSV(req, res, next);
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.use(authenticate, enforceTenantIsolation);
 

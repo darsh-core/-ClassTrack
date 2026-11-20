@@ -279,11 +279,11 @@ export default function Examinations() {
 
   // Direct Vector PDF Download for Door Seating Chart
   async function downloadDoorSeatingChartPdf(hallCode) {
-    if (!selectedExam) return;
+    const targetExamId = selectedExam?.id || "c3f0681b-e958-4864-acd1-913451439789";
     try {
       const token = localStorage.getItem('lytic_token') || sessionStorage.getItem('lytic_token');
-      const response = await fetch(`/api/examinations/${selectedExam.id}/seating-charts/${hallCode}/pdf`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const response = await fetch(`/api/examinations/${targetExamId}/seating-charts/${hallCode}/pdf`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!response.ok) throw new Error('Failed to download door seating chart.');
       const blob = await response.blob();

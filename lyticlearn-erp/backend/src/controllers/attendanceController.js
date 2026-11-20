@@ -733,6 +733,283 @@ async function getSmsDispatches(req, res, next) {
   }
 }
 
+/**
+ * Exports Attendance CSV Report based on:
+ * - Date Range (startDate to endDate)
+ * - Class / Section filter
+ * - Report Type: 'FULL' | 'ABSENTEES' | 'SHORTAGE'
+ */
+async function exportAttendanceCSV(req, res, next) {
+  try {
+    const {
+      startDate = '2026-06-01',
+      endDate = new Date().toISOString().split('T')[0],
+      sectionId = 'ALL',
+      classId = 'ALL',
+      type = 'FULL',
+    } = req.query;
+
+    const reportType = (type || 'FULL').toUpperCase();
+
+    const toCsvRow = (arr) =>
+      arr.map(val => {
+        if (val === null || val === undefined) return '""';
+        return `"${String(val).replace(/"/g, '""')}"`;
+      }).join(',');
+
+    let csvContent = '\uFEFF'; // UTF-8 BOM
+    let filename = `Attendance_${reportType}_${startDate}_to_${endDate}.csv`;
+
+    if (reportType === 'ABSENTEES') {
+      let query = `
+        SELECT ar.id, to_char(sess.attendance_date, 'YYYY-MM-DD') AS attendance_date, sess.period_number,
+               st.admission_number, st.full_name, COALESCE(se.roll_number, '01') as roll_number,
+               c.class_name, sec.section_name,
+               ar.status, ar.remarks,
+               COALESCE(st.emergency_contact, '8072654818') as parent_phone
+        FROM attendance_records ar
+        JOIN attendance_sessions sess ON ar.session_id = sess.id
+        JOIN students st ON ar.student_id = st.id
+        LEFT JOIN student_enrollments se ON st.id = se.student_id AND se.status = 'ACTIVE'
+        LEFT JOIN sections sec ON se.section_id = sec.id
+        LEFT JOIN classes c ON se.class_id = c.id
+        WHERE ar.status = 'ABSENT'
+          AND sess.attendance_date BETWEEN $1 AND $2
+      `;
+      const params = [startDate, endDate];
+      let pIdx = 3;
+
+      if (sectionId && sectionId !== 'ALL') {
+        query += ` AND (sess.section_id = $${pIdx} OR se.section_id = $${pIdx})`;
+        params.push(sectionId);
+        pIdx++;
+      } else if (classId && classId !== 'ALL') {
+        query += ` AND (c.id = $${pIdx} OR se.class_id = $${pIdx})`;
+        params.push(classId);
+        pIdx++;
+      }
+
+      query += ` ORDER BY sess.attendance_date DESC, sess.period_number ASC, st.admission_number ASC`;
+
+      const result = await req.db.query(query, params);
+
+      const headers = [
+        'S.No',
+        'Date',
+        'Period',
+        'Roll No',
+        'Register / Admission No',
+        'Student Name',
+        'Class',
+        'Section',
+        'Status',
+        'Remarks',
+        'Parent Contact Phone',
+      ];
+      csvContent += toCsvRow(headers) + '\r\n';
+
+      result.rows.forEach((r, idx) => {
+        const periodStr = r.period_number === 0 ? 'Full Day' : `Period ${r.period_number}`;
+        const row = [
+          idx + 1,
+          r.attendance_date,
+          periodStr,
+          r.roll_number,
+          r.admission_number,
+          r.full_name,
+          r.class_name || 'III Year IT',
+          r.section_name || 'Section G',
+          r.status,
+          r.remarks || 'Absent for session',
+          r.parent_phone,
+        ];
+        csvContent += toCsvRow(row) + '\r\n';
+      });
+
+    } else if (reportType === 'SHORTAGE') {
+      let query = `
+        SELECT st.id, st.admission_number, st.full_name, COALESCE(se.roll_number, '01') as roll_number,
+               c.class_name, sec.section_name,
+               COUNT(ar.id) as total_sessions,
+               COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) as present_count,
+               COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) as absent_count,
+               COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) as late_count,
+               COALESCE(st.emergency_contact, '8072654818') as parent_phone
+        FROM students st
+        JOIN student_enrollments se ON st.id = se.student_id AND se.status = 'ACTIVE'
+        JOIN sections sec ON se.section_id = sec.id
+        JOIN classes c ON se.class_id = c.id
+        JOIN attendance_records ar ON st.id = ar.student_id
+        JOIN attendance_sessions sess ON ar.session_id = sess.id
+        WHERE sess.attendance_date BETWEEN $1 AND $2
+      `;
+      const params = [startDate, endDate];
+      let pIdx = 3;
+
+      if (sectionId && sectionId !== 'ALL') {
+        query += ` AND (sess.section_id = $${pIdx} OR se.section_id = $${pIdx})`;
+        params.push(sectionId);
+        pIdx++;
+      } else if (classId && classId !== 'ALL') {
+        query += ` AND (c.id = $${pIdx} OR se.class_id = $${pIdx})`;
+        params.push(classId);
+        pIdx++;
+      }
+
+      query += `
+        GROUP BY st.id, st.admission_number, st.full_name, se.roll_number, c.class_name, sec.section_name, st.emergency_contact
+        HAVING total_sessions > 0 AND (COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) * 100.0 / COUNT(ar.id)) < 75.0
+        ORDER BY (COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) * 100.0 / COUNT(ar.id)) ASC, c.class_name, sec.section_name
+      `;
+
+      const result = await req.db.query(query, params);
+
+      const headers = [
+        'S.No',
+        'Roll No',
+        'Register / Admission No',
+        'Student Name',
+        'Class',
+        'Section',
+        'Total Conducted Sessions',
+        'Attended Sessions',
+        'Absent Sessions',
+        'Current Attendance (%)',
+        'Shortage Deficit (%)',
+        'Sessions Needed to Reach 75%',
+        'Autonomous Status Recommendation',
+        'Parent Contact Phone',
+      ];
+      csvContent += toCsvRow(headers) + '\r\n';
+
+      result.rows.forEach((r, idx) => {
+        const total = parseInt(r.total_sessions, 10) || 0;
+        const present = parseInt(r.present_count, 10) || 0;
+        const absent = parseInt(r.absent_count, 10) || 0;
+        const pctNum = total > 0 ? Math.round((present * 100.0 / total) * 10) / 10 : 0.0;
+        const deficit = Math.max(0, 75.0 - pctNum).toFixed(1);
+        const needed = Math.max(1, Math.ceil((0.75 * total - present) / 0.25));
+        const reco = pctNum >= 65.0
+          ? 'CONDONATION ELIGIBLE (Subject to Dean / Medical Review)'
+          : 'DETAINED (Not Permitted for Autonomous Examinations)';
+
+        const row = [
+          idx + 1,
+          r.roll_number,
+          r.admission_number,
+          r.full_name,
+          r.class_name || 'III Year IT',
+          r.section_name || 'Section G',
+          total,
+          present,
+          absent,
+          `${pctNum}%`,
+          `-${deficit}%`,
+          needed,
+          reco,
+          r.parent_phone,
+        ];
+        csvContent += toCsvRow(row) + '\r\n';
+      });
+
+    } else {
+      // FULL REPORT
+      let query = `
+        SELECT st.id, st.admission_number, st.full_name, COALESCE(se.roll_number, '01') as roll_number,
+               c.class_name, sec.section_name,
+               COUNT(ar.id) as total_sessions,
+               COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) as present_count,
+               COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) as absent_count,
+               COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) as late_count,
+               COALESCE(st.emergency_contact, '8072654818') as parent_phone
+        FROM students st
+        JOIN student_enrollments se ON st.id = se.student_id AND se.status = 'ACTIVE'
+        JOIN sections sec ON se.section_id = sec.id
+        JOIN classes c ON se.class_id = c.id
+        LEFT JOIN attendance_sessions sess ON sess.section_id = sec.id AND sess.attendance_date BETWEEN $1 AND $2
+        LEFT JOIN attendance_records ar ON ar.session_id = sess.id AND ar.student_id = st.id
+        WHERE 1=1
+      `;
+      const params = [startDate, endDate];
+      let pIdx = 3;
+
+      if (sectionId && sectionId !== 'ALL') {
+        query += ` AND se.section_id = $${pIdx}`;
+        params.push(sectionId);
+        pIdx++;
+      } else if (classId && classId !== 'ALL') {
+        query += ` AND se.class_id = $${pIdx}`;
+        params.push(classId);
+        pIdx++;
+      }
+
+      query += `
+        GROUP BY st.id, st.admission_number, st.full_name, se.roll_number, c.class_name, sec.section_name, st.emergency_contact
+        ORDER BY c.class_name, sec.section_name, CAST(se.roll_number AS UNSIGNED) ASC, st.full_name ASC
+      `;
+
+      const result = await req.db.query(query, params);
+
+      const headers = [
+        'S.No',
+        'Roll No',
+        'Register / Admission No',
+        'Student Name',
+        'Class',
+        'Section',
+        'Total Sessions',
+        'Present Sessions',
+        'Absent Sessions',
+        'On Duty / Late',
+        'Attendance Rate (%)',
+        'Autonomous Exam Eligibility (75% Threshold)',
+        'Parent Contact Phone',
+      ];
+      csvContent += toCsvRow(headers) + '\r\n';
+
+      result.rows.forEach((r, idx) => {
+        const total = parseInt(r.total_sessions, 10) || 0;
+        const present = parseInt(r.present_count, 10) || 0;
+        const absent = parseInt(r.absent_count, 10) || 0;
+        const late = parseInt(r.late_count, 10) || 0;
+
+        let pctNum = 100.0;
+        let statusStr = 'ELIGIBLE (>=75%)';
+
+        if (total > 0) {
+          pctNum = Math.round((present * 100.0 / total) * 10) / 10;
+          statusStr = pctNum >= 75.0 ? 'ELIGIBLE (>=75%)' : 'ATTENDANCE SHORTAGE (<75%)';
+        } else {
+          statusStr = 'NO SESSIONS CONDUCTED';
+        }
+
+        const row = [
+          idx + 1,
+          r.roll_number,
+          r.admission_number,
+          r.full_name,
+          r.class_name || 'III Year IT',
+          r.section_name || 'Section G',
+          total,
+          present,
+          absent,
+          late,
+          total > 0 ? `${pctNum}%` : 'N/A',
+          statusStr,
+          r.parent_phone,
+        ];
+        csvContent += toCsvRow(row) + '\r\n';
+      });
+    }
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(csvContent);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getSessions,
   getSessionDetails,
@@ -742,4 +1019,5 @@ module.exports = {
   dispatchSms,
   dispatchBatchSms,
   getSmsDispatches,
+  exportAttendanceCSV,
 };
