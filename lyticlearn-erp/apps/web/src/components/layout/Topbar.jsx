@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { api } from '../../services/api';
-import { Bell, LogOut, Menu, User, CheckCircle } from 'lucide-react';
+import { Bell, LogOut, Menu, User, CheckCircle, Sun, Moon } from 'lucide-react';
 
 export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
   const { user, logout } = useAuth();
+  const { theme, isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -75,6 +77,24 @@ export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
       </div>
 
       <div className="topbar-right">
+        {/* Theme Toggle Button */}
+        <button
+          className="btn btn-secondary btn-sm theme-toggle-btn"
+          style={{
+            padding: 8,
+            borderRadius: '50%',
+            color: isDark ? '#73BCFF' : '#0085FF',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          onClick={toggleTheme}
+          aria-label={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+        >
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+
         {/* Notifications Dropdown */}
         <div style={{ position: 'relative' }} ref={dropdownRef}>
           <button
@@ -114,7 +134,7 @@ export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
                 right: 0,
                 top: 42,
                 width: 320,
-                backgroundColor: 'white',
+                backgroundColor: 'var(--bg-card)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 'var(--radius-md)',
                 boxShadow: 'var(--shadow-lg)',
@@ -149,7 +169,7 @@ export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
                       style={{
                         padding: '10px 14px',
                         borderBottom: '1px solid var(--border-color)',
-                        backgroundColor: n.read_at ? 'white' : '#f0f9ff',
+                        backgroundColor: n.read_at ? 'var(--bg-card)' : 'var(--brand-blue-subtle)',
                         fontSize: 12,
                         display: 'flex',
                         gap: 8,

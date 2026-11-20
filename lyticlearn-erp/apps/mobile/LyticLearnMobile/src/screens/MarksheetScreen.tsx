@@ -146,13 +146,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   scorePill: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: colors.primarySubtle,
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: colors.borderGlow,
   },
   scorePercent: {
     fontSize: 16,

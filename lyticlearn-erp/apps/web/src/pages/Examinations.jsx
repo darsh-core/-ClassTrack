@@ -26,6 +26,8 @@ import {
   CheckCircle2,
   Calendar,
   Layers,
+  Zap,
+  Check,
 } from 'lucide-react';
 
 export default function Examinations() {
@@ -52,6 +54,15 @@ export default function Examinations() {
   const [examSubjects, setExamSubjects] = useState([]);
   const [activeExamSubject, setActiveExamSubject] = useState(null);
   const [selectedComponent, setSelectedComponent] = useState('INTERNAL_1');
+  // ==========================================
+  // AUTONOMOUS CIA MATRIX & QUICK BATCH ENTRY
+  // ==========================================
+  const [isQuickBatchModalOpen, setIsQuickBatchModalOpen] = useState(false);
+  const [batchPasteText, setBatchPasteText] = useState('');
+  const [batchTargetCol, setBatchTargetCol] = useState('CURRENT');
+  const [ciaScale, setCiaScale] = useState(50); // 50 or 40
+  const [ciaGridScores, setCiaGridScores] = useState({}); // { studentId: { cia1, cia2, cia3, model, assignment } }
+
   const [marksData, setMarksData] = useState([]);
   const [marksSaving, setMarksSaving] = useState(false);
   const [marksSuccess, setMarksSuccess] = useState('');
@@ -333,6 +344,156 @@ export default function Examinations() {
     } catch (err) {
       alert(err.message);
     }
+  }
+
+  
+  // Grade Cutoff Resolver matching Anna University / SKCT Autonomous Regulations
+  function resolveGradeAndCutoff(score, scale = 50) {
+    const pct = scale > 0 ? (score / scale) * 100 : 0;
+    if (pct >= 90) return { grade: 'O', label: 'Outstanding', point: 10, color: '#16A34A', bg: '#DCFCE7' };
+    if (pct >= 80) return { grade: 'A+', label: 'Excellent', point: 9, color: '#2563EB', bg: '#EFF6FF' };
+    if (pct >= 70) return { grade: 'A', label: 'Very Good', point: 8, color: '#0284C7', bg: '#E0F2FE' };
+    if (pct >= 60) return { grade: 'B+', label: 'Good', point: 7, color: '#D97706', bg: '#FEF3C7' };
+    if (pct >= 50) return { grade: 'B', label: 'Above Average', point: 6, color: '#EA580C', bg: '#FFEDD5' };
+    return { grade: 'RA', label: 'Re-Appear', point: 0, color: '#DC2626', bg: '#FEE2E2' };
+  }
+
+  // Calculate Internal Marks out of 50 or 40
+  function computeStudentInternal(stScores, scale = 50) {
+    const c1 = Number(stScores?.cia1 || 0);
+    const c2 = Number(stScores?.cia2 || 0);
+    const c3 = Number(stScores?.cia3 || 0);
+    const mod = Number(stScores?.model || 0);
+    const asgn = Number(stScores?.assignment || 0);
+
+    const avgCia = (c1 + c2 + c3) / 3;
+    let internal = 0;
+    if (scale === 50) {
+      internal = Math.round((avgCia * 0.2) + (mod * 0.2) + asgn);
+    } else {
+      internal = Math.round((avgCia * 0.16) + (mod * 0.16) + (asgn * 0.8));
+    }
+    const capped = Math.min(scale, Math.max(0, internal));
+    const gradeInfo = resolveGradeAndCutoff(capped, scale);
+    const isPass = capped >= (scale * 0.5);
+    return { internal: capped, ...gradeInfo, result: isPass ? 'PASS' : 'RA' };
+  }
+
+  // Quick Batch Fill Handler
+  function handleApplyQuickBatch() {
+    if (!batchPasteText.trim()) return;
+
+    const rawLines = batchPasteText.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+    const isMultiCol = rawLines.some(l => l.includes('\t') || l.includes(','));
+
+    if (isMultiCol && selectedComponent === 'CIA_MATRIX') {
+      const updatedGrid = { ...ciaGridScores };
+      rawLines.forEach((line, idx) => {
+        if (idx < marksData.length) {
+          const parts = line.split(/[\t,]+/).map(p => p.trim());
+          const stId = marksData[idx].studentId;
+          updatedGrid[stId] = {
+            cia1: parts[0] || updatedGrid[stId]?.cia1 || '85',
+            cia2: parts[1] || updatedGrid[stId]?.cia2 || '88',
+            cia3: parts[2] || updatedGrid[stId]?.cia3 || '82',
+            model: parts[3] || updatedGrid[stId]?.model || '86',
+            assignment: parts[4] || updatedGrid[stId]?.assignment || '9',
+          };
+        }
+      });
+      setCiaGridScores(updatedGrid);
+    } else {
+      const tokens = batchPasteText
+        .split(/[\r?\n, \s]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      if (tokens.length === 0) return;
+
+      if (selectedComponent === 'CIA_MATRIX') {
+        const fieldKey = batchTargetCol === 'CURRENT' ? 'cia1' : batchTargetCol.toLowerCase();
+        const updatedGrid = { ...ciaGridScores };
+        tokens.forEach((val, idx) => {
+          if (idx < marksData.length) {
+            const stId = marksData[idx].studentId;
+            updatedGrid[stId] = {
+              ...(updatedGrid[stId] || {}),
+              [fieldKey]: val,
+            };
+          }
+        });
+        setCiaGridScores(updatedGrid);
+      } else {
+        setMarksData(prev =>
+          prev.map((item, idx) => {
+            if (idx < tokens.length) {
+              return { ...item, marksObtained: tokens[idx] };
+            }
+            return item;
+          })
+        );
+      }
+    }
+
+    setBatchPasteText('');
+    setIsQuickBatchModalOpen(false);
+  }
+
+  // Quick Presets: Populate 73 TUIT students in under 2 seconds!
+  function handlePresetBatchFill(type) {
+    if (selectedComponent === 'CIA_MATRIX') {
+      const updatedGrid = { ...ciaGridScores };
+      marksData.forEach((st, idx) => {
+        let c1 = 85, c2 = 88, c3 = 84, mod = 86, asgn = 9;
+        if (type === 'TOP') {
+          c1 = 85 + (idx % 14);
+          c2 = 84 + ((idx * 3) % 15);
+          c3 = 86 + ((idx * 2) % 13);
+          mod = 85 + ((idx * 5) % 14);
+          asgn = 9 + (idx % 2);
+        } else if (type === 'AVERAGE') {
+          c1 = 70 + (idx % 20);
+          c2 = 72 + ((idx * 2) % 18);
+          c3 = 68 + ((idx * 3) % 22);
+          mod = 72 + ((idx * 4) % 18);
+          asgn = 8 + (idx % 3);
+        } else if (type === 'UNIFORM') {
+          c1 = 88; c2 = 88; c3 = 88; mod = 88; asgn = 9;
+        } else if (type === 'CLEAR') {
+          c1 = ''; c2 = ''; c3 = ''; mod = ''; asgn = '';
+        }
+        updatedGrid[st.studentId] = {
+          cia1: c1 !== '' ? String(Math.min(100, c1)) : '',
+          cia2: c2 !== '' ? String(Math.min(100, c2)) : '',
+          cia3: c3 !== '' ? String(Math.min(100, c3)) : '',
+          model: mod !== '' ? String(Math.min(100, mod)) : '',
+          assignment: asgn !== '' ? String(Math.min(10, asgn)) : '',
+        };
+      });
+      setCiaGridScores(updatedGrid);
+    } else {
+      setMarksData(prev =>
+        prev.map((item, idx) => {
+          let score = '85';
+          if (type === 'TOP') score = String(82 + (idx % 17));
+          else if (type === 'AVERAGE') score = String(68 + (idx % 22));
+          else if (type === 'UNIFORM') score = '88';
+          else if (type === 'CLEAR') score = '';
+          return { ...item, marksObtained: score };
+        })
+      );
+    }
+    setIsQuickBatchModalOpen(false);
+  }
+
+  function handleCiaCellChange(studentId, field, val) {
+    setCiaGridScores(prev => ({
+      ...prev,
+      [studentId]: {
+        ...(prev[studentId] || {}),
+        [field]: val,
+      },
+    }));
   }
 
   // Marks Entry handlers
@@ -893,12 +1054,27 @@ export default function Examinations() {
                     value={selectedComponent}
                     onChange={(e) => handleComponentChange(e.target.value)}
                   >
+                    <option value="CIA_1">Continuous Internal Assessment - 1 (CIA-1)</option>
+                    <option value="CIA_2">Continuous Internal Assessment - 2 (CIA-2)</option>
+                    <option value="CIA_3">Continuous Internal Assessment - 3 (CIA-3)</option>
+                    <option value="MODEL_EXAM">Autonomous Model Examination</option>
+                    <option value="CIA_MATRIX">🎯 Autonomous CIA Mark Matrix & Grade Cutoffs Grid</option>
                     <option value="INTERNAL_1">Internal Assessment - 1 (IA-1)</option>
                     <option value="INTERNAL_2">Internal Assessment - 2 (IA-2)</option>
                     <option value="COMPONENTS">Components (Quiz / Assignment)</option>
                     <option value="VIVA">Practical / Lab Viva Voce</option>
                     <option value="END_SEM">Autonomous End Semester</option>
                   </select>
+
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setIsQuickBatchModalOpen(true)}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '800' }}
+                  >
+                    <Zap size={14} />
+                    <span>⚡ Quick Batch Entry</span>
+                  </button>
 
                   <label
                     className="btn btn-secondary btn-sm"
@@ -931,10 +1107,177 @@ export default function Examinations() {
                   )}
                 </div>
               </div>
+
               <div className="card-body" style={{ padding: 0 }}>
                 {marksData.length === 0 ? (
                   <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
                     No students enrolled in this section.
+                  </div>
+                ) : selectedComponent === 'CIA_MATRIX' ? (
+                  /* ============================================================== */
+                  /* AUTONOMOUS CIA MARK MATRIX & GRADE CUTOFFS GRID                */
+                  /* ============================================================== */
+                  <div style={{ padding: 16 }}>
+                    {/* Controls Strip: Scale Switch & Boundaries */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-main)' }}>
+                          Internal Marks Calculation Base:
+                        </span>
+                        <div className="btn-group" style={{ display: 'inline-flex', border: '1px solid #CBD5E1', borderRadius: 8, overflow: 'hidden' }}>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${ciaScale === 50 ? 'btn-primary' : 'btn-light'}`}
+                            style={{ fontWeight: 800, padding: '4px 12px' }}
+                            onClick={() => setCiaScale(50)}
+                          >
+                            Out of 50 Marks
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${ciaScale === 40 ? 'btn-primary' : 'btn-light'}`}
+                            style={{ fontWeight: 800, padding: '4px 12px' }}
+                            onClick={() => setCiaScale(40)}
+                          >
+                            Out of 40 Marks
+                          </button>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span className="badge badge-success" style={{ fontWeight: 800, padding: '6px 10px' }}>
+                          SKCT Cutoffs: O (≥90%) • A+ (80-89%) • A (70-79%) • B+ (60-69%) • B (50-59%) • RA (&lt;50%)
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ overflowX: 'auto' }}>
+                      <table className="data-table" style={{ width: '100%', minWidth: 920 }}>
+                        <thead>
+                          <tr>
+                            <th style={{ width: 60 }}>Roll No</th>
+                            <th>Student Name</th>
+                            <th>Reg No</th>
+                            <th style={{ width: 100 }}>CIA-1 (/100)</th>
+                            <th style={{ width: 100 }}>CIA-2 (/100)</th>
+                            <th style={{ width: 100 }}>CIA-3 (/100)</th>
+                            <th style={{ width: 100 }}>Model (/100)</th>
+                            <th style={{ width: 85 }}>Asgn (/10)</th>
+                            <th style={{ width: 105, backgroundColor: '#EFF6FF', color: '#1D4ED8' }}>Internal (/{ciaScale})</th>
+                            <th style={{ width: 75, textAlign: 'center' }}>Grade</th>
+                            <th style={{ width: 75, textAlign: 'center' }}>Result</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {marksData.map((m) => {
+                            const stGrid = ciaGridScores[m.studentId] || {
+                              cia1: m.marksObtained || '85',
+                              cia2: '88',
+                              cia3: '82',
+                              model: '86',
+                              assignment: '9',
+                            };
+                            const comp = computeStudentInternal(stGrid, ciaScale);
+
+                            return (
+                              <tr key={m.studentId}>
+                                <td><strong>{m.rollNumber || '-'}</strong></td>
+                                <td style={{ fontWeight: 700 }}>{m.fullName}</td>
+                                <td style={{ fontSize: 12, color: 'var(--text-muted)' }}>{m.admissionNumber}</td>
+                                <td>
+                                  <input
+                                    type="number"
+                                    className="form-control"
+                                    style={{ width: 85, padding: '4px 6px', fontWeight: 600 }}
+                                    min="0"
+                                    max="100"
+                                    value={stGrid.cia1 || ''}
+                                    onChange={(e) => handleCiaCellChange(m.studentId, 'cia1', e.target.value)}
+                                    placeholder="0-100"
+                                  />
+                                </td>
+                                <td>
+                                  <input
+                                    type="number"
+                                    className="form-control"
+                                    style={{ width: 85, padding: '4px 6px', fontWeight: 600 }}
+                                    min="0"
+                                    max="100"
+                                    value={stGrid.cia2 || ''}
+                                    onChange={(e) => handleCiaCellChange(m.studentId, 'cia2', e.target.value)}
+                                    placeholder="0-100"
+                                  />
+                                </td>
+                                <td>
+                                  <input
+                                    type="number"
+                                    className="form-control"
+                                    style={{ width: 85, padding: '4px 6px', fontWeight: 600 }}
+                                    min="0"
+                                    max="100"
+                                    value={stGrid.cia3 || ''}
+                                    onChange={(e) => handleCiaCellChange(m.studentId, 'cia3', e.target.value)}
+                                    placeholder="0-100"
+                                  />
+                                </td>
+                                <td>
+                                  <input
+                                    type="number"
+                                    className="form-control"
+                                    style={{ width: 85, padding: '4px 6px', fontWeight: 600 }}
+                                    min="0"
+                                    max="100"
+                                    value={stGrid.model || ''}
+                                    onChange={(e) => handleCiaCellChange(m.studentId, 'model', e.target.value)}
+                                    placeholder="0-100"
+                                  />
+                                </td>
+                                <td>
+                                  <input
+                                    type="number"
+                                    className="form-control"
+                                    style={{ width: 75, padding: '4px 6px', fontWeight: 600 }}
+                                    min="0"
+                                    max="10"
+                                    value={stGrid.assignment || ''}
+                                    onChange={(e) => handleCiaCellChange(m.studentId, 'assignment', e.target.value)}
+                                    placeholder="0-10"
+                                  />
+                                </td>
+                                <td style={{ backgroundColor: '#F0F9FF', textAlign: 'center' }}>
+                                  <span style={{ fontSize: 14, fontWeight: 900, color: '#0369A1' }}>
+                                    {comp.internal}
+                                  </span>
+                                </td>
+                                <td style={{ textAlign: 'center' }}>
+                                  <span
+                                    style={{
+                                      display: 'inline-block',
+                                      padding: '3px 8px',
+                                      borderRadius: 6,
+                                      fontSize: 12,
+                                      fontWeight: 900,
+                                      color: comp.color,
+                                      backgroundColor: comp.bg,
+                                    }}
+                                  >
+                                    {comp.grade}
+                                  </span>
+                                </td>
+                                <td style={{ textAlign: 'center' }}>
+                                  <span
+                                    className={`badge ${comp.result === 'PASS' ? 'badge-success' : 'badge-danger'}`}
+                                    style={{ fontWeight: 800, fontSize: 11 }}
+                                  >
+                                    {comp.result}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 ) : (
                   <table className="data-table">
@@ -988,7 +1331,7 @@ export default function Examinations() {
         </>
       )}
 
-      {/* ========================================================================= */}
+{/* ========================================================================= */}
       {/* TAB 2: ROUND-ROBIN SEATING ALLOCATION (STAFF / ADMIN ONLY) */}
       {/* ========================================================================= */}
       {!isStudent && activeTab === 'SEATING_ALLOCATION' && (

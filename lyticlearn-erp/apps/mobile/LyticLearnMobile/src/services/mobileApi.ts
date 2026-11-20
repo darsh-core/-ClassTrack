@@ -102,16 +102,32 @@ export const mobileApi = {
   dashboard: {
     get: (params = '') => request(`/dashboard${params ? (params.startsWith('?') ? params : `?${params}`) : ''}`),
   },
+  academics: {
+    getClasses: () => request('/academics/classes'),
+    getSections: () => request('/academics/sections'),
+  },
   students: {
-    getAll: () => request('/students'),
+    getAll: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/students${q ? `?${q}` : ''}`);
+    },
     getById: (id: string) => request(`/students/${id}`),
   },
   teachers: {
     getAll: () => request('/teachers'),
   },
   attendance: {
-    getSessions: () => request('/attendance/sessions'),
+    getSessions: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/attendance/sessions${q ? `?${q}` : ''}`);
+    },
+    getSessionDetails: (id: string) => request(`/attendance/sessions/${id}`),
+    mark: (data: any) => request('/attendance/sessions', { method: 'POST', body: JSON.stringify(data) }),
+    getMyAttendance: () => request('/attendance/my-attendance'),
     getSummary: () => request('/attendance/summary'),
+    getSmsDispatches: () => request('/attendance/sms-dispatches'),
+    dispatchSms: (data: any) => request('/attendance/dispatch-sms', { method: 'POST', body: JSON.stringify(data) }),
+    dispatchBatchSms: (data: any) => request('/attendance/dispatch-batch-sms', { method: 'POST', body: JSON.stringify(data) }),
   },
   timetable: {
     get: (params = '') => request(`/timetable${params ? `?${params}` : ''}`),
@@ -130,5 +146,23 @@ export const mobileApi = {
   calendar: {
     get: (params = '') => request(`/academics/calendar${params ? `?${params}` : ''}`),
     getEvents: () => request('/academics/calendar-events'),
+  },
+  classroom: {
+    getCourses: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/classroom/courses${q ? `?${q}` : ''}`);
+    },
+    getPosts: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/classroom/posts${q ? `?${q}` : ''}`);
+    },
+    createPost: (data: any) => request('/classroom/posts', { method: 'POST', body: JSON.stringify(data) }),
+    submitAssignment: (postId: string, data: any) => request(`/classroom/posts/${postId}/submit`, { method: 'POST', body: JSON.stringify(data) }),
+    getSubmissions: (postId: string) => request(`/classroom/posts/${postId}/submissions`),
+    gradeSubmission: (submissionId: string, data: any) => request(`/classroom/submissions/${submissionId}/grade`, { method: 'POST', body: JSON.stringify(data) }),
+    getPeople: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/classroom/people${q ? `?${q}` : ''}`);
+    },
   },
 };

@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 const { width } = Dimensions.get('window');
 const DRAWER_WIDTH = Math.min(width * 0.8, 330);
@@ -54,6 +55,7 @@ export default function HamburgerDrawer({
   instituteName,
 }: HamburgerDrawerProps) {
   const insets = useSafeAreaInsets();
+  const { isDark, colors: themeColors, toggleTheme } = useTheme();
   const topInset = Math.max(
     insets.top,
     Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0
@@ -112,60 +114,44 @@ export default function HamburgerDrawer({
     { key: 'calendar', label: 'Academic Calender', icon: require('../../assets/holiday icon.png') },
   ];
 
-  // The 9 items for student
+  // Teacher Menu Items (matching web teacherItems)
+  const teacherMenuItems: MenuItem[] = [
+    { key: 'dashboard', label: 'Dashboard', icon: require('../../assets/home icon.png') },
+    { key: 'classroom', label: 'Digital Classroom', icon: require('../../assets/homework icon.png') },
+    { key: 'attendance', label: 'Student Attendance', icon: require('../../assets/attendance icon.png') },
+    { key: 'timetable', label: 'Timetable', icon: require('../../assets/timetable icon.png') },
+    { key: 'calendar', label: 'Academic Calendar', icon: require('../../assets/holiday icon.png') },
+    { key: 'examinations', label: 'Examinations & Marks', icon: require('../../assets/marksheet icon.png') },
+    { key: 'results', label: 'Results & Grade Sheet', icon: require('../../assets/marksheet logo.jpg') },
+    { key: 'leaves', label: 'Leave Requests', icon: require('../../assets/leave icon.png') },
+    { key: 'student_roster', label: 'Student Roster', icon: require('../../assets/profile icon.png') },
+    { key: 'parents', label: 'Parents Directory', icon: require('../../assets/profile filled icon.png') },
+    { key: 'reports', label: 'Reports & Export', icon: require('../../assets/marksheet icon.png') },
+    { key: 'announcements', label: 'Announcements', icon: require('../../assets/announcement icon.png') },
+    { key: 'profile', label: 'My Faculty Profile', icon: require('../../assets/profile icon.png') },
+  ];
+
+  // The student items (matching web studentItems)
   const studentMenuItems: MenuItem[] = [
-    {
-      key: 'attendance',
-      label: 'Attendance',
-      icon: require('../../assets/attendance icon.png'),
-    },
-    {
-      key: 'fees',
-      label: 'Fees payments',
-      icon: require('../../assets/fees icon.png'),
-    },
-    {
-      key: 'homework',
-      label: 'Homeworks',
-      icon: require('../../assets/homework icon.png'),
-    },
-    {
-      key: 'leaves',
-      label: 'Leave Intimation',
-      icon: require('../../assets/leave icon.png'),
-    },
-    {
-      key: 'marksheet',
-      label: 'Marks',
-      icon: require('../../assets/marksheet icon.png'),
-    },
-    {
-      key: 'profile',
-      label: 'Profile',
-      icon: require('../../assets/profile icon.png'),
-    },
-    {
-      key: 'announcements',
-      label: 'School Announcements',
-      icon: require('../../assets/announcement icon.png'),
-    },
-    {
-      key: 'calendar',
-      label: 'School calender/Holidays',
-      icon: require('../../assets/holiday icon.png'),
-    },
-    {
-      key: 'timetable',
-      label: 'Timetable',
-      icon: require('../../assets/timetable icon.png'),
-    },
+    { key: 'dashboard', label: 'Dashboard', icon: require('../../assets/home icon.png') },
+    { key: 'attendance', label: 'Attendance', icon: require('../../assets/attendance icon.png') },
+    { key: 'calendar', label: 'Academic Calender', icon: require('../../assets/holiday icon.png') },
+    { key: 'timetable', label: 'Timetable', icon: require('../../assets/timetable icon.png') },
+    { key: 'examinations', label: 'Exams', icon: require('../../assets/marksheet icon.png') },
+    { key: 'results', label: 'Results', icon: require('../../assets/marksheet logo.jpg') },
+    { key: 'fees', label: 'Fee', icon: require('../../assets/fees icon.png') },
+    { key: 'classroom', label: 'Digital Classroom', icon: require('../../assets/homework icon.png') },
+    { key: 'leaves', label: 'Leave Approvals', icon: require('../../assets/leave icon.png') },
+    { key: 'announcements', label: 'Announcements', icon: require('../../assets/announcement icon.png') },
+    { key: 'profile', label: 'Student profile', icon: require('../../assets/profile icon.png') },
   ];
 
   const isAdmin = role === 'SCHOOL_ADMIN' || role === 'PRINCIPAL';
   const isHod = role === 'HOD';
+  const isTeacher = role === 'TEACHER';
 
   let menuItems: MenuItem[] = studentMenuItems;
-  let sectionTitle = 'Navigation Menu';
+  let sectionTitle = 'Student Portal';
 
   if (isAdmin) {
     menuItems = adminMenuItems;
@@ -173,16 +159,21 @@ export default function HamburgerDrawer({
   } else if (isHod) {
     menuItems = hodMenuItems;
     sectionTitle = 'Department Portal (IT)';
+  } else if (isTeacher) {
+    menuItems = teacherMenuItems;
+    sectionTitle = 'Faculty Portal';
   }
 
-  const displayName = isAdmin || isHod
-    ? (userName || (isHod ? 'Dr T Rajesh Kumar' : 'Administrator'))
+  const displayName = isAdmin || isHod || isTeacher
+    ? (userName || (isHod ? 'Dr T Rajesh Kumar' : isTeacher ? 'Ms. B Narmatha' : 'Administrator'))
     : studentName;
 
   const displaySubtitle = isAdmin
     ? `${instituteName || 'Sri Krishna College of Technology'} • Admin`
     : isHod
     ? `${instituteName || 'SKCT'} • Head of Department`
+    : isTeacher
+    ? `${instituteName || 'SKCT'} • Faculty Instructor`
     : studentClass;
 
   const displayInitial = (displayName?.charAt(0) || (isHod ? 'R' : 'A')).toUpperCase();
@@ -292,17 +283,18 @@ export default function HamburgerDrawer({
         <Animated.View
           style={[
             styles.drawerContainer,
+            { backgroundColor: themeColors.bgCard },
             {
               transform: [{ translateX: slideAnim }],
             },
           ]}
         >
-          <View style={styles.safeArea}>
+          <View style={[styles.safeArea, { backgroundColor: themeColors.bgCard }]}>
             {/* Drawer Header with Top Inset */}
-            <View style={[styles.drawerHeader, { paddingTop: topInset + 14 }]}>
+            <View style={[styles.drawerHeader, { paddingTop: topInset + 14, backgroundColor: themeColors.primaryDeep }]}>
               <View style={styles.headerLeft}>
-                <View style={styles.avatarMini}>
-                  <Text style={styles.avatarMiniText}>
+                <View style={[styles.avatarMini, { backgroundColor: themeColors.l40 }]}>
+                  <Text style={[styles.avatarMiniText, { color: themeColors.d60 }]}>
                     {displayInitial}
                   </Text>
                 </View>
@@ -310,7 +302,7 @@ export default function HamburgerDrawer({
                   <Text style={styles.userName} numberOfLines={1}>
                     {displayName}
                   </Text>
-                  <Text style={styles.userClass} numberOfLines={1}>
+                  <Text style={[styles.userClass, { color: themeColors.l40 }]} numberOfLines={1}>
                     {displaySubtitle}
                   </Text>
                 </View>
@@ -328,34 +320,55 @@ export default function HamburgerDrawer({
 
             {/* Menu Items */}
             <ScrollView
-              style={styles.menuScroll}
+              style={[styles.menuScroll, { backgroundColor: themeColors.bgCard }]}
               contentContainerStyle={styles.menuContent}
               showsVerticalScrollIndicator={false}
             >
-              <Text style={styles.menuSectionHeader}>{sectionTitle}</Text>
+              <Text style={[styles.menuSectionHeader, { color: themeColors.primary }]}>{sectionTitle}</Text>
 
               {menuItems.map((item) => (
                 <TouchableOpacity
                   key={item.key}
-                  style={styles.menuRow}
+                  style={[styles.menuRow, { borderBottomColor: themeColors.borderLight }]}
                   onPress={() => handleSelect(item.key)}
                   activeOpacity={0.75}
                 >
-                  <View style={styles.menuIconContainer}>
+                  <View style={[styles.menuIconContainer, { backgroundColor: themeColors.bgSecondary }]}>
                     <Image
                       source={item.icon}
-                      style={styles.menuIconImage}
+                      style={[styles.menuIconImage, isDark && { tintColor: themeColors.l40 }]}
                       resizeMode="contain"
                     />
                   </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
-                  <Text style={styles.chevronArrow}>›</Text>
+                  <Text style={[styles.menuLabel, { color: themeColors.textPrimary }]}>{item.label}</Text>
+                  <Text style={[styles.chevronArrow, { color: themeColors.textMuted }]}>›</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
 
-            {/* Bottom Sign Out Button with Bottom Inset */}
-            <View style={[styles.drawerFooter, { paddingBottom: bottomInset + 14 }]}>
+            {/* Bottom Theme Toggle & Sign Out Button with Bottom Inset */}
+            <View style={[styles.drawerFooter, { paddingBottom: bottomInset + 14, backgroundColor: themeColors.bgCard, borderTopColor: themeColors.border }]}>
+              {/* Theme Toggle Button */}
+              <TouchableOpacity
+                style={[
+                  styles.themeToggleBtn,
+                  {
+                    backgroundColor: themeColors.bgSecondary,
+                    borderColor: themeColors.border,
+                  },
+                ]}
+                onPress={toggleTheme}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.themeToggleIcon}>{isDark ? '☀️' : '🌙'}</Text>
+                <Text style={[styles.themeToggleText, { color: themeColors.textPrimary }]}>
+                  {isDark ? 'Light Theme' : 'Dark Theme'}
+                </Text>
+                <View style={[styles.modeBadge, { backgroundColor: themeColors.primary }]}>
+                  <Text style={styles.modeBadgeText}>{isDark ? 'Dark' : 'Light'}</Text>
+                </View>
+              </TouchableOpacity>
+
               <TouchableOpacity
                 style={styles.signOutBtn}
                 onPress={handleSignOutPress}
@@ -514,6 +527,36 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     backgroundColor: '#F8FAFC',
+    gap: 10,
+  },
+  themeToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  themeToggleIcon: {
+    fontSize: 16,
+    marginRight: 10,
+  },
+  themeToggleText: {
+    flex: 1,
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  modeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  modeBadgeText: {
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 11,
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
   signOutBtn: {
     flexDirection: 'row',

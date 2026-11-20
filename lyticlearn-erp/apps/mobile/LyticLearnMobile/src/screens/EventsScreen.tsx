@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   categoryBadge: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: colors.primarySubtle,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,

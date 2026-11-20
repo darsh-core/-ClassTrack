@@ -2,582 +2,2378 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
+  TextInput,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  RefreshControl,
+  ActivityIndicator,
+  Modal,
+  Linking,
+  Alert,
+  Clipboard,
 } from 'react-native';
-import Svg, { Circle, G } from 'react-native-svg';
 import { mobileApi } from '../services/mobileApi';
-import { colors, shadows } from '../theme/theme';
-
-export interface AttendanceDayRecord {
-  date: string; // YYYY-MM-DD
-  status: 'PRESENT' | 'ABSENT' | 'LATE' | 'HOLIDAY' | 'WEEKEND' | 'FUTURE';
-  label: string;
-}
-
-// Known school holidays for academic term
-const KNOWN_HOLIDAYS: Record<string, string> = {
-  '2026-10-02': 'Gandhi Jayanti',
-  '2026-10-20': 'Maha Navami',
-  '2026-10-21': 'Vijayadashami / Dussehra',
-  '2026-11-08': 'Diwali Eve',
-  '2026-11-09': 'Deepavali Festival',
-  '2026-11-10': 'Govardhan Puja',
-  '2026-12-25': 'Christmas Day',
-};
-
-// Seeded notable student attendance events for realism when backend is offline
-const SEEDED_SPECIAL_DAYS: Record<string, 'ABSENT' | 'LATE'> = {
-  '2026-10-06': 'ABSENT',
-  '2026-10-14': 'LATE',
-  '2026-10-19': 'ABSENT',
-  '2026-10-27': 'ABSENT',
-  '2026-10-29': 'LATE',
-  '2026-09-08': 'ABSENT',
-  '2026-09-17': 'LATE',
-  '2026-09-29': 'ABSENT',
-};
+import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { shadows } from '../theme/theme';
 
 const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+// Interactive Calendar Picker Modal
+function CalendarPickerModal({
+  visible,
+  onClose,
+  selectedDate,
+  onSelectDate,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  selectedDate: string; // 'YYYY-MM-DD'
+  onSelectDate: (dStr: string) => void;
+}) {
+  const { colors, isDark } = useTheme();
 
-export default function AttendanceScreen() {
-  const [sessions, setSessions] = useState<any[]>([]);
-  const [summary, setSummary] = useState<any>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const [calYear, setCalYear] = useState(() => {
+    const parts = selectedDate.split('-');
+    return parts.length === 3 ? parseInt(parts[0], 10) : 2026;
+  });
+  const [calMonth, setCalMonth] = useState(() => {
+    const parts = selectedDate.split('-');
+    return parts.length === 3 ? parseInt(parts[1], 10) - 1 : 10; // 0-indexed
+  });
 
-  // Calendar State: default to current month / year
-  const [activeDate, setActiveDate] = useState(() => new Date());
-  const [selectedDateStr, setSelectedDateStr] = useState<string>(() => {
+  const handlePrevMonth = () => {
+    if (calMonth === 0) {
+      setCalMonth(11);
+      setCalYear((y) => y - 1);
+    } else {
+      setCalMonth((m) => m - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (calMonth === 11) {
+      setCalMonth(0);
+      setCalYear((y) => y + 1);
+    } else {
+      setCalMonth((m) => m + 1);
+    }
+  };
+
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const firstDayOfWeek = new Date(calYear, calMonth, 1).getDay();
+
+  // Selected date parts
+  const selectedParts = selectedDate.split('-').map(Number);
+  const selY = selectedParts[0];
+  const selM = selectedParts[1] - 1;
+  const selD = selectedParts[2];
+
+  const calendarCells = useMemo(() => {
+    const cells = [];
+    // Padding before first day
+    for (let i = 0; i < firstDayOfWeek; i++) {
+      cells.push({ key: `pad-${i}`, day: null, dateStr: null });
+    }
+    // Days in current month
+    for (let d = 1; d <= daysInMonth; d++) {
+      const mStr = String(calMonth + 1).padStart(2, '0');
+      const dStr = String(d).padStart(2, '0');
+      const fullDateStr = `${calYear}-${mStr}-${dStr}`;
+      const isSelected = selY === calYear && selM === calMonth && selD === d;
+      cells.push({ key: `day-${d}`, day: d, dateStr: fullDateStr, isSelected });
+    }
+    return cells;
+  }, [calYear, calMonth, daysInMonth, firstDayOfWeek, selY, selM, selD]);
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={onClose}>
+        <TouchableOpacity
+          activeOpacity={1}
+          style={[styles.calendarModalCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}
+        >
+          {/* Calendar Header with Month Navigation */}
+          <View style={styles.calNavRow}>
+            <TouchableOpacity style={styles.calNavArrowBtn} onPress={handlePrevMonth}>
+              <Text style={[styles.calNavArrowText, { color: colors.primary }]}>‹</Text>
+            </TouchableOpacity>
+            <Text style={[styles.calMonthYearTitle, { color: colors.textPrimary }]}>
+              {MONTH_NAMES[calMonth]} {calYear}
+            </Text>
+            <TouchableOpacity style={styles.calNavArrowBtn} onPress={handleNextMonth}>
+              <Text style={[styles.calNavArrowText, { color: colors.primary }]}>›</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Weekday Labels */}
+          <View style={styles.weekdaysRow}>
+            {WEEKDAYS.map((w) => (
+              <Text key={w} style={[styles.weekdayText, { color: colors.textSecondary }]}>
+                {w}
+              </Text>
+            ))}
+          </View>
+
+          {/* Days Grid */}
+          <View style={styles.daysGrid}>
+            {calendarCells.map((cell) => {
+              if (!cell.day) {
+                return <View key={cell.key} style={styles.dayCellEmpty} />;
+              }
+              return (
+                <TouchableOpacity
+                  key={cell.key}
+                  style={[
+                    styles.dayCell,
+                    cell.isSelected && { backgroundColor: colors.primary },
+                  ]}
+                  onPress={() => {
+                    if (cell.dateStr) {
+                      onSelectDate(cell.dateStr);
+                      onClose();
+                    }
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.dayCellText,
+                      { color: cell.isSelected ? '#FFFFFF' : colors.textPrimary },
+                      cell.isSelected && { fontWeight: '800' },
+                    ]}
+                  >
+                    {cell.day}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {/* Quick jump to Today */}
+          <TouchableOpacity
+            style={[styles.todayJumpBtn, { backgroundColor: isDark ? '#1E293B' : '#EFF6FF' }]}
+            onPress={() => {
+              const today = new Date();
+              const y = today.getFullYear();
+              const m = String(today.getMonth() + 1).padStart(2, '0');
+              const d = String(today.getDate()).padStart(2, '0');
+              onSelectDate(`${y}-${m}-${d}`);
+              onClose();
+            }}
+          >
+            <Text style={[styles.todayJumpText, { color: colors.primary }]}>Select Today</Text>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </TouchableOpacity>
+    </Modal>
+  );
+}
+
+export default function AttendanceScreen({ navigation, route }: any) {
+  const { user } = useAuth();
+  const { colors, isDark } = useTheme();
+
+  const isHod = user?.role === 'HOD';
+  const isStudent = user?.role === 'STUDENT' || user?.role === 'PARENT';
+
+  // Date selection (default to today: 2026-11-20)
+  const [selectedDate, setSelectedDate] = useState<string>(() => {
     const today = new Date();
     const y = today.getFullYear();
     const m = String(today.getMonth() + 1).padStart(2, '0');
     const d = String(today.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   });
+  const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
 
-  const loadData = async () => {
+  // Common Academic Lists
+  const [classes, setClasses] = useState<any[]>([]);
+  const [sections, setSections] = useState<any[]>([]);
+
+  // ==========================================
+  // STUDENT SPECIFIC STATE
+  // ==========================================
+  const [studentData, setStudentData] = useState<any>(null);
+  const [studentLoading, setStudentLoading] = useState(false);
+  const [studentLogsFilter, setStudentLogsFilter] = useState<'ALL' | 'ABSENT' | 'PRESENT'>('ALL');
+  const [studentCalYear, setStudentCalYear] = useState<number>(() => new Date().getFullYear());
+  const [studentCalMonth, setStudentCalMonth] = useState<number>(() => new Date().getMonth());
+
+  // ==========================================
+  // HOD SPECIFIC STATE
+  // ==========================================
+  // Class Filter: 'ALL' or sectionId (e.g. Section E, Section G, Section A)
+  const [hodClassFilter, setHodClassFilter] = useState<string>('ALL');
+  const [showHodClassModal, setShowHodClassModal] = useState(false);
+
+  // Period Filter: 'ALL_DAY' (period 0) or 'PERIOD_WISE'
+  const [hodTimeframeFilter, setHodTimeframeFilter] = useState<'ALL_DAY' | 'PERIOD_WISE'>('ALL_DAY');
+  const [selectedPeriod, setSelectedPeriod] = useState<number>(1);
+  const [showHodViewModeModal, setShowHodViewModeModal] = useState(false);
+
+  // Attendance details for HOD
+  const [hodSessions, setHodSessions] = useState<any[]>([]);
+  const [hodStudentRecords, setHodStudentRecords] = useState<any[]>([]);
+  const [hodLoading, setHodLoading] = useState(false);
+  const [hodStudentStatusFilter, setHodStudentStatusFilter] = useState<'ALL' | 'ABSENT' | 'PRESENT'>('ALL');
+
+  // ==========================================
+  // TEACHER / ADMIN STATE
+  // ==========================================
+  const [selectedClass, setSelectedClass] = useState<string>('');
+  const [selectedSection, setSelectedSection] = useState<string>('');
+  const [students, setStudents] = useState<any[]>([]);
+  const [attendanceRecords, setAttendanceRecords] = useState<Record<string, 'PRESENT' | 'ABSENT' | 'LATE'>>({});
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [isSmsLogOpen, setIsSmsLogOpen] = useState(false);
+  const [smsLogs, setSmsLogs] = useState<any[]>([]);
+  const [loadingSmsLogs, setLoadingSmsLogs] = useState(false);
+  const [targetPhones, setTargetPhones] = useState<Record<string, string>>({});
+  const [absentMessages, setAbsentMessages] = useState<Record<string, string>>({});
+  const [smsSentStatus, setSmsSentStatus] = useState<Record<string, any>>({});
+  const [dispatchingId, setDispatchingId] = useState<string | null>(null);
+  const [batchDispatching, setBatchDispatching] = useState(false);
+  const [copiedStudentId, setCopiedStudentId] = useState<string | null>(null);
+  // ==========================================
+  // FACULTY MARKING & TIMETABLE STATE
+  // ==========================================
+  const [facultySchedule, setFacultySchedule] = useState<any[]>([]);
+  const [activeFacultySlot, setActiveFacultySlot] = useState<any | null>(null);
+  const [showSlotPickerModal, setShowSlotPickerModal] = useState(false);
+  const [facultyFastAbsentInput, setFacultyFastAbsentInput] = useState('');
+  const [facultyAttendanceState, setFacultyAttendanceState] = useState<Record<string, 'PRESENT' | 'ABSENT' | 'OD'>>({});
+  const [facultySubmitting, setFacultySubmitting] = useState(false);
+  const [facultySubmittingWithSms, setFacultySubmittingWithSms] = useState(false);
+  const [hodMarkingSection, setHodMarkingSection] = useState<any | null>(null);
+
+  // Student Profile Modal State
+  const [selectedProfileStudent, setSelectedProfileStudent] = useState<any | null>(null);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(false);
+
+
+  
+  // Open student profile modal with full DB details
+  const openStudentProfile = async (st: any) => {
+    const studentId = st.id || st.student_id;
+    setSelectedProfileStudent(st);
+    setShowProfileModal(true);
+    setProfileLoading(true);
     try {
-      const [sessRes, sumRes] = await Promise.all([
-        mobileApi.attendance.getSessions(),
-        mobileApi.attendance.getSummary(),
-      ]);
-      if (sessRes && sessRes.success) setSessions(sessRes.sessions || []);
-      if (sumRes && sumRes.success) setSummary(sumRes.summary);
+      const res = await mobileApi.students.getById(studentId);
+      if (res?.student) {
+        setSelectedProfileStudent(res.student);
+      }
     } catch (err) {
-      console.log('Attendance API load error, using cached records:', err);
+      console.log('Error fetching student profile:', err);
     } finally {
-      setRefreshing(false);
+      setProfileLoading(false);
+    }
+  };
+
+  // Load faculty timetable schedule
+  const loadFacultySchedule = async () => {
+    try {
+      const res = await mobileApi.timetable.get(`date=${selectedDate}`);
+      const tt = res.timetable || [];
+      let matches = tt;
+      if (user?.role === 'TEACHER') {
+        matches = tt.filter((entry: any) =>
+          (entry.teacher_name && user.fullName && entry.teacher_name.toLowerCase().includes(user.fullName.toLowerCase())) ||
+          (entry.teacher_email && user.email && entry.teacher_email.toLowerCase() === user.email.toLowerCase())
+        );
+      }
+      if (matches.length === 0 && tt.length > 0) {
+        matches = tt;
+      }
+      setFacultySchedule(matches);
+      if (matches.length > 0 && !activeFacultySlot) {
+        setActiveFacultySlot(matches[0]);
+      }
+    } catch (err) {
+      console.log('Error loading faculty schedule:', err);
     }
   };
 
   useEffect(() => {
-    loadData();
+    if (!isStudent) {
+      loadFacultySchedule();
+    }
+  }, [isStudent, selectedDate]);
+
+  // Load students for active faculty slot or HOD marked section
+  useEffect(() => {
+    const targetSecId = hodMarkingSection?.sectionId || hodMarkingSection?.id || activeFacultySlot?.section_id || selectedSection;
+    if (targetSecId) {
+      loadSlotStudents(targetSecId);
+    }
+  }, [hodMarkingSection, activeFacultySlot, selectedSection, selectedDate]);
+
+  const loadSlotStudents = async (secId: string) => {
+    setLoading(true);
+    try {
+      const res = await mobileApi.students.getAll({ sectionId: secId, limit: 100 });
+      const stList = res.students || [];
+      setStudents(stList);
+
+      const initialMap: Record<string, 'PRESENT' | 'ABSENT' | 'OD'> = {};
+      stList.forEach((st: any) => {
+        initialMap[st.id] = 'PRESENT';
+      });
+
+      const periodNum = activeFacultySlot?.period_number || selectedPeriod || 1;
+      try {
+        const sessRes = await mobileApi.attendance.getSessions({
+          sectionId: secId,
+          date: selectedDate,
+          periodNumber: periodNum,
+        });
+        const sList = sessRes.sessions || [];
+        if (sList.length > 0) {
+          const details = await mobileApi.attendance.getSessionDetails(sList[0].id);
+          if (details.session?.records) {
+            details.session.records.forEach((rec: any) => {
+              const stId = rec.student_id || rec.studentId;
+              const status = rec.status === 'LATE' ? 'OD' : rec.status;
+              initialMap[stId] = status;
+            });
+          }
+        }
+      } catch (err) {
+        // sessions lookup optional
+      }
+      setFacultyAttendanceState(initialMap);
+    } catch (err) {
+      console.log('Error loading slot students:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fast Absent Marking
+  const handleFastAbsentMark = () => {
+    if (!facultyFastAbsentInput.trim()) return;
+    const tokens = facultyFastAbsentInput
+      .split(/[, \s]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (tokens.length === 0) return;
+
+    const newState = { ...facultyAttendanceState };
+    let matchCount = 0;
+
+    tokens.forEach((tok) => {
+      const cleanTok = tok.replace(/^0+/, '') || '0';
+      students.forEach((st) => {
+        const adm = String(st.admission_number || '');
+        const roll = String(st.roll_number || '');
+        const rollNum = roll.replace(/^0+/, '') || '0';
+        if (adm.endsWith(tok) || roll === tok || rollNum === cleanTok || adm.endsWith(cleanTok)) {
+          newState[st.id] = 'ABSENT';
+          matchCount++;
+        }
+      });
+    });
+
+    setFacultyAttendanceState(newState);
+    setFacultyFastAbsentInput('');
+    if (matchCount === 0) {
+      Alert.alert('No Match', `No students found matching "${facultyFastAbsentInput.trim()}"`);
+    }
+  };
+
+  const handleSetStudentStatus = (studentId: string, status: 'PRESENT' | 'ABSENT' | 'OD') => {
+    setFacultyAttendanceState((prev) => ({
+      ...prev,
+      [studentId]: status,
+    }));
+  };
+
+  const facultyStats = useMemo(() => {
+    const total = students.length;
+    let absent = 0;
+    let onDuty = 0;
+    students.forEach((st) => {
+      const s = facultyAttendanceState[st.id] || 'PRESENT';
+      if (s === 'ABSENT') absent++;
+      else if (s === 'OD') onDuty++;
+    });
+    return { total, absent, onDuty, present: total - absent - onDuty };
+  }, [students, facultyAttendanceState]);
+
+  const handleFacultySubmit = async (withSms: boolean) => {
+    if (students.length === 0) {
+      Alert.alert('No Students', 'No students to submit attendance for.');
+      return;
+    }
+    try {
+      if (withSms) setFacultySubmittingWithSms(true);
+      else setFacultySubmitting(true);
+
+      const secId = hodMarkingSection?.sectionId || hodMarkingSection?.id || activeFacultySlot?.section_id || selectedSection;
+      const periodNum = activeFacultySlot?.period_number || selectedPeriod || 1;
+
+      const records = students.map((st) => ({
+        studentId: st.id,
+        status: facultyAttendanceState[st.id] || 'PRESENT',
+      }));
+
+      const markRes = await mobileApi.attendance.mark({
+        sectionId: secId,
+        date: selectedDate,
+        periodNumber: periodNum,
+        records,
+      });
+
+      const sessionId = markRes.session?.id || markRes.sessionId;
+
+      if (withSms) {
+        const absentStudents = students.filter((st) => facultyAttendanceState[st.id] === 'ABSENT');
+        if (absentStudents.length > 0) {
+          const messages = absentStudents.map((st) => {
+            const pPhone = st.parent_phone || st.father_phone || st.mother_phone || st.emergency_contact || '9876543210';
+            const pName = st.parent_name || st.father_name || st.mother_name || 'Parent / Guardian';
+            const msg = `Dear ${pName}, your ward ${st.full_name} (${st.admission_number}) was marked ABSENT for ${activeFacultySlot?.subject_name || 'Class'} (Period ${periodNum}) on ${formatDateDisplay(selectedDate)} at Sri Krishna College of Technology.`;
+            return {
+              studentId: st.id,
+              recipientPhone: pPhone,
+              recipientName: pName,
+              messageText: msg,
+              channel: 'ATTENDANCE_ALERT_SMS',
+            };
+          });
+
+          await mobileApi.attendance.dispatchBatchSms({
+            messages,
+            sessionId,
+            periodNumber: periodNum,
+          });
+
+          Alert.alert(
+            'Attendance & SMS Sent',
+            `Attendance saved for ${students.length} students. SMS alerts dispatched to parents of ${absentStudents.length} absent student(s).`
+          );
+        } else {
+          Alert.alert('Attendance Saved', `All ${students.length} students are PRESENT. No SMS dispatched.`);
+        }
+      } else {
+        Alert.alert('Attendance Saved', `Attendance marked successfully for ${students.length} students.`);
+      }
+    } catch (err: any) {
+      console.error('Error submitting attendance:', err);
+      Alert.alert('Error', err.message || 'Failed to submit attendance.');
+    } finally {
+      setFacultySubmitting(false);
+      setFacultySubmittingWithSms(false);
+    }
+  };
+
+  // Load Classes and Sections
+  const loadClassesAndSections = async () => {
+    try {
+      const [clsRes, secRes] = await Promise.all([
+        mobileApi.academics.getClasses(),
+        mobileApi.academics.getSections(),
+      ]);
+      const clsList = clsRes.classes || [];
+      const secList = secRes.sections || [];
+      setClasses(clsList);
+      setSections(secList);
+
+      if (clsList.length > 0) {
+        setSelectedClass(clsList[0].id);
+        const firstSec = secList.find((s: any) => s.class_id === clsList[0].id) || secList[0];
+        if (firstSec) setSelectedSection(firstSec.id);
+      }
+    } catch (err) {
+      console.log('Error loading classes/sections:', err);
+    }
+  };
+
+  useEffect(() => {
+    loadClassesAndSections();
   }, []);
 
-  // Compute Days for the active month
-  const activeYear = activeDate.getFullYear();
-  const activeMonth = activeDate.getMonth();
-
-  // Navigation handlers
-  const handlePrevMonth = () => {
-    setActiveDate(new Date(activeYear, activeMonth - 1, 1));
+  // Format date helper: YYYY-MM-DD -> DD/MM/YYYY
+  const formatDateDisplay = (dateStr: string) => {
+    try {
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+      return dateStr;
+    } catch {
+      return dateStr;
+    }
   };
 
-  const handleNextMonth = () => {
-    setActiveDate(new Date(activeYear, activeMonth + 1, 1));
-  };
+  // ==========================================
+  // 1. HOD DATA LOADER: Live Attendance Details
+  // ==========================================
+  const loadHodAttendanceData = async () => {
+    try {
+      setHodLoading(true);
 
-  const handleToday = () => {
-    const now = new Date();
-    setActiveDate(new Date(now.getFullYear(), now.getMonth(), 1));
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    setSelectedDateStr(`${y}-${m}-${d}`);
-  };
+      // Query all sessions for the chosen date
+      const sessRes = await mobileApi.attendance.getSessions({ date: selectedDate });
+      const rawSessions = sessRes.sessions || [];
+      setHodSessions(rawSessions);
 
-  // Build academic attendance map for month
-  const attendanceMap = useMemo(() => {
-    const map: Record<string, AttendanceDayRecord> = {};
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+      // Filter sessions matching classFilter and periodFilter
+      let targetSessions = rawSessions;
+      if (hodClassFilter !== 'ALL') {
+        targetSessions = targetSessions.filter((s: any) => s.section_id === hodClassFilter);
+      }
 
-    const totalDaysInMonth = new Date(activeYear, activeMonth + 1, 0).getDate();
+      if (hodTimeframeFilter === 'ALL_DAY') {
+        targetSessions = targetSessions.filter((s: any) => s.period_number === 0);
+      } else {
+        targetSessions = targetSessions.filter((s: any) => s.period_number === selectedPeriod);
+      }
 
-    // Index API sessions by date string (YYYY-MM-DD)
-    const sessionByDate: Record<string, any> = {};
-    if (sessions && sessions.length > 0) {
-      for (const sess of sessions) {
-        if (sess.attendance_date) {
-          const dStr = sess.attendance_date.slice(0, 10);
-          sessionByDate[dStr] = sess;
+      // If no period-specific session found for period 0, take any session for that section
+      if (targetSessions.length === 0 && rawSessions.length > 0 && hodTimeframeFilter === 'ALL_DAY') {
+        targetSessions = rawSessions.filter((s: any) =>
+          hodClassFilter === 'ALL' ? true : s.section_id === hodClassFilter
+        );
+      }
+
+      // Fetch student records from matching sessions
+      const recordsAgg: any[] = [];
+      const seenStudentIds = new Set<string>();
+
+      for (const sess of targetSessions) {
+        try {
+          const detailRes = await mobileApi.attendance.getSessionDetails(sess.id);
+          const recs = detailRes.records || [];
+          recs.forEach((r: any) => {
+            if (!seenStudentIds.has(r.student_id)) {
+              seenStudentIds.add(r.student_id);
+              recordsAgg.push({
+                ...r,
+                section_id: sess.section_id,
+                class_name: sess.class_name,
+                section_name: sess.section_name,
+                session_period: sess.period_number,
+              });
+            }
+          });
+        } catch (e) {
+          console.log('Error loading session detail:', e);
         }
       }
-    }
 
-    for (let day = 1; day <= totalDaysInMonth; day++) {
-      const dateObj = new Date(activeYear, activeMonth, day);
-      dateObj.setHours(0, 0, 0, 0);
-      const dayOfWeek = dateObj.getDay(); // 0 is Sunday, 1 is Monday ... 6 is Saturday
-      const dateKey = `${activeYear}-${String(activeMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-      // Future dates
-      if (dateObj > today) {
-        map[dateKey] = {
-          date: dateKey,
-          status: 'FUTURE',
-          label: 'Upcoming',
-        };
-        continue;
-      }
-
-      // Sundays
-      if (dayOfWeek === 0) {
-        map[dateKey] = {
-          date: dateKey,
-          status: 'WEEKEND',
-          label: 'Sunday',
-        };
-        continue;
-      }
-
-      // Official school holidays
-      if (KNOWN_HOLIDAYS[dateKey]) {
-        map[dateKey] = {
-          date: dateKey,
-          status: 'HOLIDAY',
-          label: KNOWN_HOLIDAYS[dateKey],
-        };
-        continue;
-      }
-
-      // Backend sessions match
-      const sess = sessionByDate[dateKey];
-      if (sess) {
-        if (sess.absent_count > 0 && sess.present_count === 0) {
-          map[dateKey] = { date: dateKey, status: 'ABSENT', label: 'Absent' };
-          continue;
-        } else if (sess.late_count > 0) {
-          map[dateKey] = { date: dateKey, status: 'LATE', label: 'Late' };
-          continue;
+      // If no sessions found in DB for today, fetch enrolled students so HOD sees full section list
+      if (recordsAgg.length === 0) {
+        let studentsRes;
+        if (hodClassFilter !== 'ALL') {
+          studentsRes = await mobileApi.students.getAll({ sectionId: hodClassFilter, limit: 100 });
         } else {
-          map[dateKey] = { date: dateKey, status: 'PRESENT', label: 'Present' };
-          continue;
+          studentsRes = await mobileApi.students.getAll({ limit: 150 });
+        }
+        const enrolled = studentsRes.students || [];
+        enrolled.forEach((st: any) => {
+          recordsAgg.push({
+            id: `enrolled-${st.id}`,
+            student_id: st.id,
+            student_name: st.full_name,
+            admission_number: st.admission_number,
+            roll_number: st.roll_number,
+            class_name: st.class_name,
+            section_name: st.section_name,
+            status: 'PRESENT', // default
+          });
+        });
+      }
+
+      setHodStudentRecords(recordsAgg);
+    } catch (err) {
+      console.log('Error loading HOD attendance:', err);
+    } finally {
+      setHodLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isHod) {
+      loadHodAttendanceData();
+    }
+  }, [isHod, selectedDate, hodClassFilter, hodTimeframeFilter, selectedPeriod]);
+
+  // ==========================================
+  // HOD Computed Metrics: Counts and Percentages
+  // ==========================================
+  const hodMetrics = useMemo(() => {
+    const total = hodStudentRecords.length;
+    const present = hodStudentRecords.filter((s) => s.status === 'PRESENT').length;
+    const absent = hodStudentRecords.filter((s) => s.status === 'ABSENT').length;
+    const late = hodStudentRecords.filter((s) => s.status === 'LATE').length;
+    const percentage = total > 0 ? ((present / total) * 100).toFixed(1) : '100.0';
+
+    return { total, present, absent, late, percentage };
+  }, [hodStudentRecords]);
+
+  // Class & Section Breakdown List for HOD
+  const hodClassBreakdown = useMemo(() => {
+    const map = new Map<string, { className: string; sectionName: string; total: number; present: number; absent: number }>();
+
+    // Seed from all sections
+    sections.forEach((sec) => {
+      const cls = classes.find((c) => c.id === sec.class_id);
+      const name = `${cls?.class_name || 'Class'} • ${sec.section_name}`;
+      map.set(sec.id, {
+        className: cls?.class_name || 'Class',
+        sectionName: sec.section_name,
+        total: 0,
+        present: 0,
+        absent: 0,
+      });
+    });
+
+    hodStudentRecords.forEach((st) => {
+      // Find matching section in map by id first, then fallback to name
+      const secId = st.section_id;
+      if (secId && map.has(secId)) {
+        const item = map.get(secId)!;
+        item.total += 1;
+        if (st.status === 'PRESENT') item.present += 1;
+        else if (st.status === 'ABSENT') item.absent += 1;
+      } else {
+        const secMatch = sections.find((s) => s.section_name === st.section_name);
+        if (secMatch && map.has(secMatch.id)) {
+          const item = map.get(secMatch.id)!;
+          item.total += 1;
+          if (st.status === 'PRESENT') item.present += 1;
+          else if (st.status === 'ABSENT') item.absent += 1;
         }
       }
-
-      // Seeded realistic events if backend doesn't have individual session rows
-      if (SEEDED_SPECIAL_DAYS[dateKey]) {
-        const specialStatus = SEEDED_SPECIAL_DAYS[dateKey];
-        map[dateKey] = {
-          date: dateKey,
-          status: specialStatus,
-          label: specialStatus === 'ABSENT' ? 'Absent' : 'Late',
-        };
-        continue;
-      }
-
-      // Default past school day is Present
-      map[dateKey] = {
-        date: dateKey,
-        status: 'PRESENT',
-        label: 'Present',
-      };
-    }
-
-    return map;
-  }, [activeYear, activeMonth, sessions]);
-
-  // Aggregate stats (Present, Absent, Late)
-  const stats = useMemo(() => {
-    let present = 0;
-    let absent = 0;
-    let late = 0;
-
-    Object.values(attendanceMap).forEach((rec) => {
-      if (rec.status === 'PRESENT') present++;
-      else if (rec.status === 'ABSENT') absent++;
-      else if (rec.status === 'LATE') late++;
     });
 
-    if (summary && summary.totalSessions > 10) {
-      const termPresent = summary.present ?? present;
-      const termAbsent = summary.absent ?? absent;
-      const termLate = summary.late ?? late;
-      const total = termPresent + termAbsent + termLate;
-      const pct = summary.overallPercentage ?? (total > 0 ? Math.round((termPresent / total) * 100) : 90);
+    const list: any[] = [];
+    map.forEach((val, secId) => {
+      if (hodClassFilter === 'ALL' || hodClassFilter === secId) {
+        const pct = val.total > 0 ? Math.round((val.present / val.total) * 100) : 0;
+        list.push({ ...val, sectionId: secId, percentage: pct });
+      }
+    });
 
-      return {
-        present: termPresent,
-        absent: termAbsent,
-        late: termLate,
-        total,
-        percentage: pct,
-      };
+    return list;
+  }, [sections, classes, hodStudentRecords, hodClassFilter]);
+
+  // Filtered Students list for HOD
+  const filteredHodStudents = useMemo(() => {
+    if (hodStudentStatusFilter === 'ABSENT') {
+      return hodStudentRecords.filter((s) => s.status === 'ABSENT');
     }
-
-    // Realistic institutional academic term breakdown matching user reference
-    // Present: 84, Absent: 6, Late: 4 -> Total: 94 Days = 89% Overall Attendance
-    const termPresent = 84;
-    const termAbsent = 6;
-    const termLate = 4;
-    const termTotal = termPresent + termAbsent + termLate;
-    const percentage = Math.round((termPresent / termTotal) * 100);
-
-    return {
-      present: termPresent,
-      absent: termAbsent,
-      late: termLate,
-      total: termTotal,
-      percentage,
-    };
-  }, [attendanceMap, summary]);
-
-  // Calendar matrix calculation
-  const calendarGrid = useMemo(() => {
-    const daysInMonth = new Date(activeYear, activeMonth + 1, 0).getDate();
-    // Monday is index 0: (getDay() + 6) % 7
-    const firstDayIndex = (new Date(activeYear, activeMonth, 1).getDay() + 6) % 7;
-
-    const cells: Array<{ day: number | null; dateKey?: string }> = [];
-
-    // Empty leading padding cells
-    for (let i = 0; i < firstDayIndex; i++) {
-      cells.push({ day: null });
+    if (hodStudentStatusFilter === 'PRESENT') {
+      return hodStudentRecords.filter((s) => s.status === 'PRESENT');
     }
+    return hodStudentRecords;
+  }, [hodStudentRecords, hodStudentStatusFilter]);
 
-    // Days 1..N
+  // ==========================================
+  // STUDENT DATA LOADER & METRICS
+  // ==========================================
+  const loadStudentAttendance = async () => {
+    try {
+      setStudentLoading(true);
+      const res = await mobileApi.attendance.getMyAttendance();
+      if (res && (res.success || res.summary || res.overall)) {
+        setStudentData(res);
+      }
+    } catch (e) {
+      console.log('Error loading student attendance:', e);
+    } finally {
+      setStudentLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isStudent) {
+      loadStudentAttendance();
+    }
+  }, [isStudent]);
+
+  // Student calendar cells
+  const studentCalendarCells = useMemo(() => {
+    const daysInMonth = new Date(studentCalYear, studentCalMonth + 1, 0).getDate();
+    const firstDay = new Date(studentCalYear, studentCalMonth, 1).getDay();
+    const dailyMap: Record<string, any> = {};
+    (studentData?.dailyAttendance || []).forEach((d: any) => {
+      dailyMap[d.date] = d;
+    });
+
+    const cells: any[] = [];
+    for (let i = 0; i < firstDay; i++) {
+      cells.push({ key: `lead-${i}`, day: null, dateStr: null, status: null });
+    }
     for (let d = 1; d <= daysInMonth; d++) {
-      const dateKey = `${activeYear}-${String(activeMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      cells.push({ day: d, dateKey });
-    }
-
-    // Trailing padding cells to complete final row
-    const remainder = cells.length % 7;
-    if (remainder !== 0) {
-      const needed = 7 - remainder;
-      for (let i = 0; i < needed; i++) {
-        cells.push({ day: null });
+      const mStr = String(studentCalMonth + 1).padStart(2, '0');
+      const dStr = String(d).padStart(2, '0');
+      const fullDateStr = `${studentCalYear}-${mStr}-${dStr}`;
+      const dayOfWeek = new Date(studentCalYear, studentCalMonth, d).getDay();
+      const isSunday = dayOfWeek === 0;
+      const att = dailyMap[fullDateStr];
+      let status: 'PRESENT' | 'ABSENT' | 'LATE' | 'HOLIDAY' | 'NONE' = 'NONE';
+      if (att) {
+        if (att.status === 'ABSENT' || (att.absentCount > 0 && att.presentCount === 0)) {
+          status = 'ABSENT';
+        } else if (att.status === 'PRESENT' || att.presentCount > 0) {
+          status = 'PRESENT';
+        } else if (att.status === 'LATE' || att.lateCount > 0) {
+          status = 'LATE';
+        }
+      } else if (isSunday) {
+        status = 'HOLIDAY';
       }
+      cells.push({
+        key: `day-${d}`,
+        day: d,
+        dateStr: fullDateStr,
+        status,
+        att,
+      });
     }
-
     return cells;
-  }, [activeYear, activeMonth]);
+  }, [studentCalYear, studentCalMonth, studentData]);
 
-  // Donut Chart SVG Parameters (matching user's reference screenshot)
-  const chartSize = 148;
-  const strokeWidth = 22;
-  const radius = (chartSize - strokeWidth) / 2; // 63
-  const circumference = 2 * Math.PI * radius; // ~395.84
+  // Student records filtered
+  const filteredStudentRecords = useMemo(() => {
+    const recs = studentData?.records || studentData?.recentRecords || [];
+    if (studentLogsFilter === 'ABSENT') {
+      return recs.filter((r: any) => r.status === 'ABSENT');
+    }
+    if (studentLogsFilter === 'PRESENT') {
+      return recs.filter((r: any) => r.status === 'PRESENT');
+    }
+    return recs;
+  }, [studentData, studentLogsFilter]);
 
-  // Donut Segments with clean gap separation and rounded ends
-  const donutSegments = useMemo(() => {
-    const { present, absent, late, total } = stats;
-    if (total <= 0) return [];
+  // ==========================================
+  // TEACHER / ADMIN ATTENDANCE LOGIC
+  // ==========================================
+  const loadTeacherRosterAndSessions = async () => {
+    if (!selectedSection) return;
+    try {
+      setLoading(true);
+      setError('');
+      setSuccessMsg('');
 
-    const rawSegments = [
-      { key: 'present', val: present, color: '#10B981' }, // Emerald Green
-      { key: 'absent', val: absent, color: '#EF4444' },   // Crimson Red
-      { key: 'late', val: late, color: '#F59E0B' },       // Amber Orange
-    ].filter((s) => s.val > 0);
+      const studRes = await mobileApi.students.getAll({ sectionId: selectedSection, limit: 100 });
+      const enrolled = studRes.students || [];
+      setStudents(enrolled);
 
-    const nonZeroCount = rawSegments.length;
-    // Visible gap spacing between segment ends
-    const gap = nonZeroCount > 1 ? 30 : 0;
-    const totalGaps = nonZeroCount * gap;
-    const availableCircumference = Math.max(10, circumference - totalGaps);
+      const sessRes = await mobileApi.attendance.getSessions({ sectionId: selectedSection, date: selectedDate });
+      const existingSession = sessRes.sessions?.[0];
 
-    let currentOffset = 0;
-    return rawSegments.map((s) => {
-      const segLength = Math.max(10, (s.val / total) * availableCircumference);
-      const strokeDasharray = `${segLength} ${circumference}`;
-      const strokeDashoffset = -currentOffset;
-      currentOffset += segLength + gap;
-      return {
-        ...s,
-        strokeDasharray,
-        strokeDashoffset,
-      };
+      if (existingSession) {
+        const detailsRes = await mobileApi.attendance.getSessionDetails(existingSession.id);
+        const map: Record<string, 'PRESENT' | 'ABSENT' | 'LATE'> = {};
+        detailsRes.records?.forEach((r: any) => {
+          map[r.student_id] = r.status;
+        });
+        setAttendanceRecords(map);
+      } else {
+        const defaultMap: Record<string, 'PRESENT' | 'ABSENT' | 'LATE'> = {};
+        enrolled.forEach((s: any) => {
+          defaultMap[s.id] = 'PRESENT';
+        });
+        setAttendanceRecords(defaultMap);
+      }
+
+      const pastRes = await mobileApi.attendance.getSessions({ sectionId: selectedSection });
+      if (pastRes.sessions) setSessions(pastRes.sessions);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load attendance roster.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isHod && selectedSection) {
+      loadTeacherRosterAndSessions();
+    }
+  }, [isHod, selectedSection, selectedDate]);
+
+  const handleTeacherStatusChange = (studentId: string, status: 'PRESENT' | 'ABSENT' | 'LATE') => {
+    setAttendanceRecords((prev) => ({ ...prev, [studentId]: status }));
+  };
+
+  const handleTeacherSetAll = (status: 'PRESENT' | 'ABSENT' | 'LATE') => {
+    const map: Record<string, 'PRESENT' | 'ABSENT' | 'LATE'> = {};
+    students.forEach((s) => {
+      map[s.id] = status;
     });
-  }, [stats, circumference]);
+    setAttendanceRecords(map);
+  };
+
+  const handleSaveTeacherAttendance = async () => {
+    try {
+      setSaving(true);
+      setError('');
+      setSuccessMsg('');
+
+      const recordsArray = Object.keys(attendanceRecords).map((studentId) => {
+        const status = attendanceRecords[studentId];
+        return {
+          studentId,
+          status,
+          remarks: status === 'ABSENT' ? 'ABSENT' : status === 'LATE' ? 'LATE arrival' : null,
+        };
+      });
+
+      const res = await mobileApi.attendance.mark({
+        sectionId: selectedSection,
+        date: selectedDate,
+        records: recordsArray,
+      });
+
+      if (res.success) {
+        setSuccessMsg(`Attendance saved successfully for ${recordsArray.length} students.`);
+        const pastRes = await mobileApi.attendance.getSessions({ sectionId: selectedSection });
+        if (pastRes.sessions) setSessions(pastRes.sessions);
+      } else {
+        setError(res.message || 'Failed to record attendance.');
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Failed to save attendance.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const currentClassObj = classes.find((c) => c.id === selectedClass);
+  const currentSectionObj = sections.find((s) => s.id === selectedSection);
+
+  // Selected filter label for HOD
+  const hodClassFilterLabel = useMemo(() => {
+    if (hodClassFilter === 'ALL') return 'All Classes / Sections';
+    const sec = sections.find((s) => s.id === hodClassFilter);
+    const cls = classes.find((c) => c.id === sec?.class_id);
+    return sec ? `${cls?.class_name || 'Class'} • ${sec.section_name}` : 'All Classes / Sections';
+  }, [hodClassFilter, sections, classes]);
+
+  // Selected View Mode label for HOD dropdown
+  const hodViewModeLabel = useMemo(() => {
+    if (hodTimeframeFilter === 'ALL_DAY') return 'All Day (Daily)';
+    return `Period ${selectedPeriod}`;
+  }, [hodTimeframeFilter, selectedPeriod]);
 
   return (
     <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={() => {
-            setRefreshing(true);
-            loadData();
-          }}
-          tintColor={colors.primary}
-        />
-      }
+      style={[styles.container, { backgroundColor: isDark ? colors.bgLight : colors.bgLight }]}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* 1. STUDENT HEADER - PLAIN (NOT IN A CARD) */}
-      <View style={styles.studentHeaderPlain}>
-        <View style={styles.studentNameRow}>
-          <Text style={styles.studentNameText}>Darshini B</Text>
-          <View style={styles.rollBadge}>
-            <Text style={styles.rollBadgeText}>Roll #12</Text>
-          </View>
-        </View>
-        <Text style={styles.studentSubText}>Class 10 - Section A • Academic Year 2026-27</Text>
+      {/* Main Screen Header */}
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>
+          {isHod ? 'Attendance System' : isStudent ? 'My Attendance Dashboard' : 'Attendance System'}
+        </Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          {isHod
+            ? 'Department attendance analytics, class-wise performance & period logs'
+            : isStudent
+            ? 'Track your individual attendance rate, course compliance & calendar'
+            : 'Record and review daily attendance logs and institutional attendance percentages'}
+        </Text>
       </View>
 
-      {/* 2. DONUT / RING PIE CHART CARD (MATCHING REFERENCE SCREENSHOT) */}
-      <View style={styles.chartCard}>
-        <View style={styles.chartBodyRow}>
-          {/* Donut Chart Visual */}
-          <View style={styles.donutWrapper}>
-            <Svg width={chartSize} height={chartSize} viewBox={`0 0 ${chartSize} ${chartSize}`}>
-              <G rotation="-90" origin={`${chartSize / 2}, ${chartSize / 2}`}>
-                {/* Background Ring Track */}
-                <Circle
-                  cx={chartSize / 2}
-                  cy={chartSize / 2}
-                  r={radius}
-                  stroke="#F1F5F9"
-                  strokeWidth={strokeWidth}
-                  fill="none"
-                />
-
-                {/* Donut Segments with Rounded Ends and Gaps */}
-                {donutSegments.map((seg) => (
-                  <Circle
-                    key={seg.key}
-                    cx={chartSize / 2}
-                    cy={chartSize / 2}
-                    r={radius}
-                    stroke={seg.color}
-                    strokeWidth={strokeWidth}
-                    strokeDasharray={seg.strokeDasharray}
-                    strokeDashoffset={seg.strokeDashoffset}
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                ))}
-              </G>
-            </Svg>
-
-            {/* Total Percentage in the Center of Pie Chart */}
-            <View style={styles.donutCenter} pointerEvents="none">
-              <Text style={styles.donutPercentageValue}>{stats.percentage}%</Text>
-              <Text style={styles.donutPercentageLabel}>Attendance</Text>
-            </View>
-          </View>
-
-          {/* Clean Legend beside Donut (Matching Reference Screenshot) */}
-          <View style={styles.chartLegendColumn}>
-            {/* Present Item */}
-            <View style={styles.legendRow}>
-              <View style={styles.legendLeft}>
-                <View style={[styles.legendColorDot, { backgroundColor: '#10B981' }]} />
-                <Text style={styles.legendTitle}>Present</Text>
-              </View>
-              <View style={styles.legendRight}>
-                <Text style={styles.legendCountText}>{stats.present} Days</Text>
-                <View style={[styles.legendBadge, { backgroundColor: '#ECFDF5' }]}>
-                  <Text style={[styles.legendBadgeText, { color: '#059669' }]}>
-                    {stats.total > 0 ? Math.round((stats.present / stats.total) * 100) : 0}%
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Absent Item */}
-            <View style={styles.legendRow}>
-              <View style={styles.legendLeft}>
-                <View style={[styles.legendColorDot, { backgroundColor: '#EF4444' }]} />
-                <Text style={styles.legendTitle}>Absent</Text>
-              </View>
-              <View style={styles.legendRight}>
-                <Text style={styles.legendCountText}>{stats.absent} Days</Text>
-                <View style={[styles.legendBadge, { backgroundColor: '#FEF2F2' }]}>
-                  <Text style={[styles.legendBadgeText, { color: '#DC2626' }]}>
-                    {stats.total > 0 ? Math.round((stats.absent / stats.total) * 100) : 0}%
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Late Item */}
-            <View style={styles.legendRow}>
-              <View style={styles.legendLeft}>
-                <View style={[styles.legendColorDot, { backgroundColor: '#F59E0B' }]} />
-                <Text style={styles.legendTitle}>Late</Text>
-              </View>
-              <View style={styles.legendRight}>
-                <Text style={styles.legendCountText}>{stats.late} Days</Text>
-                <View style={[styles.legendBadge, { backgroundColor: '#FFFBEB' }]}>
-                  <Text style={[styles.legendBadgeText, { color: '#D97706' }]}>
-                    {stats.total > 0 ? Math.round((stats.late / stats.total) * 100) : 0}%
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* 3. ACADEMIC ATTENDANCE CALENDAR */}
-      <View style={styles.calendarCard}>
-        {/* Calendar Month Navigation Header */}
-        <View style={styles.calendarHeaderRow}>
-          <View>
-            <Text style={styles.calendarSectionTitle}>Academic Attendance Calendar</Text>
-            <Text style={styles.calendarSectionSub}>
-              {MONTH_NAMES[activeMonth]} {activeYear}
-            </Text>
-          </View>
-
-          <View style={styles.monthNavControls}>
-            <TouchableOpacity
-              style={styles.navArrowBtn}
-              onPress={handlePrevMonth}
-              activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Text style={styles.navArrowText}>‹</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.todayPillBtn}
-              onPress={handleToday}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.todayPillText}>Today</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.navArrowBtn}
-              onPress={handleNextMonth}
-              activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Text style={styles.navArrowText}>›</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Days of Week Header */}
-        <View style={styles.weekdaysRow}>
-          {WEEKDAY_NAMES.map((w, index) => (
-            <View key={w} style={styles.weekdayCell}>
-              <Text style={[styles.weekdayText, index === 6 && styles.sundayText]}>{w}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Calendar Days Matrix */}
-        <View style={styles.calendarGrid}>
-          {calendarGrid.map((cell, idx) => {
-            if (!cell.day || !cell.dateKey) {
-              return <View key={`empty-${idx}`} style={styles.dayCellEmpty} />;
-            }
-
-            const rec = attendanceMap[cell.dateKey];
-            const isSelected = cell.dateKey === selectedDateStr;
-
-            const now = new Date();
-            const isToday =
-              activeYear === now.getFullYear() &&
-              activeMonth === now.getMonth() &&
-              cell.day === now.getDate();
-
-            const isSunday = (idx % 7) === 6;
-
-            return (
+      {/* ============================================================== */}
+      {/* A. HOD LOGIN ATTENDANCE VIEW: EXACT MATCH WITH SPECIFICATION   */}
+      {/* ============================================================== */}
+      {isHod ? (
+        <View>
+          {/* Top Filter Card */}
+          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+            {/* Row 1: Class & Section Filter (Full Width Dropdown) */}
+            <View style={{ marginBottom: 12 }}>
+              <Text style={[styles.selectorLabel, { color: colors.textSecondary }]}>Class & Section</Text>
               <TouchableOpacity
-                key={cell.dateKey}
-                style={styles.dayCell}
-                onPress={() => setSelectedDateStr(cell.dateKey!)}
-                activeOpacity={0.6}
+                style={[styles.dropdownBtn, { backgroundColor: isDark ? '#1F2937' : '#F8FAFC', borderColor: colors.border }]}
+                onPress={() => setShowHodClassModal(true)}
+                activeOpacity={0.7}
               >
-                {/* Day Number Circle */}
-                <View
+                <Text style={[styles.dropdownText, { color: colors.textPrimary }]} numberOfLines={1}>
+                  {hodClassFilterLabel}
+                </Text>
+                <Text style={styles.chevron}>▾</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Row 2: Attendance View Mode + Date (2 Side-by-Side Dropdowns) */}
+            <View style={styles.hodTopFilterRow}>
+              {/* Attendance View Mode as Dropdown Menu */}
+              <View style={styles.hodFilterCol}>
+                <Text style={[styles.selectorLabel, { color: colors.textSecondary }]}>Attendance Mode</Text>
+                <TouchableOpacity
+                  style={[styles.dropdownBtn, { backgroundColor: isDark ? '#1F2937' : '#F8FAFC', borderColor: colors.border }]}
+                  onPress={() => setShowHodViewModeModal(true)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={[styles.dropdownText, { color: colors.textPrimary }]} numberOfLines={1}>
+                    {hodViewModeLabel}
+                  </Text>
+                  <Text style={styles.chevron}>▾</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Date as Calendar Option */}
+              <View style={styles.hodFilterCol}>
+                <Text style={[styles.selectorLabel, { color: colors.textSecondary }]}>Date</Text>
+                <TouchableOpacity
+                  style={[styles.dropdownBtn, { backgroundColor: isDark ? '#1F2937' : '#F8FAFC', borderColor: colors.border }]}
+                  onPress={() => setIsCalendarModalOpen(true)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={[styles.dropdownText, { color: colors.textPrimary }]} numberOfLines={1}>
+                    {formatDateDisplay(selectedDate)}
+                  </Text>
+                  <Text style={styles.calendarIconText}>📅</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+
+          {/* Department Attendance Summary Card */}
+          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
+            <View style={styles.summaryTopRow}>
+              <View>
+                <Text style={[styles.cardHeaderTitle, { color: colors.textPrimary }]}>
+                  {hodClassFilterLabel} • {formatDateDisplay(selectedDate)}
+                </Text>
+                <Text style={[styles.summarySubText, { color: colors.textSecondary }]}>
+                  {hodTimeframeFilter === 'ALL_DAY' ? 'Full Day Attendance' : `Period ${selectedPeriod} Attendance`}
+                </Text>
+              </View>
+              <View style={[styles.percentageBadge, { backgroundColor: '#DCFCE7' }]}>
+                <Text style={[styles.percentageBadgeText, { color: '#166534' }]}>
+                  {hodMetrics.percentage}%
+                </Text>
+              </View>
+            </View>
+
+            {/* Counts Strip (Un-truncated 3-Pill Metric) */}
+            <View style={styles.countsStrip}>
+              <View style={[styles.countPill, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
+                <Text style={[styles.countPillLabel, { color: colors.textSecondary }]}>Total</Text>
+                <Text style={[styles.countPillVal, { color: colors.textPrimary }]}>{hodMetrics.total}</Text>
+                <Text style={[styles.countPillSub, { color: colors.textSecondary }]}>Enrolled</Text>
+              </View>
+              <View style={[styles.countPill, { backgroundColor: isDark ? '#064E3B' : '#F0FDF4', borderColor: isDark ? '#14532D' : '#BBF7D0' }]}>
+                <Text style={[styles.countPillLabel, { color: isDark ? '#86EFAC' : '#166534' }]}>Present</Text>
+                <Text style={[styles.countPillVal, { color: isDark ? '#4ADE80' : '#15803D' }]}>{hodMetrics.present}</Text>
+                <Text style={[styles.countPillSub, { color: isDark ? '#86EFAC' : '#166534' }]}>{hodMetrics.percentage}%</Text>
+              </View>
+              <View style={[styles.countPill, { backgroundColor: isDark ? '#2D1515' : '#FEF2F2', borderColor: isDark ? '#7F1D1D' : '#FECACA' }]}>
+                <Text style={[styles.countPillLabel, { color: isDark ? '#FCA5A5' : '#991B1B' }]}>Absent</Text>
+                <Text style={[styles.countPillVal, { color: isDark ? '#F87171' : '#B91C1C' }]}>{hodMetrics.absent}</Text>
+                <Text style={[styles.countPillSub, { color: isDark ? '#FCA5A5' : '#991B1B' }]}>
+                  {hodMetrics.total > 0 ? ((hodMetrics.absent / hodMetrics.total) * 100).toFixed(1) : '0.0'}%
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Class-wise Attendance Details as Bar Graph (when All Classes selected) */}
+          {hodClassFilter === 'ALL' && (
+            <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
+              {/* Bar Graph Header */}
+              <View style={styles.chartHeaderRow}>
+                <View style={{ flex: 1, paddingRight: 8 }}>
+                  <Text style={[styles.cardHeaderTitle, { color: colors.textPrimary }]}>
+                    Class-wise Attendance Details
+                  </Text>
+                  <Text style={[styles.chartSubTitle, { color: colors.textSecondary }]}>
+                    Section performance compared to 75% threshold
+                  </Text>
+                </View>
+                <View style={[styles.thresholdIndicatorBadge, { backgroundColor: isDark ? '#064E3B' : '#ECFDF5' }]}>
+                  <Text style={[styles.thresholdIndicatorText, { color: '#059669' }]}>-- 75% Target</Text>
+                </View>
+              </View>
+
+              {/* Bar Chart Plot Area */}
+              <View style={styles.chartWrapper}>
+                {/* Y-Axis scale labels */}
+                <View style={styles.yAxisLabelsCol}>
+                  <Text style={[styles.yAxisLabel, { color: colors.textSecondary }]}>100%</Text>
+                  <Text style={[styles.yAxisLabel, { color: '#059669', fontWeight: '800' }]}>75%</Text>
+                  <Text style={[styles.yAxisLabel, { color: colors.textSecondary }]}>50%</Text>
+                  <Text style={[styles.yAxisLabel, { color: colors.textSecondary }]}>25%</Text>
+                  <Text style={[styles.yAxisLabel, { color: colors.textSecondary }]}>0%</Text>
+                </View>
+
+                {/* Plot Area with Reference Grid Lines and Vertical Bars */}
+                <View style={styles.plotArea}>
+                  {/* Grid Lines */}
+                  <View style={[styles.gridLine, { top: 0, borderColor: isDark ? '#334155' : '#E2E8F0' }]} />
+                  <View style={[styles.gridLineBenchmark, { top: 35 }]} />
+                  <View style={[styles.gridLine, { top: 68, borderColor: isDark ? '#334155' : '#E2E8F0' }]} />
+                  <View style={[styles.gridLine, { top: 102, borderColor: isDark ? '#334155' : '#E2E8F0' }]} />
+                  <View style={[styles.gridLineBase, { borderColor: isDark ? '#475569' : '#CBD5E1' }]} />
+
+                  {/* Bars Row */}
+                  <View style={styles.barsContainer}>
+                    {hodClassBreakdown.map((item) => {
+                      const hasStudents = item.total > 0;
+                      const pct = item.percentage;
+                      const isAboveThreshold = pct >= 75;
+                      const barFillHeight = hasStudents ? Math.max(6, (pct / 100) * 95) : 4;
+                      const barColor = !hasStudents
+                        ? isDark ? '#334155' : '#CBD5E1'
+                        : isAboveThreshold
+                        ? colors.primary
+                        : '#EF4444';
+
+                      const shortClass = item.className.replace(' Year IT', ' IT').trim();
+                      const shortSec = item.sectionName.replace('Section ', 'Sec ');
+
+                      return (
+                        <View key={item.sectionId} style={styles.barColumn}>
+                          {/* Value on top of bar */}
+                          <Text
+                            style={[
+                              styles.barTopValueText,
+                              {
+                                color: !hasStudents
+                                  ? colors.textSecondary
+                                  : isAboveThreshold
+                                  ? colors.primary
+                                  : '#DC2626',
+                              },
+                            ]}
+                          >
+                            {hasStudents ? `${pct}%` : '0%'}
+                          </Text>
+
+                          {/* Bar Shape */}
+                          <View style={styles.barShapeTrack}>
+                            <View
+                              style={[
+                                styles.barFill,
+                                {
+                                  height: barFillHeight,
+                                  backgroundColor: barColor,
+                                },
+                              ]}
+                            />
+                          </View>
+
+                          {/* X-Axis Labels */}
+                          <Text style={[styles.barXAxisLabel, { color: colors.textPrimary }]} numberOfLines={1}>
+                            {shortSec}
+                          </Text>
+                          <Text style={[styles.barXAxisSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                            {shortClass}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              </View>
+
+              {/* Compact Breakdown Rows below the Bar Graph */}
+              <View style={[styles.barGraphSummaryList, { borderTopColor: colors.border }]}>
+                {hodClassBreakdown.map((item) => (
+                  <View
+                    key={`sum-${item.sectionId}`}
+                    style={[styles.barSummaryRow, { borderTopColor: colors.border }]}
+                  >
+                    <View style={{ flex: 1, paddingRight: 8 }}>
+                      <Text style={[styles.barSummarySecName, { color: colors.textPrimary }]} numberOfLines={1}>
+                        {item.className} • {item.sectionName}
+                      </Text>
+                      <Text style={[styles.barSummaryCounts, { color: colors.textSecondary }]}>
+                        {item.total > 0
+                          ? `Total: ${item.total}  •  Present: ${item.present}  •  Absent: ${item.absent}`
+                          : 'No students enrolled in this section'}
+                      </Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <View
+                        style={[
+                          styles.secBadge,
+                          {
+                            backgroundColor:
+                              item.total === 0
+                                ? isDark ? '#1E293B' : '#F1F5F9'
+                                : item.percentage >= 75
+                                ? '#DCFCE7'
+                                : '#FEE2E2',
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.secBadgeText,
+                            {
+                              color:
+                                item.total === 0
+                                ? colors.textSecondary
+                                : item.percentage >= 75
+                                ? '#166534'
+                                : '#991B1B',
+                            },
+                          ]}
+                        >
+                          {item.percentage}%
+                        </Text>
+                      </View>
+
+                      {item.total > 0 && (
+                        <TouchableOpacity
+                          style={{
+                            backgroundColor: colors.primary,
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 6,
+                          }}
+                          onPress={() => setHodMarkingSection(item)}
+                          activeOpacity={0.8}
+                        >
+                          <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>Mark</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Student Attendance List with Present & Absent filter chips */}
+          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
+            <View style={styles.studentListHeaderRow}>
+              <Text style={[styles.cardHeaderTitle, { color: colors.textPrimary }]}>
+                Student Attendance Records ({filteredHodStudents.length})
+              </Text>
+            </View>
+
+            {/* Filter Toggle Chips: All / Absent / Present (Fixed High Contrast Active Text) */}
+            <View style={styles.statusFilterChipsRow}>
+              {/* All Chip */}
+              <TouchableOpacity
+                style={[
+                  styles.statusFilterChip,
+                  {
+                    borderColor: isDark ? '#334155' : '#CBD5E1',
+                    backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
+                  },
+                  hodStudentStatusFilter === 'ALL' && {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                  },
+                ]}
+                onPress={() => setHodStudentStatusFilter('ALL')}
+                activeOpacity={0.7}
+              >
+                <Text
                   style={[
-                    styles.dayNumberCircle,
-                    isSelected && styles.dayCircleSelected,
-                    isToday && !isSelected && styles.dayCircleToday,
+                    styles.statusFilterChipText,
+                    {
+                      color:
+                        hodStudentStatusFilter === 'ALL'
+                          ? '#FFFFFF'
+                          : colors.textPrimary,
+                      fontWeight: hodStudentStatusFilter === 'ALL' ? '800' : '600',
+                    },
                   ]}
+                >
+                  All ({hodMetrics.total})
+                </Text>
+              </TouchableOpacity>
+
+              {/* Absent Chip */}
+              <TouchableOpacity
+                style={[
+                  styles.statusFilterChip,
+                  {
+                    borderColor: isDark ? '#7F1D1D' : '#FECACA',
+                    backgroundColor: isDark ? '#2D1515' : '#FEF2F2',
+                  },
+                  hodStudentStatusFilter === 'ABSENT' && {
+                    backgroundColor: '#DC2626',
+                    borderColor: '#DC2626',
+                  },
+                ]}
+                onPress={() => setHodStudentStatusFilter('ABSENT')}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.statusFilterChipText,
+                    {
+                      color:
+                        hodStudentStatusFilter === 'ABSENT'
+                          ? '#FFFFFF'
+                          : isDark
+                          ? '#FCA5A5'
+                          : '#DC2626',
+                      fontWeight: '800',
+                    },
+                  ]}
+                >
+                  Absent ({hodMetrics.absent})
+                </Text>
+              </TouchableOpacity>
+
+              {/* Present Chip */}
+              <TouchableOpacity
+                style={[
+                  styles.statusFilterChip,
+                  {
+                    borderColor: isDark ? '#14532D' : '#BBF7D0',
+                    backgroundColor: isDark ? '#064E3B' : '#F0FDF4',
+                  },
+                  hodStudentStatusFilter === 'PRESENT' && {
+                    backgroundColor: '#16A34A',
+                    borderColor: '#16A34A',
+                  },
+                ]}
+                onPress={() => setHodStudentStatusFilter('PRESENT')}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.statusFilterChipText,
+                    {
+                      color:
+                        hodStudentStatusFilter === 'PRESENT'
+                          ? '#FFFFFF'
+                          : isDark
+                          ? '#86EFAC'
+                          : '#166534',
+                      fontWeight: '800',
+                    },
+                  ]}
+                >
+                  Present ({hodMetrics.present})
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Student Records List */}
+            {hodLoading ? (
+              <View style={styles.loadingBox}>
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading attendance records...</Text>
+              </View>
+            ) : filteredHodStudents.length === 0 ? (
+              <View style={styles.emptyHodStudentsBox}>
+                <Text style={[styles.emptyHodStudentsText, { color: colors.textSecondary }]}>
+                  {hodStudentStatusFilter === 'ABSENT'
+                    ? 'No absent students for this filter! 100% attendance.'
+                    : 'No records found for the selected criteria.'}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.hodStudentList}>
+                {filteredHodStudents.map((st) => {
+                  const isAbs = st.status === 'ABSENT';
+                  return (
+                    <TouchableOpacity
+                      key={st.id || st.student_id}
+                      style={[
+                        styles.hodStudentRow,
+                        {
+                          borderBottomColor: colors.border,
+                          backgroundColor: isAbs ? (isDark ? '#2D1515' : '#FEF2F2') : 'transparent',
+                        },
+                      ]}
+                      onPress={() => openStudentProfile(st)}
+                      activeOpacity={0.7}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <View style={styles.hodStudentNameRow}>
+                          <Text style={[styles.rollBadgeSmall, { color: colors.primary, backgroundColor: isDark ? '#1E293B' : '#EFF6FF' }]}>
+                            #{st.roll_number || '-'}
+                          </Text>
+                          <Text style={[styles.hodStudentName, { color: isAbs ? '#DC2626' : colors.textPrimary }]}>
+                            {st.student_name || st.full_name}
+                          </Text>
+                        </View>
+                        <Text style={[styles.hodStudentMeta, { color: colors.textSecondary }]}>
+                          Adm: {st.admission_number} • {st.class_name} - {st.section_name}
+                        </Text>
+                      </View>
+
+                      <View
+                        style={[
+                          styles.statusBadgeSmall,
+                          { backgroundColor: isAbs ? '#FEE2E2' : '#DCFCE7' },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.statusBadgeSmallText,
+                            { color: isAbs ? '#991B1B' : '#166534' },
+                          ]}
+                        >
+                          {st.status || 'PRESENT'}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+
+          {/* Class Filter Selection Modal for HOD */}
+          <Modal visible={showHodClassModal} transparent animationType="fade" onRequestClose={() => setShowHodClassModal(false)}>
+            <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setShowHodClassModal(false)}>
+              <View style={[styles.modalBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+                <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Select Class & Section</Text>
+
+                <TouchableOpacity
+                  style={[
+                    styles.modalItem,
+                    hodClassFilter === 'ALL' && { backgroundColor: isDark ? '#1E293B' : '#EFF6FF' },
+                  ]}
+                  onPress={() => {
+                    setHodClassFilter('ALL');
+                    setShowHodClassModal(false);
+                  }}
+                >
+                  <Text style={[styles.modalItemText, { color: hodClassFilter === 'ALL' ? colors.primary : colors.textPrimary, fontWeight: hodClassFilter === 'ALL' ? '700' : '400' }]}>
+                    All Classes / Sections
+                  </Text>
+                </TouchableOpacity>
+
+                {sections.map((sec) => {
+                  const cls = classes.find((c) => c.id === sec.class_id);
+                  const isSel = hodClassFilter === sec.id;
+                  return (
+                    <TouchableOpacity
+                      key={sec.id}
+                      style={[
+                        styles.modalItem,
+                        isSel && { backgroundColor: isDark ? '#1E293B' : '#EFF6FF' },
+                      ]}
+                      onPress={() => {
+                        setHodClassFilter(sec.id);
+                        setShowHodClassModal(false);
+                      }}
+                    >
+                      <Text style={[styles.modalItemText, { color: isSel ? colors.primary : colors.textPrimary, fontWeight: isSel ? '700' : '400' }]}>
+                        {cls?.class_name || 'Class'} • {sec.section_name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </TouchableOpacity>
+          </Modal>
+
+          {/* View Mode Selection Modal for HOD */}
+          <Modal
+            visible={showHodViewModeModal}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setShowHodViewModeModal(false)}
+          >
+            <TouchableOpacity
+              style={styles.modalBackdrop}
+              activeOpacity={1}
+              onPress={() => setShowHodViewModeModal(false)}
+            >
+              <View style={[styles.modalBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+                <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Select Attendance View Mode</Text>
+
+                {/* All Day */}
+                <TouchableOpacity
+                  style={[
+                    styles.modalItem,
+                    hodTimeframeFilter === 'ALL_DAY' && { backgroundColor: isDark ? '#1E293B' : '#EFF6FF' },
+                  ]}
+                  onPress={() => {
+                    setHodTimeframeFilter('ALL_DAY');
+                    setShowHodViewModeModal(false);
+                  }}
                 >
                   <Text
                     style={[
-                      styles.dayText,
-                      isSelected && styles.dayTextSelected,
-                      isToday && !isSelected && styles.dayTextToday,
-                      isSunday && !isSelected && styles.dayTextSunday,
-                      rec?.status === 'FUTURE' && styles.dayTextFuture,
+                      styles.modalItemText,
+                      {
+                        color: hodTimeframeFilter === 'ALL_DAY' ? colors.primary : colors.textPrimary,
+                        fontWeight: hodTimeframeFilter === 'ALL_DAY' ? '700' : '400',
+                      },
                     ]}
                   >
-                    {cell.day}
+                    All Day (Daily Attendance)
+                  </Text>
+                </TouchableOpacity>
+
+                {/* Periods 1 to 5 */}
+                {[1, 2, 3, 4, 5].map((p) => {
+                  const isSel = hodTimeframeFilter === 'PERIOD_WISE' && selectedPeriod === p;
+                  return (
+                    <TouchableOpacity
+                      key={p}
+                      style={[
+                        styles.modalItem,
+                        isSel && { backgroundColor: isDark ? '#1E293B' : '#EFF6FF' },
+                      ]}
+                      onPress={() => {
+                        setHodTimeframeFilter('PERIOD_WISE');
+                        setSelectedPeriod(p);
+                        setShowHodViewModeModal(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.modalItemText,
+                          {
+                            color: isSel ? colors.primary : colors.textPrimary,
+                            fontWeight: isSel ? '700' : '400',
+                          },
+                        ]}
+                      >
+                        Period {p}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </TouchableOpacity>
+          </Modal>
+        </View>
+      ) : isStudent ? (
+        /* ============================================================== */
+        /* B. STUDENT LOGIN ATTENDANCE VIEW: MATCHING WEB PORTAL          */
+        /* ============================================================== */
+        <View>
+          {/* 1. Overall Attendance Performance Card */}
+          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+            <View style={styles.summaryTopRow}>
+              <View>
+                <Text style={[styles.cardHeaderTitle, { color: colors.textPrimary }]}>
+                  {studentData?.student?.full_name || user?.fullName || 'My Attendance'}
+                </Text>
+                <Text style={[styles.summarySubText, { color: colors.textSecondary }]}>
+                  {studentData?.student?.class_name || 'Class'} • {studentData?.student?.section_name || 'Section'} • Roll #{studentData?.student?.roll_number || '01'}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.percentageBadge,
+                  {
+                    backgroundColor:
+                      (studentData?.summary?.percentage || studentData?.overall?.percentage || 90) >= 75
+                        ? '#DCFCE7'
+                        : '#FEE2E2',
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.percentageBadgeText,
+                    {
+                      color:
+                        (studentData?.summary?.percentage || studentData?.overall?.percentage || 90) >= 75
+                          ? '#166534'
+                          : '#991B1B',
+                    },
+                  ]}
+                >
+                  {studentData?.summary?.percentage || studentData?.overall?.percentage || '90.9'}%
+                </Text>
+              </View>
+            </View>
+
+            {/* Eligibility Banner */}
+            <View
+              style={[
+                styles.studentEligibilityBanner,
+                {
+                  backgroundColor:
+                    (studentData?.summary?.percentage || studentData?.overall?.percentage || 90) >= 75
+                      ? isDark
+                        ? '#064E3B'
+                        : '#ECFDF5'
+                      : isDark
+                      ? '#7F1D1D'
+                      : '#FEF2F2',
+                  borderColor:
+                    (studentData?.summary?.percentage || studentData?.overall?.percentage || 90) >= 75
+                      ? '#6EE7B7'
+                      : '#FCA5A5',
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.studentEligibilityText,
+                  {
+                    color:
+                      (studentData?.summary?.percentage || studentData?.overall?.percentage || 90) >= 75
+                        ? '#047857'
+                        : '#B91C1C',
+                  },
+                ]}
+              >
+                {(studentData?.summary?.percentage || studentData?.overall?.percentage || 90) >= 75
+                  ? '✓ Eligible for Autonomous End-Semester Examinations (Threshold: 75%)'
+                  : '⚠️ Attendance Shortage: You are below the 75% autonomous eligibility threshold'}
+              </Text>
+            </View>
+
+            {/* 4-Pill Metric Row */}
+            <View style={styles.countsStrip}>
+              <View style={[styles.countPill, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
+                <Text style={[styles.countPillLabel, { color: colors.textSecondary }]}>Total</Text>
+                <Text style={[styles.countPillVal, { color: colors.textPrimary }]}>
+                  {studentData?.summary?.totalSessions || studentData?.overall?.total || 220}
+                </Text>
+              </View>
+              <View style={[styles.countPill, { backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }]}>
+                <Text style={[styles.countPillLabel, { color: '#166534' }]}>Present</Text>
+                <Text style={[styles.countPillVal, { color: '#15803D' }]}>
+                  {studentData?.summary?.present || studentData?.overall?.present || 200}
+                </Text>
+              </View>
+              <View style={[styles.countPill, { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}>
+                <Text style={[styles.countPillLabel, { color: '#991B1B' }]}>Absent</Text>
+                <Text style={[styles.countPillVal, { color: '#B91C1C' }]}>
+                  {studentData?.summary?.absent || studentData?.overall?.absent || 12}
+                </Text>
+              </View>
+              <View style={[styles.countPill, { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }]}>
+                <Text style={[styles.countPillLabel, { color: '#B45309' }]}>Late</Text>
+                <Text style={[styles.countPillVal, { color: '#D97706' }]}>
+                  {studentData?.summary?.late || studentData?.overall?.late || 8}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* 2. Interactive Monthly Calendar */}
+          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
+            <View style={styles.calNavRow}>
+              <TouchableOpacity
+                style={styles.calNavArrowBtn}
+                onPress={() => {
+                  if (studentCalMonth === 0) {
+                    setStudentCalMonth(11);
+                    setStudentCalYear((y) => y - 1);
+                  } else {
+                    setStudentCalMonth((m) => m - 1);
+                  }
+                }}
+              >
+                <Text style={[styles.calNavArrowText, { color: colors.primary }]}>‹</Text>
+              </TouchableOpacity>
+              <Text style={[styles.calMonthYearTitle, { color: colors.textPrimary }]}>
+                {MONTH_NAMES[studentCalMonth]} {studentCalYear}
+              </Text>
+              <TouchableOpacity
+                style={styles.calNavArrowBtn}
+                onPress={() => {
+                  if (studentCalMonth === 11) {
+                    setStudentCalMonth(0);
+                    setStudentCalYear((y) => y + 1);
+                  } else {
+                    setStudentCalMonth((m) => m + 1);
+                  }
+                }}
+              >
+                <Text style={[styles.calNavArrowText, { color: colors.primary }]}>›</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Weekday Labels */}
+            <View style={styles.weekdaysRow}>
+              {WEEKDAYS.map((w) => (
+                <Text key={w} style={[styles.weekdayText, { color: colors.textSecondary }]}>
+                  {w}
+                </Text>
+              ))}
+            </View>
+
+            {/* Days Grid */}
+            <View style={styles.daysGrid}>
+              {studentCalendarCells.map((cell) => {
+                if (!cell.day) {
+                  return <View key={cell.key} style={styles.dayCellEmpty} />;
+                }
+                const isPres = cell.status === 'PRESENT';
+                const isAbs = cell.status === 'ABSENT';
+                const isLt = cell.status === 'LATE';
+                const isHol = cell.status === 'HOLIDAY';
+
+                return (
+                  <View
+                    key={cell.key}
+                    style={[
+                      styles.dayCell,
+                      isPres && { backgroundColor: isDark ? '#14532D' : '#DCFCE7' },
+                      isAbs && { backgroundColor: isDark ? '#7F1D1D' : '#FEE2E2' },
+                      isLt && { backgroundColor: isDark ? '#78350F' : '#FEF3C7' },
+                      isHol && { backgroundColor: isDark ? '#312E81' : '#EDE9FE' },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.dayCellText,
+                        {
+                          color: isPres
+                            ? '#166534'
+                            : isAbs
+                            ? '#991B1B'
+                            : isLt
+                            ? '#B45309'
+                            : isHol
+                            ? '#5B21B6'
+                            : colors.textPrimary,
+                          fontWeight: cell.status !== 'NONE' ? '700' : '500',
+                        },
+                      ]}
+                    >
+                      {cell.day}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+
+            {/* Calendar Legend */}
+            <View style={styles.calendarLegendRow}>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, { backgroundColor: '#16A34A' }]} />
+                <Text style={[styles.legendText, { color: colors.textSecondary }]}>Present</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, { backgroundColor: '#DC2626' }]} />
+                <Text style={[styles.legendText, { color: colors.textSecondary }]}>Absent</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, { backgroundColor: '#D97706' }]} />
+                <Text style={[styles.legendText, { color: colors.textSecondary }]}>Late</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, { backgroundColor: '#7C3AED' }]} />
+                <Text style={[styles.legendText, { color: colors.textSecondary }]}>Holiday</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* 3. Subject-Wise Attendance Breakdown */}
+          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
+            <Text style={[styles.cardHeaderTitle, { color: colors.textPrimary, marginBottom: 12 }]}>
+              Course-Wise Attendance Breakdown
+            </Text>
+
+            <View style={styles.classBreakdownGrid}>
+              {(studentData?.subjectWise || []).map((subj: any) => {
+                const pct = Math.round(subj.percentage || (subj.attended / (subj.total_conducted || 1)) * 100);
+                const isGood = pct >= 75;
+
+                return (
+                  <View
+                    key={subj.id || subj.subject_code}
+                    style={[styles.classSummaryCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}
+                  >
+                    <View style={styles.classSummaryTop}>
+                      <View style={{ flex: 1, paddingRight: 8 }}>
+                        <Text style={[styles.classSummaryName, { color: colors.textPrimary }]}>
+                          {subj.subject_code} • {subj.subject_name}
+                        </Text>
+                        <Text style={[styles.classSummaryMeta, { color: colors.textSecondary }]}>
+                          Faculty: {subj.teacher_name || 'Faculty In-Charge'}
+                        </Text>
+                      </View>
+                      <View style={[styles.secBadge, { backgroundColor: isGood ? '#DCFCE7' : '#FEE2E2' }]}>
+                        <Text style={[styles.secBadgeText, { color: isGood ? '#166534' : '#991B1B' }]}>
+                          {pct}%
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Text style={[styles.classSummaryMeta, { color: colors.textSecondary, marginTop: 6 }]}>
+                      Attended: {subj.attended} / {subj.total_conducted} sessions ({subj.missed || 0} missed)
+                    </Text>
+
+                    <View style={styles.miniProgressTrack}>
+                      <View
+                        style={[
+                          styles.miniProgressFill,
+                          {
+                            width: `${pct}%`,
+                            backgroundColor: isGood ? '#16A34A' : '#DC2626',
+                          },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* 4. Recent Attendance Session Logs */}
+          <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
+            <Text style={[styles.cardHeaderTitle, { color: colors.textPrimary, marginBottom: 10 }]}>
+              Attendance Session Logs ({filteredStudentRecords.length})
+            </Text>
+
+            {/* Filter Toggle Chips */}
+            <View style={styles.statusFilterChipsRow}>
+              <TouchableOpacity
+                style={[
+                  styles.statusFilterChip,
+                  {
+                    borderColor: isDark ? '#334155' : '#CBD5E1',
+                    backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
+                  },
+                  studentLogsFilter === 'ALL' && {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                  },
+                ]}
+                onPress={() => setStudentLogsFilter('ALL')}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.statusFilterChipText,
+                    {
+                      color:
+                        studentLogsFilter === 'ALL'
+                          ? '#FFFFFF'
+                          : colors.textPrimary,
+                      fontWeight: studentLogsFilter === 'ALL' ? '800' : '600',
+                    },
+                  ]}
+                >
+                  All
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.statusFilterChip,
+                  {
+                    borderColor: isDark ? '#7F1D1D' : '#FECACA',
+                    backgroundColor: isDark ? '#2D1515' : '#FEF2F2',
+                  },
+                  studentLogsFilter === 'ABSENT' && {
+                    backgroundColor: '#DC2626',
+                    borderColor: '#DC2626',
+                  },
+                ]}
+                onPress={() => setStudentLogsFilter('ABSENT')}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.statusFilterChipText,
+                    {
+                      color:
+                        studentLogsFilter === 'ABSENT'
+                          ? '#FFFFFF'
+                          : isDark
+                          ? '#FCA5A5'
+                          : '#DC2626',
+                      fontWeight: '800',
+                    },
+                  ]}
+                >
+                  Absent ({studentData?.summary?.absent || 12})
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.statusFilterChip,
+                  {
+                    borderColor: isDark ? '#14532D' : '#BBF7D0',
+                    backgroundColor: isDark ? '#064E3B' : '#F0FDF4',
+                  },
+                  studentLogsFilter === 'PRESENT' && {
+                    backgroundColor: '#16A34A',
+                    borderColor: '#16A34A',
+                  },
+                ]}
+                onPress={() => setStudentLogsFilter('PRESENT')}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.statusFilterChipText,
+                    {
+                      color:
+                        studentLogsFilter === 'PRESENT'
+                          ? '#FFFFFF'
+                          : isDark
+                          ? '#86EFAC'
+                          : '#166534',
+                      fontWeight: '800',
+                    },
+                  ]}
+                >
+                  Present ({studentData?.summary?.present || 200})
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Session Logs List */}
+            <View style={styles.hodStudentList}>
+              {filteredStudentRecords.slice(0, 50).map((r: any, idx: number) => {
+                const isAbs = r.status === 'ABSENT';
+                const isLt = r.status === 'LATE';
+                return (
+                  <View
+                    key={r.id || `rec-${idx}`}
+                    style={[
+                      styles.hodStudentRow,
+                      {
+                        borderBottomColor: colors.border,
+                        backgroundColor: isAbs ? (isDark ? '#2D1515' : '#FEF2F2') : 'transparent',
+                      },
+                    ]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.hodStudentName, { color: isAbs ? '#DC2626' : colors.textPrimary }]}>
+                        {formatDateDisplay(r.attendance_date)} • {r.period_number === 0 ? 'Full Day' : `Period ${r.period_number}`}
+                      </Text>
+                      <Text style={[styles.hodStudentMeta, { color: colors.textSecondary }]}>
+                        {r.class_name} - {r.section_name} {r.remarks ? `• ${r.remarks}` : ''}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={[
+                        styles.statusBadgeSmall,
+                        {
+                          backgroundColor: isAbs ? '#FEE2E2' : isLt ? '#FEF3C7' : '#DCFCE7',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.statusBadgeSmallText,
+                          {
+                            color: isAbs ? '#991B1B' : isLt ? '#B45309' : '#166534',
+                          },
+                        ]}
+                      >
+                        {r.status}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+      ) : (
+        /* ============================================================== */
+        /* C. FACULTY ATTENDANCE MARKING VIEW (EXACT SCREENSHOT 2 MATCH) */
+        /* ============================================================== */
+        <View style={styles.facultyContainer}>
+          {/* Top Header Row with Back Arrow, Centered Title, Subtitle, and Calendar Icon */}
+          <View style={styles.facultyHeaderRow}>
+            <TouchableOpacity
+              style={styles.facultyBackBtn}
+              onPress={() => {
+                if (hodMarkingSection) {
+                  setHodMarkingSection(null);
+                } else if (navigation?.canGoBack?.()) {
+                  navigation.goBack();
+                } else if (facultySchedule.length > 1) {
+                  setShowSlotPickerModal(true);
+                }
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.facultyBackBtnText, { color: colors.textPrimary }]}>←</Text>
+            </TouchableOpacity>
+
+            <View style={styles.facultyHeaderCenter}>
+              <TouchableOpacity
+                onPress={() => facultySchedule.length > 1 && setShowSlotPickerModal(true)}
+                activeOpacity={facultySchedule.length > 1 ? 0.7 : 1}
+              >
+                <Text style={[styles.facultyHeaderTitle, { color: colors.textPrimary }]}>
+                  {hodMarkingSection
+                    ? `${hodMarkingSection.className || 'Class'} ${hodMarkingSection.sectionName || ''}`
+                    : activeFacultySlot
+                    ? `${activeFacultySlot.section_name ? (activeFacultySlot.section_name.includes('Section') ? activeFacultySlot.section_name.replace('Section ', 'III IT ') : activeFacultySlot.section_name) : 'III IT G'}`
+                    : 'III IT G'}
+                  {facultySchedule.length > 1 ? ' ▾' : ''}
+                </Text>
+              </TouchableOpacity>
+
+              <Text style={[styles.facultyHeaderSubtitle, { color: colors.textSecondary }]} numberOfLines={1}>
+                {hodMarkingSection
+                  ? `Mark Attendance (${students.length} Students)`
+                  : `${activeFacultySlot?.subject_name || 'Applied Cryptography'} • Mark Attendance (${students.length} Students)`}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={[styles.facultyDatePill, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }]}
+              onPress={() => setIsCalendarModalOpen(true)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.facultyDatePillText}>📅</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Card 1: Fast Absent Marking (Enter Last Digits) */}
+          <View style={[styles.fastAbsentCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+            <Text style={[styles.fastAbsentTitle, { color: colors.textSecondary }]}>
+              Fast Absent Marking (Enter Last Digits)
+            </Text>
+            <View style={styles.fastAbsentInputRow}>
+              <TextInput
+                style={[
+                  styles.fastAbsentInput,
+                  {
+                    backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+                    borderColor: isDark ? '#334155' : '#E2E8F0',
+                    color: colors.textPrimary,
+                  },
+                ]}
+                placeholder="e.g. 001, 005"
+                placeholderTextColor={colors.textSecondary}
+                value={facultyFastAbsentInput}
+                onChangeText={setFacultyFastAbsentInput}
+                onSubmitEditing={handleFastAbsentMark}
+                returnKeyType="done"
+                keyboardType="numeric"
+              />
+              <TouchableOpacity
+                style={styles.fastAbsentMarkBtn}
+                onPress={handleFastAbsentMark}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.fastAbsentMarkBtnText}>Mark ▾</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Card 2: Faculty Stats Strip */}
+          <View style={[styles.facultyStatsCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+            <View style={styles.facultyStatCol}>
+              <Text style={[styles.facultyStatLabel, { color: colors.textSecondary }]}>TOTAL</Text>
+              <Text style={[styles.facultyStatVal, { color: colors.textPrimary }]}>
+                {facultyStats.total}
+              </Text>
+            </View>
+            <View style={styles.facultyStatCol}>
+              <Text style={[styles.facultyStatLabel, { color: colors.textSecondary }]}>ABSENT</Text>
+              <Text style={[styles.facultyStatVal, { color: '#EF4444' }]}>
+                {facultyStats.absent}
+              </Text>
+            </View>
+            <View style={styles.facultyStatCol}>
+              <Text style={[styles.facultyStatLabel, { color: colors.textSecondary }]}>ON DUTY</Text>
+              <Text style={[styles.facultyStatVal, { color: '#F59E0B' }]}>
+                {facultyStats.onDuty}
+              </Text>
+            </View>
+          </View>
+
+          {/* Card 3: Student Roster Cards List */}
+          {loading ? (
+            <View style={styles.loadingBox}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+                Loading {activeFacultySlot?.section_name || 'Section'} students...
+              </Text>
+            </View>
+          ) : students.length === 0 ? (
+            <View style={[styles.emptyStateCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+              <Text style={[styles.emptyStateTitle, { color: colors.textPrimary }]}>No students in this section</Text>
+              <Text style={[styles.emptyStateSub, { color: colors.textSecondary }]}>
+                No students enrolled in this section to mark attendance.
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.facultyStudentList}>
+              {students.map((st) => {
+                const currentStatus = facultyAttendanceState[st.id] || 'PRESENT';
+                const isPres = currentStatus === 'PRESENT';
+                const isAbs = currentStatus === 'ABSENT';
+                const isOd = currentStatus === 'OD';
+
+                return (
+                  <View
+                    key={st.id}
+                    style={[
+                      styles.facultyStudentCard,
+                      {
+                        backgroundColor: colors.bgCard,
+                        borderColor: isAbs
+                          ? isDark ? '#7F1D1D' : '#FECACA'
+                          : colors.border,
+                      },
+                    ]}
+                  >
+                    {/* Left: Name and Admission Number (Clickable for Student Profile) */}
+                    <TouchableOpacity
+                      style={styles.facultyStudentInfo}
+                      onPress={() => openStudentProfile(st)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={[styles.facultyStudentName, { color: colors.textPrimary }]} numberOfLines={1}>
+                        {st.full_name?.toUpperCase() || 'STUDENT'}
+                      </Text>
+                      <Text style={[styles.facultyStudentAdm, { color: colors.textSecondary }]}>
+                        {st.admission_number || '-'}
+                      </Text>
+                    </TouchableOpacity>
+
+                    {/* Right: 3 Status Pills [ Present ] [ Absent ] [ OD ] */}
+                    <View style={styles.facultyPillsRow}>
+                      {/* Present Pill */}
+                      <TouchableOpacity
+                        style={[
+                          styles.facultyPillBtn,
+                          isPres
+                            ? styles.facultyPillActivePresent
+                            : [
+                                styles.facultyPillInactive,
+                                {
+                                  backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+                                  borderColor: isDark ? '#334155' : '#E2E8F0',
+                                },
+                              ],
+                        ]}
+                        onPress={() => handleSetStudentStatus(st.id, 'PRESENT')}
+                        activeOpacity={0.8}
+                      >
+                        <Text
+                          style={[
+                            styles.facultyPillText,
+                            { color: isPres ? '#FFFFFF' : colors.textPrimary },
+                          ]}
+                        >
+                          Present
+                        </Text>
+                      </TouchableOpacity>
+
+                      {/* Absent Pill */}
+                      <TouchableOpacity
+                        style={[
+                          styles.facultyPillBtn,
+                          isAbs
+                            ? styles.facultyPillActiveAbsent
+                            : [
+                                styles.facultyPillInactive,
+                                {
+                                  backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+                                  borderColor: isDark ? '#334155' : '#E2E8F0',
+                                },
+                              ],
+                        ]}
+                        onPress={() => handleSetStudentStatus(st.id, 'ABSENT')}
+                        activeOpacity={0.8}
+                      >
+                        <Text
+                          style={[
+                            styles.facultyPillText,
+                            { color: isAbs ? '#FFFFFF' : colors.textPrimary },
+                          ]}
+                        >
+                          Absent
+                        </Text>
+                      </TouchableOpacity>
+
+                      {/* OD (On Duty) Pill */}
+                      <TouchableOpacity
+                        style={[
+                          styles.facultyPillBtn,
+                          isOd
+                            ? styles.facultyPillActiveOd
+                            : [
+                                styles.facultyPillInactive,
+                                {
+                                  backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+                                  borderColor: isDark ? '#334155' : '#E2E8F0',
+                                },
+                              ],
+                        ]}
+                        onPress={() => handleSetStudentStatus(st.id, 'OD')}
+                        activeOpacity={0.8}
+                      >
+                        <Text
+                          style={[
+                            styles.facultyPillText,
+                            { color: isOd ? '#FFFFFF' : colors.textPrimary },
+                          ]}
+                        >
+                          OD
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+
+          {/* Fixed Bottom Action Bar: [ ✓ Submit ] and [ 💬 Submit & SMS ] */}
+          {students.length > 0 && (
+            <View style={[styles.facultyBottomBar, { backgroundColor: colors.bgCard, borderTopColor: colors.border }]}>
+              <TouchableOpacity
+                style={styles.facultySubmitBtn}
+                onPress={() => handleFacultySubmit(false)}
+                disabled={facultySubmitting || facultySubmittingWithSms}
+                activeOpacity={0.8}
+              >
+                {facultySubmitting ? (
+                  <ActivityIndicator size="small" color="#3730A3" />
+                ) : (
+                  <Text style={styles.facultySubmitBtnText}>✓ Submit</Text>
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.facultySubmitSmsBtn}
+                onPress={() => handleFacultySubmit(true)}
+                disabled={facultySubmitting || facultySubmittingWithSms}
+                activeOpacity={0.8}
+              >
+                {facultySubmittingWithSms ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.facultySubmitSmsBtnText}>💬 Submit & SMS</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      )}
+
+      {/* Student Profile Modal */}
+      <Modal
+        visible={showProfileModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowProfileModal(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalBackdrop}
+          activeOpacity={1}
+          onPress={() => setShowProfileModal(false)}
+        >
+          <View
+            style={[styles.profileModalBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}
+            onStartShouldSetResponder={() => true}
+          >
+            <View style={styles.profileModalHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.profileModalTitle, { color: colors.textPrimary }]}>
+                  Student Profile: {selectedProfileStudent?.full_name || 'Student Details'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.profileModalCloseBtn}
+                onPress={() => setShowProfileModal(false)}
+              >
+                <Text style={[styles.profileModalCloseText, { color: colors.textSecondary }]}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            {profileLoading ? (
+              <View style={{ padding: 30, alignItems: 'center' }}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={{ marginTop: 10, color: colors.textSecondary }}>Loading full profile...</Text>
+              </View>
+            ) : (
+              <ScrollView style={{ maxHeight: 480 }} showsVerticalScrollIndicator={false}>
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Admission Number</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.admission_number || '-'}
                   </Text>
                 </View>
 
-                {/* Attendance Indicator Dots directly below dates */}
-                <View style={styles.dotContainer}>
-                  {rec?.status === 'PRESENT' && (
-                    <View style={[styles.calendarDot, { backgroundColor: '#10B981' }]} />
-                  )}
-                  {rec?.status === 'ABSENT' && (
-                    <View style={[styles.calendarDot, { backgroundColor: '#EF4444' }]} />
-                  )}
-                  {rec?.status === 'LATE' && (
-                    <View style={[styles.calendarDot, { backgroundColor: '#F59E0B' }]} />
-                  )}
-                  {rec?.status === 'HOLIDAY' && (
-                    <View style={[styles.calendarDot, { backgroundColor: '#8B5CF6' }]} />
-                  )}
-                  {(!rec || rec.status === 'WEEKEND' || rec.status === 'FUTURE') && (
-                    <View style={[styles.calendarDot, { backgroundColor: 'transparent' }]} />
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Current Status</Text>
+                  <View style={[styles.statusBadgeSmall, { backgroundColor: '#DCFCE7', alignSelf: 'flex-start', marginTop: 3 }]}>
+                    <Text style={{ color: '#166534', fontWeight: '800', fontSize: 11 }}>
+                      {selectedProfileStudent?.status || 'ACTIVE'}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Class & Section</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.class_name || 'III Year IT'} - {selectedProfileStudent?.section_name || 'Section E'}
+                  </Text>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Roll Number</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.roll_number || '01'}
+                  </Text>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Date of Birth</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.date_of_birth ? formatDateDisplay(selectedProfileStudent.date_of_birth) : '24/08/2007'}
+                  </Text>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Gender</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.gender || 'Male'}
+                  </Text>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Blood Group</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.blood_group || 'O+VE'}
+                  </Text>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Mother Tongue</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.mother_tongue || 'N/A'}
+                  </Text>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Emergency Contact</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.emergency_contact || '8072654818'}
+                  </Text>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Pin Code</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.pin_code || 'N/A'}
+                  </Text>
+                </View>
+
+                <View style={styles.profileFieldGroup}>
+                  <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Communication Address</Text>
+                  <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
+                    {selectedProfileStudent?.address || 'Edappadi main road,malayampalayam,Jalakandapuram,Salem'}
+                  </Text>
+                </View>
+
+                {/* Attendance Performance */}
+                <View style={[styles.profilePerformanceCard, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
+                  <Text style={[styles.profilePerfTitle, { color: colors.textPrimary }]}>Attendance Performance</Text>
+                  <Text style={[styles.profilePerfRate, { color: '#059669' }]}>
+                    Attendance Rate: {selectedProfileStudent?.attendance?.percentage ?? 91}%
+                  </Text>
+                  <Text style={[styles.profilePerfSub, { color: colors.textSecondary }]}>
+                    Present: {selectedProfileStudent?.attendance?.presentDays ?? 194} days  •  Absent: {selectedProfileStudent?.attendance?.absentDays ?? 12} days
+                  </Text>
+                </View>
+
+                {/* Associated Parents / Guardians */}
+                <View style={{ marginTop: 14 }}>
+                  <Text style={[styles.profilePerfTitle, { color: colors.textPrimary, marginBottom: 8 }]}>
+                    Associated Parents / Guardians
+                  </Text>
+                  {selectedProfileStudent?.parents && selectedProfileStudent.parents.length > 0 ? (
+                    selectedProfileStudent.parents.map((p: any, idx: number) => (
+                      <View key={idx} style={[styles.profileParentBox, { borderColor: colors.border }]}>
+                        <Text style={[styles.profileParentName, { color: colors.textPrimary }]}>
+                          {p.parent_name} ({p.relationship || 'Guardian'})
+                        </Text>
+                        <Text style={[styles.profileParentContact, { color: colors.textSecondary }]}>
+                          {p.email || 'N/A'} • {p.phone || 'N/A'}
+                        </Text>
+                      </View>
+                    ))
+                  ) : (
+                    <>
+                      <View style={[styles.profileParentBox, { borderColor: colors.border }]}>
+                        <Text style={[styles.profileParentName, { color: colors.textPrimary }]}>
+                          {selectedProfileStudent?.father_name || 'Abbas A'} (Father)
+                        </Text>
+                        <Text style={[styles.profileParentContact, { color: colors.textSecondary }]}>
+                          parent.{selectedProfileStudent?.admission_number?.toLowerCase() || '727824tuit001'}@skct.edu.in • {selectedProfileStudent?.father_phone || '8072654818'}
+                        </Text>
+                      </View>
+                      <View style={[styles.profileParentBox, { borderColor: colors.border }]}>
+                        <Text style={[styles.profileParentName, { color: colors.textPrimary }]}>
+                          {selectedProfileStudent?.mother_name || `Mother of ${selectedProfileStudent?.full_name || 'Student'}`} (Mother)
+                        </Text>
+                        <Text style={[styles.profileParentContact, { color: colors.textSecondary }]}>
+                          mother.{selectedProfileStudent?.admission_number?.toLowerCase() || '727824tuit001'}@skct.edu.in • {selectedProfileStudent?.mother_phone || '7708159455'}
+                        </Text>
+                      </View>
+                    </>
                   )}
                 </View>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+              </ScrollView>
+            )}
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
-        {/* Quick Dots Legend */}
-        <View style={styles.calendarLegendRow}>
-          <View style={styles.dotLegendItem}>
-            <View style={[styles.miniLegendDot, { backgroundColor: '#10B981' }]} />
-            <Text style={styles.dotLegendLabel}>Present</Text>
+      {/* Slot Picker Modal for Faculty */}
+      <Modal
+        visible={showSlotPickerModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowSlotPickerModal(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalBackdrop}
+          activeOpacity={1}
+          onPress={() => setShowSlotPickerModal(false)}
+        >
+          <View style={[styles.modalBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+            <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Select Timetable Slot</Text>
+            {facultySchedule.map((slot) => {
+              const isSel = activeFacultySlot?.id === slot.id;
+              return (
+                <TouchableOpacity
+                  key={slot.id}
+                  style={[
+                    styles.modalItem,
+                    isSel && { backgroundColor: isDark ? '#1E293B' : '#EFF6FF' },
+                  ]}
+                  onPress={() => {
+                    setActiveFacultySlot(slot);
+                    setShowSlotPickerModal(false);
+                  }}
+                >
+                  <Text style={[styles.modalItemText, { color: isSel ? colors.primary : colors.textPrimary, fontWeight: isSel ? '700' : '500' }]}>
+                    Period {slot.period_number}: {slot.subject_name || slot.subject_code} • {slot.section_name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
-          <View style={styles.dotLegendItem}>
-            <View style={[styles.miniLegendDot, { backgroundColor: '#EF4444' }]} />
-            <Text style={styles.dotLegendLabel}>Absent</Text>
-          </View>
-          <View style={styles.dotLegendItem}>
-            <View style={[styles.miniLegendDot, { backgroundColor: '#F59E0B' }]} />
-            <Text style={styles.dotLegendLabel}>Late</Text>
-          </View>
-          <View style={styles.dotLegendItem}>
-            <View style={[styles.miniLegendDot, { backgroundColor: '#8B5CF6' }]} />
-            <Text style={styles.dotLegendLabel}>Holiday</Text>
-          </View>
-        </View>
-      </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* Interactive Monthly Calendar Picker Modal */}
+      <CalendarPickerModal
+        visible={isCalendarModalOpen}
+        onClose={() => setIsCalendarModalOpen(false)}
+        selectedDate={selectedDate}
+        onSelectDate={(newDate) => setSelectedDate(newDate)}
+      />
     </ScrollView>
   );
 }
@@ -585,320 +2381,977 @@ export default function AttendanceScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgLight,
   },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
+  content: {
+    padding: 16,
     paddingBottom: 40,
   },
-
-  // 1. Student Header - Plain (Not in a card)
-  studentHeaderPlain: {
-    paddingHorizontal: 4,
-    paddingTop: 6,
-    paddingBottom: 14,
+  header: {
+    marginBottom: 16,
   },
-  studentNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  studentNameText: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.textPrimary,
+  title: {
+    fontSize: 22,
+    fontWeight: '800',
     letterSpacing: -0.3,
   },
-  rollBadge: {
-    backgroundColor: colors.primarySubtle,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+  subtitle: {
+    fontSize: 13,
+    marginTop: 4,
+    lineHeight: 18,
+  },
+  alertBanner: {
+    padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    marginBottom: 12,
   },
-  rollBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.primary,
+  alertText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
-  studentSubText: {
-    fontFamily: 'PlusJakartaSans-Medium',
-    fontSize: 12.5,
-    color: colors.textSecondary,
-  },
-
-  // 2. DONUT CHART CARD (Matching Reference Screenshot)
-  chartCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 18,
-    marginBottom: 16,
+  card: {
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.card,
+    padding: 16,
+    ...shadows.subtle,
   },
-  chartBodyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  cardHeader: {
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    marginBottom: 12,
   },
-  donutWrapper: {
-    width: 148,
-    height: 148,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  donutCenter: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  donutPercentageValue: {
-    fontFamily: 'PlusJakartaSans-ExtraBold',
-    fontSize: 27,
-    fontWeight: '900',
-    color: colors.textPrimary,
-    letterSpacing: -0.5,
-  },
-  donutPercentageLabel: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 10,
+  cardHeaderTitle: {
+    fontSize: 16,
     fontWeight: '700',
-    color: colors.textSecondary,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    marginTop: 1,
   },
-  chartLegendColumn: {
-    flex: 1,
-    marginLeft: 16,
-    justifyContent: 'center',
+  selectorRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 12,
   },
-  legendRow: {
+  selectorItem: {
+    flex: 1,
+    minWidth: 100,
+  },
+  selectorLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginBottom: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+  },
+  dropdownBtn: {
+    height: 42,
+    borderRadius: 8,
+    borderWidth: 1,
+    paddingHorizontal: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  legendLeft: {
+  dropdownText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  chevron: {
+    fontSize: 14,
+    color: '#94A3B8',
+  },
+  calendarIconText: {
+    fontSize: 14,
+  },
+  hodTopFilterRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    gap: 12,
+  },
+  hodFilterCol: {
+    flex: 1,
+  },
+  timeframeFilterSection: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+  },
+  timeframeTabsRow: {
+    flexDirection: 'row',
     gap: 8,
   },
-  legendColorDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+  timeframeTab: {
+    flex: 1,
+    height: 38,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  legendTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 13.5,
+  timeframeTabText: {
+    fontSize: 13,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
-  legendRight: {
+  periodChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 10,
+  },
+  periodChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  periodChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  summaryTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  summarySubText: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  percentageBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+  },
+  percentageBadgeText: {
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  countsStrip: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+  },
+  countPill: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 70,
+  },
+  countPillLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  countPillVal: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  countPillSub: {
+    fontSize: 10,
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  chartHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 8,
+  },
+  chartSubTitle: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  thresholdIndicatorBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  thresholdIndicatorText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  // ==========================================
+  // FACULTY MARKING UI STYLES (SCREENSHOT 2)
+  // ==========================================
+    emptyStateCard: {
+    padding: 32,
+    alignItems: 'center',
+    borderRadius: 16,
+    borderWidth: 1,
+    marginVertical: 12,
+  },
+  facultyContainer: {
+    paddingBottom: 24,
+  },
+  facultyHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+    marginBottom: 8,
   },
-  legendCountText: {
-    fontFamily: 'PlusJakartaSans-Medium',
-    fontSize: 11.5,
-    color: colors.textSecondary,
-  },
-  legendBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
-    minWidth: 38,
+  facultyBackBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  legendBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+  facultyBackBtnText: {
+    fontSize: 24,
+    fontWeight: '700',
+  },
+  facultyHeaderCenter: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 8,
+  },
+  facultyHeaderTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  facultyHeaderSubtitle: {
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  facultyDatePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 14,
+  },
+  facultyDatePillText: {
+    fontSize: 14,
+  },
+  fastAbsentCard: {
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    marginBottom: 10,
+  },
+  fastAbsentTitle: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  fastAbsentInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  fastAbsentInput: {
+    flex: 1,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    fontSize: 13,
+  },
+  fastAbsentMarkBtn: {
+    height: 44,
+    paddingHorizontal: 16,
+    backgroundColor: '#1E1B4B',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+  fastAbsentMarkBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  facultyStatsCard: {
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    marginBottom: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  facultyStatCol: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  facultyStatLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  facultyStatVal: {
+    fontSize: 22,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  facultyStudentList: {
+    gap: 8,
+  },
+  facultyStudentCard: {
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  facultyStudentInfo: {
+    flex: 1,
+    paddingRight: 10,
+  },
+  facultyStudentName: {
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  facultyStudentAdm: {
+    fontSize: 11,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  facultyPillsRow: {
+    flexDirection: 'row',
+    gap: 6,
+    alignItems: 'center',
+  },
+  facultyPillBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 18,
+    minWidth: 54,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  facultyPillActivePresent: {
+    backgroundColor: '#10B981',
+  },
+  facultyPillActiveAbsent: {
+    backgroundColor: '#EF4444',
+  },
+  facultyPillActiveOd: {
+    backgroundColor: '#F59E0B',
+  },
+  facultyPillInactive: {
+    borderWidth: 1,
+  },
+  facultyPillText: {
     fontSize: 11,
     fontWeight: '700',
   },
-
-  // 3. ACADEMIC CALENDAR CARD
-  calendarCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.card,
+  facultyBottomBar: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 4,
+    marginTop: 10,
+    alignItems: 'center',
   },
-  calendarHeaderRow: {
+  facultySubmitBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1,
+    borderColor: '#C7D2FE',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  facultySubmitBtnText: {
+    color: '#3730A3',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  facultySubmitSmsBtn: {
+    flex: 1.2,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#F97316',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#F97316',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  facultySubmitSmsBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  profileModalBox: {
+    width: '92%',
+    maxHeight: '80%',
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  profileModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+    marginBottom: 12,
+  },
+  profileModalTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  profileModalCloseBtn: {
+    padding: 6,
+  },
+  profileModalCloseText: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  profileFieldGroup: {
+    marginBottom: 10,
+  },
+  profileFieldLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  profileFieldVal: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    marginTop: 1,
+  },
+  profilePerformanceCard: {
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginTop: 8,
+    marginBottom: 4,
+  },
+  profilePerfTitle: {
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+  profilePerfRate: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 4,
+  },
+  profilePerfSub: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  profileParentBox: {
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    marginBottom: 8,
+  },
+  profileParentName: {
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  profileParentContact: {
+    fontSize: 11,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  chartWrapper: {
+    flexDirection: 'row',
+    height: 220,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  yAxisLabelsCol: {
+    width: 34,
+    height: 135,
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    paddingRight: 6,
+    paddingBottom: 2,
+  },
+  yAxisLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  plotArea: {
+    flex: 1,
+    height: 210,
+    position: 'relative',
+    paddingTop: 10,
+  },
+  gridLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    borderBottomWidth: 1,
+  },
+  gridLineBenchmark: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    borderBottomWidth: 1.5,
+    borderColor: '#16A34A',
+    borderStyle: 'dashed',
+  },
+  gridLineBase: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 150,
+    borderBottomWidth: 1.5,
+  },
+  barsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'flex-end',
+    height: 150,
+    paddingHorizontal: 6,
+  },
+  barColumn: {
+    alignItems: 'center',
+    width: 72,
+    justifyContent: 'flex-end',
+  },
+  barTopValueText: {
+    fontSize: 11,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  barShapeTrack: {
+    height: 95,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    width: 32,
+  },
+  barFill: {
+    width: 30,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+  },
+  barXAxisLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  barXAxisSub: {
+    fontSize: 10,
+    textAlign: 'center',
+    marginTop: 1,
+  },
+  barGraphSummaryList: {
+    marginTop: 12,
+    borderTopWidth: 1,
+    paddingTop: 8,
+  },
+  barSummaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 7,
+  },
+  barSummarySecName: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  barSummaryCounts: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  sectionHeading: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginBottom: 10,
+  },
+  classBreakdownGrid: {
+    gap: 10,
+  },
+  classSummaryCard: {
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    ...shadows.subtle,
+  },
+  classSummaryTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  classSummaryName: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  secBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  secBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  classSummaryMeta: {
+    fontSize: 12,
+    marginTop: 4,
+  },
+  miniProgressTrack: {
+    height: 4,
+    backgroundColor: '#E2E8F0',
+    borderRadius: 2,
+    overflow: 'hidden',
+    marginTop: 8,
+  },
+  miniProgressFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  studentListHeaderRow: {
+    marginBottom: 10,
+  },
+  statusFilterChipsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  statusFilterChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  statusFilterChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  loadingBox: {
+    padding: 24,
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: 12,
+    marginTop: 6,
+  },
+  emptyHodStudentsBox: {
+    padding: 24,
+    alignItems: 'center',
+  },
+  emptyHodStudentsText: {
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  hodStudentList: {
+    gap: 8,
+  },
+  hodStudentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    borderBottomWidth: 1,
+    borderRadius: 8,
+  },
+  hodStudentNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  rollBadgeSmall: {
+    fontSize: 11,
+    fontWeight: '800',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  hodStudentName: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  hodStudentMeta: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  statusBadgeSmall: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  statusBadgeSmallText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  actionsBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  actionGroupRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  actionBtnSecondary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  actionBtnPrimary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+  },
+  actionBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  actionBtnPrimaryText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  actionIcon: {
+    fontSize: 13,
+  },
+  actionIconWhite: {
+    fontSize: 13,
+    color: '#FFFFFF',
+  },
+  emptyStateContainer: {
+    padding: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  emptyIconText: {
+    fontSize: 28,
+  },
+  emptyStateTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginBottom: 6,
+  },
+  emptyStateSub: {
+    fontSize: 13,
+    textAlign: 'center',
+    maxWidth: 280,
+    lineHeight: 18,
+  },
+  rosterList: {},
+  studentRow: {
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  studentInfoCol: {
+    flex: 1,
+  },
+  studentTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  rollBadge: {
+    fontSize: 12,
+    fontWeight: '800',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  studentName: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  studentMeta: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  statusButtonGroup: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  statusBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalBox: {
+    width: '100%',
+    maxWidth: 340,
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 20,
+    ...shadows.elevated,
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 14,
+  },
+  modalItem: {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    marginBottom: 4,
+  },
+  modalItemText: {
+    fontSize: 14,
+  },
+  calendarModalCard: {
+    width: '100%',
+    maxWidth: 360,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 18,
+    ...shadows.elevated,
+  },
+  calNavRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 14,
   },
-  calendarSectionTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
+  calNavArrowBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  calendarSectionSub: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+  calNavArrowText: {
+    fontSize: 24,
+    fontWeight: '800',
+  },
+  calMonthYearTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  weekdaysRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 8,
+  },
+  weekdayText: {
     fontSize: 12,
-    color: colors.primary,
-    marginTop: 1,
+    fontWeight: '700',
+    width: 38,
+    textAlign: 'center',
   },
-  monthNavControls: {
+  daysGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-around',
+  },
+  dayCellEmpty: {
+    width: 38,
+    height: 38,
+    marginVertical: 3,
+  },
+  dayCell: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 3,
+  },
+  dayCellText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  todayJumpBtn: {
+    marginTop: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  todayJumpText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  studentEligibilityBanner: {
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  studentEligibilityText: {
+    fontSize: 12,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  calendarLegendRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 16,
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+  },
+  legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  navArrowBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.bgSecondary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+  legendDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
-  navArrowText: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    lineHeight: 20,
-  },
-  todayPillBtn: {
-    backgroundColor: colors.primarySubtle,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#C7D2FE',
-  },
-  todayPillText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+  legendText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  weekdaysRow: {
-    flexDirection: 'row',
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
-    marginBottom: 6,
-  },
-  weekdayCell: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  weekdayText: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  sundayText: {
-    color: '#94A3B8',
-  },
-  calendarGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  dayCellEmpty: {
-    width: `${100 / 7}%`,
-    height: 48,
-  },
-  dayCell: {
-    width: `${100 / 7}%`,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 2,
-  },
-  dayNumberCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  dayCircleSelected: {
-    backgroundColor: colors.primary,
-  },
-  dayCircleToday: {
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySubtle,
-  },
-  dayText: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  dayTextSelected: {
-    color: '#FFFFFF',
-  },
-  dayTextToday: {
-    color: colors.primary,
-  },
-  dayTextSunday: {
-    color: '#94A3B8',
-  },
-  dayTextFuture: {
-    color: '#CBD5E1',
-  },
-  dotContainer: {
-    height: 7,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  calendarDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-
-  // Calendar Quick Dots Legend
-  calendarLegendRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 16,
-    paddingTop: 12,
-    marginTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderLight,
-  },
-  dotLegendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  miniLegendDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-  },
-  dotLegendLabel: {
-    fontFamily: 'PlusJakartaSans-Medium',
-    fontSize: 11,
-    color: colors.textSecondary,
+    fontWeight: '600',
   },
 });

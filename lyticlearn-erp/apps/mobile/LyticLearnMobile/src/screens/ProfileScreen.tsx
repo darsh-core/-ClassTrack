@@ -15,6 +15,7 @@ import {
 import Svg, { Path, Circle, Rect, Line, Polyline } from 'react-native-svg';
 import { useAuth } from '../context/AuthContext';
 import { mobileApi } from '../services/mobileApi';
+import { colors } from '../theme/theme';
 
 // ----------------------------------------------------
 // Vector SVG Icons (Clean, crisp, Fabric-compatible)
@@ -25,7 +26,7 @@ interface IconProps {
   size?: number;
 }
 
-const UserIcon: React.FC<IconProps> = ({ color = '#4F46E5', size = 18 }) => (
+const UserIcon: React.FC<IconProps> = ({ color = colors.primary, size = 18 }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
     <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
     <Circle cx="12" cy="7" r="4" />
@@ -384,8 +385,8 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>Student</Text>
         <View style={styles.card}>
           <DetailRow
-            icon={<UserIcon color="#4F46E5" />}
-            iconBgColor="#EEF2FF"
+            icon={<UserIcon color={colors.primary} />}
+            iconBgColor={colors.primarySubtle}
             label="Name"
             value={studentName}
           />
@@ -440,8 +441,8 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>Parent</Text>
         <View style={styles.card}>
           <DetailRow
-            icon={<UserIcon color="#4F46E5" />}
-            iconBgColor="#EEF2FF"
+            icon={<UserIcon color={colors.primary} />}
+            iconBgColor={colors.primarySubtle}
             label="Name"
             value={parentName}
           />

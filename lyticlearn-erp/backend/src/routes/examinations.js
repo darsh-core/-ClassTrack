@@ -38,6 +38,37 @@ router.get('/my-timetable/pdf', downloadMyTimetablePDF);
 
 // Hall Ticket & Seating Infrastructure
 router.get('/halls', getExamHallsHandler);
+// Direct Hall Tickets Route supporting query params or logged in student
+router.get('/halltickets', async (req, res, next) => {
+  try {
+    const studentIdOrReg = req.query.studentId || req.query.regNo || req.query.admissionNumber;
+    let targetStudentId = studentIdOrReg;
+    if (!targetStudentId) {
+      if (req.user?.role === 'STUDENT') {
+        const sRes = await req.db.query('SELECT id FROM students WHERE user_id =  LIMIT 1', [req.user.id]);
+        targetStudentId = sRes.rows[0]?.id;
+      } else {
+        const firstS = await req.db.query("SELECT id FROM students WHERE admission_number LIKE '%TUIT%' ORDER BY admission_number ASC LIMIT 1");
+        targetStudentId = firstS.rows[0]?.id;
+      }
+    } else {
+      const sRes = await req.db.query('SELECT id FROM students WHERE id =  OR admission_number =  OR register_no =  LIMIT 1', [studentIdOrReg]);
+      if (sRes.rows.length > 0) {
+        targetStudentId = sRes.rows[0].id;
+      }
+    }
+
+    if (!targetStudentId) {
+      return res.status(404).json({ success: false, message: 'Student not found.' });
+    }
+
+    req.params.studentId = targetStudentId;
+    return downloadStudentHallTicketPDF(req, res, next);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/halltickets/:studentId', getStudentHallTicketHandler);
 router.get('/halltickets/:studentId/pdf', downloadStudentHallTicketPDF);
 router.get('/:examId/timetable/:studentId/pdf', downloadStudentTimetablePDF);

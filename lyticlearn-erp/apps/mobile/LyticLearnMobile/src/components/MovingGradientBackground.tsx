@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#091124',
+    backgroundColor: '#013566', // D60 Brand Blue
   },
   gradientImage: {
     position: 'absolute',
@@ -170,13 +170,13 @@ const styles = StyleSheet.create({
   glowOrbBlue: {
     top: -40,
     right: -30,
-    backgroundColor: '#1E40AF',
+    backgroundColor: '#005099', // D40
     opacity: 0.55,
   },
   glowOrbIndigo: {
     bottom: -50,
     left: -30,
-    backgroundColor: '#3B82F6',
-    opacity: 0.4,
+    backgroundColor: '#0085FF', // Base Light
+    opacity: 0.45,
   },
 });

@@ -12,6 +12,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 LogBox.ignoreAllLogs(true);
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import BottomTabBar from './src/components/BottomTabBar';
 import HamburgerDrawer from './src/components/HamburgerDrawer';
 import MovingGradientBackground from './src/components/MovingGradientBackground';
@@ -38,6 +39,7 @@ import ClassSectionScreen from './src/screens/ClassSectionScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import ParentsScreen from './src/screens/ParentsScreen';
 import NotificationsScreen from './src/screens/NotificationsScreen';
+import ClassroomScreen from './src/screens/ClassroomScreen';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const HEADER_HEIGHT = 118;
@@ -46,6 +48,7 @@ const CURVE_RADIUS = CURVE_WIDTH / 2;
 
 function MainNavigator() {
   const { user, token, logout } = useAuth();
+  const { isDark, colors: themeColors } = useTheme();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
   const [drawerVisible, setDrawerVisible] = useState<boolean>(false);
@@ -104,6 +107,8 @@ function MainNavigator() {
         return <ParentsScreen />;
       case 'notifications':
         return <NotificationsScreen />;
+      case 'classroom':
+        return <ClassroomScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'events':
         return <EventsScreen onBack={() => setCurrentTab('dashboard')} />;
       default:
@@ -137,6 +142,7 @@ function MainNavigator() {
       case 'reports': return 'Reports';
       case 'parents': return 'Parents Directory';
       case 'notifications': return 'Notifications';
+      case 'classroom': return 'Digital Classroom';
       case 'events': return 'Campus Events';
       default: return user?.institute?.name || 'Sri Krishna College of Technology';
     }
@@ -144,14 +150,14 @@ function MainNavigator() {
 
   return (
     <SafeAreaView
-      style={styles.safeArea}
+      style={[styles.safeArea, { backgroundColor: isDark ? '#000000' : '#013566' }]}
       edges={['top', 'left', 'right']}
     >
       <StatusBar barStyle="light-content" />
 
       {/* Top Navbar Header with Curved Bottom Arc & Circle Moving Gradient Background */}
       {currentTab !== 'dashboard' && (
-        <View style={styles.curvedHeaderWrapper}>
+        <View style={[styles.curvedHeaderWrapper, { backgroundColor: themeColors.bgLight }]}>
           <View style={styles.curvedArcMask}>
             <View style={styles.gradientContainer}>
               <MovingGradientBackground style={styles.topBarGradient}>
@@ -180,7 +186,7 @@ function MainNavigator() {
 
                   {/* Right: School icon badge */}
                   <View style={styles.headerCorner}>
-                    <View style={styles.logoBadge}>
+                    <View style={[styles.logoBadge, { backgroundColor: themeColors.primary }]}>
                       <Text style={styles.logoBadgeText}>L</Text>
                     </View>
                   </View>
@@ -192,7 +198,7 @@ function MainNavigator() {
       )}
 
       {/* Active Screen Content */}
-      <View style={styles.screenContainer}>
+      <View style={[styles.screenContainer, { backgroundColor: themeColors.bgLight }]}>
         {renderScreen()}
       </View>
 
@@ -222,9 +228,11 @@ function MainNavigator() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <MainNavigator />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <MainNavigator />
+        </AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

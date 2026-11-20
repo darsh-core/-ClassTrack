@@ -8,6 +8,7 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../context/ThemeContext';
 
 export interface TabItem {
   key: string;
@@ -16,32 +17,17 @@ export interface TabItem {
   filledIcon: ImageSourcePropType;
 }
 
-const TABS: TabItem[] = [
-  {
-    key: 'dashboard',
-    label: 'Home',
-    icon: require('../../assets/home icon.png'),
-    filledIcon: require('../../assets/home filled icon.png'),
-  },
-  {
-    key: 'attendance',
-    label: 'Attendance',
-    icon: require('../../assets/attendance icon.png'),
-    filledIcon: require('../../assets/attendance filled icon.png'),
-  },
-  {
-    key: 'fees',
-    label: 'Fees',
-    icon: require('../../assets/fees icon.png'),
-    filledIcon: require('../../assets/fees filled icon.png'),
-  },
-  {
-    key: 'profile',
-    label: 'Profile',
-    icon: require('../../assets/profile icon.png'),
-    filledIcon: require('../../assets/profile filled icon.png'),
-  },
-];
+const homeIcon = require('../../assets/home icon.png');
+const homeFilled = require('../../assets/home filled icon.png');
+const attIcon = require('../../assets/attendance icon.png');
+const attFilled = require('../../assets/attendance filled icon.png');
+const timetableIcon = require('../../assets/timetable icon.png');
+const feesIcon = require('../../assets/fees icon.png');
+const feesFilled = require('../../assets/fees filled icon.png');
+const profileIcon = require('../../assets/profile icon.png');
+const profileFilled = require('../../assets/profile filled icon.png');
+const schoolIcon = require('../../assets/school icon.png');
+const homeworkIcon = require('../../assets/homework icon.png');
 
 interface BottomTabBarProps {
   currentTab: string;
@@ -49,13 +35,51 @@ interface BottomTabBarProps {
   role?: string;
 }
 
-export default function BottomTabBar({ currentTab, onTabChange }: BottomTabBarProps) {
+export default function BottomTabBar({ currentTab, onTabChange, role }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
+
+  let tabs: TabItem[] = [];
+
+  if (role === 'HOD') {
+    tabs = [
+      { key: 'dashboard', label: 'Home', icon: homeIcon, filledIcon: homeFilled },
+      { key: 'attendance', label: 'Attendance', icon: attIcon, filledIcon: attFilled },
+      { key: 'timetable', label: 'Timetable', icon: timetableIcon, filledIcon: timetableIcon },
+      { key: 'student_roster', label: 'Students', icon: schoolIcon, filledIcon: schoolIcon },
+      { key: 'profile', label: 'Profile', icon: profileIcon, filledIcon: profileFilled },
+    ];
+  } else if (role === 'TEACHER') {
+    tabs = [
+      { key: 'dashboard', label: 'Home', icon: homeIcon, filledIcon: homeFilled },
+      { key: 'attendance', label: 'Attendance', icon: attIcon, filledIcon: attFilled },
+      { key: 'timetable', label: 'Timetable', icon: timetableIcon, filledIcon: timetableIcon },
+      { key: 'classroom', label: 'Classroom', icon: homeworkIcon, filledIcon: homeworkIcon },
+      { key: 'profile', label: 'Profile', icon: profileIcon, filledIcon: profileFilled },
+    ];
+  } else if (role === 'STUDENT') {
+    tabs = [
+      { key: 'dashboard', label: 'Home', icon: homeIcon, filledIcon: homeFilled },
+      { key: 'attendance', label: 'Attendance', icon: attIcon, filledIcon: attFilled },
+      { key: 'timetable', label: 'Timetable', icon: timetableIcon, filledIcon: timetableIcon },
+      { key: 'fees', label: 'Fees', icon: feesIcon, filledIcon: feesFilled },
+      { key: 'profile', label: 'Profile', icon: profileIcon, filledIcon: profileFilled },
+    ];
+  } else {
+    // Admin / Default
+    tabs = [
+      { key: 'dashboard', label: 'Home', icon: homeIcon, filledIcon: homeFilled },
+      { key: 'attendance', label: 'Attendance', icon: attIcon, filledIcon: attFilled },
+      { key: 'timetable', label: 'Timetable', icon: timetableIcon, filledIcon: timetableIcon },
+      { key: 'students', label: 'Students', icon: schoolIcon, filledIcon: schoolIcon },
+      { key: 'profile', label: 'Profile', icon: profileIcon, filledIcon: profileFilled },
+    ];
+  }
 
   return (
-    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+    <View style={[styles.container, { backgroundColor: colors.bgCard, borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, 8) }]}>
       <View style={styles.navRow}>
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const isActive = currentTab === tab.key;
           const iconSource = isActive ? tab.filledIcon : tab.icon;
 
@@ -70,14 +94,16 @@ export default function BottomTabBar({ currentTab, onTabChange }: BottomTabBarPr
                 source={iconSource}
                 style={[
                   styles.tabIcon,
-                  { tintColor: isActive ? '#091124' : '#64748B' },
+                  { tintColor: isActive ? colors.primary : (isDark ? '#8E8E93' : '#64748B') },
                 ]}
                 resizeMode="contain"
               />
               <Text
                 style={[
                   styles.tabLabel,
-                  isActive ? styles.activeTabLabel : styles.inactiveTabLabel,
+                  isActive
+                    ? [styles.activeTabLabel, { color: colors.primary }]
+                    : [styles.inactiveTabLabel, { color: isDark ? '#8E8E93' : '#64748B' }],
                 ]}
                 numberOfLines={1}
               >
@@ -118,23 +144,21 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   tabIcon: {
-    width: 25,
-    height: 25,
+    width: 24,
+    height: 24,
   },
   tabLabel: {
     fontFamily: 'PlusJakartaSans-Medium',
-    fontSize: 10.5,
+    fontSize: 10,
     marginTop: 3,
     letterSpacing: -0.2,
   },
   activeTabLabel: {
     fontFamily: 'PlusJakartaSans-Bold',
-    color: '#091124',
     fontWeight: '700',
   },
   inactiveTabLabel: {
     fontFamily: 'PlusJakartaSans-Medium',
-    color: '#64748B',
     fontWeight: '500',
   },
 });
