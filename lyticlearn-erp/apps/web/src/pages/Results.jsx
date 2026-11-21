@@ -174,14 +174,14 @@ export default function Results() {
             style={{
               backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
-              border: '2px solid #CBD5E1',
+              border: '2px solid var(--border-color)',
               padding: '36px 40px',
               boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
               position: 'relative'
             }}
           >
             {/* Institution Letterhead */}
-            <div style={{ textAlign: 'center', borderBottom: '2px solid #0F172A', paddingBottom: '16px', marginBottom: '20px' }}>
+            <div style={{ textAlign: 'center', borderBottom: '2px solid var(--border-color)', paddingBottom: '16px', marginBottom: '20px' }}>
               <div style={{ fontSize: '11px', fontWeight: '700', letterSpacing: '1px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
                 SRI KRISHNA INSTITUTIONS • COIMBATORE
               </div>
@@ -194,7 +194,7 @@ export default function Results() {
               <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
                 KOVAIPUDUR, COIMBATORE - 641 042, TAMIL NADU, INDIA
               </div>
-              <div style={{ marginTop: '12px', display: 'inline-block', backgroundColor: 'var(--bg-subtle)', border: '1px solid #CBD5E1', padding: '4px 16px', borderRadius: '4px', fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
+              <div style={{ marginTop: '12px', display: 'inline-block', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: '4px 16px', borderRadius: '4px', fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
                 OFFICE OF THE CONTROLLER OF EXAMINATIONS • STATEMENT OF GRADES
               </div>
             </div>
@@ -242,7 +242,7 @@ export default function Results() {
             {/* Official Grades Table */}
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', marginBottom: '24px' }}>
               <thead>
-                <tr style={{ backgroundColor: '#0F172A', color: '#FFFFFF' }}>
+                <tr style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '10px 14px', fontSize: '11.5px', fontWeight: '800', width: '40px', textAlign: 'center' }}>S.NO</th>
                   <th style={{ padding: '10px 14px', fontSize: '11.5px', fontWeight: '800', width: '120px' }}>COURSE CODE</th>
                   <th style={{ padding: '10px 14px', fontSize: '11.5px', fontWeight: '800' }}>COURSE TITLE</th>
@@ -254,15 +254,15 @@ export default function Results() {
               </thead>
               <tbody>
                 {activeExam.marks?.map((m, idx) => (
-                  <tr key={m.subject_code} style={{ borderBottom: '1px solid #CBD5E1', backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC' }}>
+                  <tr key={m.subject_code} style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: idx % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-subtle)' }}>
                     <td style={{ padding: '11px 14px', fontSize: '12.5px', textAlign: 'center', color: 'var(--text-muted)' }}>{idx + 1}</td>
-                    <td style={{ padding: '11px 14px', fontSize: '12.5px', fontWeight: '800', color: '#2563EB' }}>{m.subject_code}</td>
+                    <td style={{ padding: '11px 14px', fontSize: '12.5px', fontWeight: '800', color: 'var(--brand-l20)' }}>{m.subject_code}</td>
                     <td style={{ padding: '11px 14px', fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>{m.subject_name}</td>
-                    <td style={{ padding: '11px 14px', fontSize: '13px', textAlign: 'center', fontWeight: '600' }}>{m.credits}</td>
-                    <td style={{ padding: '11px 14px', fontSize: '13px', textAlign: 'center', fontWeight: '800', color: m.grade === 'O' ? '#16A34A' : m.grade === 'A+' ? '#2563EB' : '#0F172A' }}>
+                    <td style={{ padding: '11px 14px', fontSize: '13px', textAlign: 'center', fontWeight: '600', color: 'var(--text-primary)' }}>{m.credits}</td>
+                    <td style={{ padding: '11px 14px', fontSize: '13px', textAlign: 'center', fontWeight: '800', color: m.grade === 'O' ? '#16A34A' : m.grade === 'A+' ? 'var(--brand-l20)' : 'var(--text-primary)' }}>
                       {m.grade}
                     </td>
-                    <td style={{ padding: '11px 14px', fontSize: '13px', textAlign: 'center', fontWeight: '700' }}>{m.gradePoint}</td>
+                    <td style={{ padding: '11px 14px', fontSize: '13px', textAlign: 'center', fontWeight: '700', color: 'var(--text-primary)' }}>{m.gradePoint}</td>
                     <td style={{ padding: '11px 14px', textAlign: 'center' }}>
                       <span style={{ backgroundColor: '#DCFCE7', color: '#166534', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '800' }}>
                         PASS
@@ -277,7 +277,7 @@ export default function Results() {
             <div
               style={{
                 backgroundColor: 'var(--bg-subtle)',
-                border: '1.5px solid #CBD5E1',
+                border: '1.5px solid var(--border-color)',
                 borderRadius: '8px',
                 padding: '16px 20px',
                 display: 'flex',
@@ -299,7 +299,7 @@ export default function Results() {
                 </div>
                 <div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Semester GPA (SGPA)</div>
-                  <div style={{ fontSize: '20px', fontWeight: '900', color: '#2563EB', marginTop: '2px' }}>{activeExam.sgpa}</div>
+                  <div style={{ fontSize: '20px', fontWeight: '900', color: 'var(--brand-l20)', marginTop: '2px' }}>{activeExam.sgpa}</div>
                 </div>
               </div>
 
@@ -313,7 +313,7 @@ export default function Results() {
             </div>
 
             {/* Grading Scale Reference */}
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', borderTop: '1px dashed #CBD5E1', paddingTop: '12px', marginBottom: '40px', lineHeight: '18px' }}>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', borderTop: '1px dashed var(--border-color)', paddingTop: '12px', marginBottom: '40px', lineHeight: '18px' }}>
               <strong>Letter Grade to Grade Point Mapping:</strong> O (Outstanding - 10) | A+ (Excellent - 9) | A (Very Good - 8) | B+ (Good - 7) | B (Above Average - 6) | RA (Re-appear - 0).<br />
               This electronic statement is generated from SKCT Academic Enterprise Portal and is valid for official academic verifications.
             </div>
@@ -496,7 +496,7 @@ export default function Results() {
         <LoadingSpinner message="Loading examination results..." />
       ) : (
         <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
                 <th style={{ padding: '14px 18px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>ROLL</th>
