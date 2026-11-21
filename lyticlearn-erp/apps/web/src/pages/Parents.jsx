@@ -146,7 +146,7 @@ export default function Parents() {
 
   if (user?.role === 'TEACHER' && !isTutor) {
     return (
-      <div style={{ maxWidth: '800px', margin: '40px auto', padding: '36px', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #CBD5E1', textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+      <div style={{ maxWidth: '800px', margin: '40px auto', padding: '36px', backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #CBD5E1', textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
         <ShieldCheck size={48} color="#D97706" style={{ margin: '0 auto 16px' }} />
         <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', marginBottom: '8px' }}>
           Tutor-Restricted Parent Directory
@@ -500,7 +500,7 @@ export default function Parents() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
             {/* Father Details Card */}
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid #F1F5F9', paddingBottom: '8px' }}>
                 <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#1E40AF', textTransform: 'uppercase' }}>
                   Father's Details
@@ -519,7 +519,7 @@ export default function Parents() {
             </div>
 
             {/* Mother Details Card */}
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid #F1F5F9', paddingBottom: '8px' }}>
                 <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#7C3AED', textTransform: 'uppercase' }}>
                   Mother's Details

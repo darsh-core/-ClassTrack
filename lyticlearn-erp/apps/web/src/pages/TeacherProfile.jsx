@@ -178,7 +178,7 @@ export default function TeacherProfile() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--bg-card)',
                 border: '1.5px solid #E2E8F0',
                 color: '#0F172A',
                 padding: '9px 18px',
@@ -214,7 +214,7 @@ export default function TeacherProfile() {
           {/* Compact Faculty Context Strip */}
           <div
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
               border: '1.5px solid #E2E8F0',
               padding: '16px 22px',
@@ -283,7 +283,7 @@ export default function TeacherProfile() {
                   <div
                     key={course.id}
                     style={{
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--bg-card)',
                       borderRadius: '16px',
                       border: '1.5px solid #E2E8F0',
                       padding: '24px',
@@ -362,7 +362,7 @@ export default function TeacherProfile() {
                 <div>
                   <div
                     style={{
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--bg-card)',
                       borderRadius: '16px',
                       border: '1.5px solid #FCD34D',
                       padding: '24px',
@@ -411,7 +411,7 @@ export default function TeacherProfile() {
                   </div>
 
                   {/* Mentee Wards List Table */}
-                  <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '22px', marginBottom: '22px' }}>
+                  <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '22px', marginBottom: '22px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                       <h4 style={{ fontSize: '16.5px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
                         👥 Assigned Student Mentees (Wards Roster)
@@ -469,7 +469,7 @@ export default function TeacherProfile() {
                   </div>
                 </div>
               ) : (
-                <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '36px', textAlign: 'center' }}>
+                <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '36px', textAlign: 'center' }}>
                   <Users size={40} color="#94A3B8" style={{ margin: '0 auto 12px' }} />
                   <h4 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
                     Department Mentorship Portfolio
@@ -484,7 +484,7 @@ export default function TeacherProfile() {
 
           {/* SECTION 3: WEEKLY SCHEDULE */}
           {currentSection === 'timetable' && (
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
                   <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
@@ -548,7 +548,7 @@ export default function TeacherProfile() {
           {/* SECTION 4: RESEARCH, PAPERS & PATENTS */}
           {currentSection === 'research' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-              <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
                 <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
                   📚 Peer-Reviewed Journal Papers (Scopus / SCI / Web of Science)
                 </h3>
@@ -577,7 +577,7 @@ export default function TeacherProfile() {
                 </div>
               </div>
 
-              <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
                 <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
                   💡 Intellectual Property & Patents
                 </h3>
@@ -602,7 +602,7 @@ export default function TeacherProfile() {
               </div>
 
               {teacher.fundedProjects?.length > 0 && (
-                <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
+                <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
                   <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
                     💰 Sponsored Research Grants & Funded Projects
                   </h3>
@@ -625,7 +625,7 @@ export default function TeacherProfile() {
 
           {/* SECTION 5: QUALIFICATIONS & FDPS */}
           {currentSection === 'qualifications' && (
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
               <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 18px' }}>
                 🎓 Academic Qualifications & Higher Education
               </h3>
@@ -678,7 +678,7 @@ export default function TeacherProfile() {
 
           {/* SECTION 6: INSTITUTIONAL ROLES */}
           {currentSection === 'institutional' && (
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
               <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
                 🏛️ Institutional Responsibilities & Committee Appointments
               </h3>
@@ -711,7 +711,7 @@ export default function TeacherProfile() {
           {/* SECTION 7: CABIN & CONSULTATION */}
           {currentSection === 'contact' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
-              <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
                 <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
                   📍 Campus Cabin & Working Location
                 </h3>
@@ -731,7 +731,7 @@ export default function TeacherProfile() {
                 </div>
               </div>
 
-              <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
                 <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
                   ⏱️ Student Consultation & Office Hours
                 </h3>
@@ -932,7 +932,7 @@ export default function TeacherProfile() {
 
             <div
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--bg-card)',
                 borderRadius: '18px',
                 border: '1.5px solid #E2E8F0',
                 boxShadow: '0 4px 16px -2px rgba(15, 23, 42, 0.04)',
@@ -955,7 +955,7 @@ export default function TeacherProfile() {
                       borderBottom: isLast ? 'none' : '1px solid #F1F5F9',
                       cursor: 'pointer',
                       transition: 'all 0.16s ease',
-                      backgroundColor: '#FFFFFF'
+                      backgroundColor: 'var(--bg-card)'
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.backgroundColor = '#F8FAFC';

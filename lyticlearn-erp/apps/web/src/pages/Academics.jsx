@@ -186,22 +186,22 @@ export default function Academics() {
 
         {/* Section Highlights */}
         <div className="stats-grid" style={{ marginBottom: '28px' }}>
-          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+          <div className="stat-card" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
             <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>PROGRAMME</div>
             <div style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', marginTop: '4px' }}>B.Tech - IT</div>
             <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>Autonomous R-2023</div>
           </div>
-          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+          <div className="stat-card" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
             <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>TOTAL ENROLLED COURSES</div>
             <div style={{ fontSize: '22px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>{studentCourses.length} Courses</div>
             <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>Core, Labs & Mentoring</div>
           </div>
-          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+          <div className="stat-card" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
             <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>SEMESTER CREDITS</div>
             <div style={{ fontSize: '22px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>21 Credits</div>
             <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>Semester 05 Curriculum</div>
           </div>
-          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
+          <div className="stat-card" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
             <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>CLASSROOM SUITE</div>
             <div style={{ fontSize: '18px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>Active & Synced</div>
             <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>All coursework online</div>
@@ -209,7 +209,7 @@ export default function Academics() {
         </div>
 
         {/* Courses List */}
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ padding: '20px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>

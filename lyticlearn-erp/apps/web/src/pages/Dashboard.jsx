@@ -293,19 +293,19 @@ export default function Dashboard() {
             const capsuleCurrentGradient = 'linear-gradient(180deg, #67E8F9 0%, #38BDF8 30%, #2563EB 70%, #1D4ED8 100%)';
 
             return (
-              <div className="card" style={{ padding: '24px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', boxShadow: '0 4px 16px -2px rgba(15, 23, 42, 0.05)' }}>
+              <div className="card" style={{ padding: '24px', borderRadius: '18px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
                 {/* Header with Title, Regulation, and Actions */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '22px' }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <div style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: '#EFF6FF', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <div style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: 'rgba(37, 99, 235, 0.15)', color: 'var(--brand-l20)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <TrendingUp size={22} />
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                        <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                           Academic Performance & Semester-Wise CGPA Analytics
                         </h3>
-                        <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
+                        <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '3px 0 0' }}>
                           B.Tech Information Technology • Anna University Autonomous Grading System (10-Point Scale)
                         </p>
                       </div>
@@ -406,11 +406,11 @@ export default function Dashboard() {
                 >
                   {/* Left Column: Interactive Bar Graph */}
                   <div style={{
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--bg-card)',
                     borderRadius: '16px',
-                    border: '1.5px solid #E2E8F0',
+                    border: '1px solid var(--border-color)',
                     padding: '22px 20px 18px',
-                    boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
+                    boxShadow: 'var(--shadow-sm)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between'
@@ -606,11 +606,11 @@ export default function Dashboard() {
 
                   {/* Right Column: Semester Breakdown Details Table */}
                   <div style={{
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--bg-card)',
                     borderRadius: '16px',
-                    border: '1.5px solid #E2E8F0',
+                    border: '1px solid var(--border-color)',
                     padding: '22px 20px 18px',
-                    boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
+                    boxShadow: 'var(--shadow-sm)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between'
@@ -1080,43 +1080,43 @@ export default function Dashboard() {
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
             gap: '14px',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--bg-card)',
             padding: '16px 20px',
             borderRadius: '14px',
-            border: '1px solid #E2E8F0',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
+            border: '1px solid var(--border-color)',
+            boxShadow: 'var(--shadow-sm)'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: 'var(--bg-subtle)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
               <div>
-                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A' }}>III Year IT • Section E</div>
-                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>Class Tutor: Ms. B Narmatha • 63 Students</div>
+                <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>III Year IT • Section E</div>
+                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>Class Tutor: Ms. B Narmatha • 63 Students</div>
               </div>
               <span style={{ fontSize: '12px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '3px 8px', borderRadius: '6px' }}>90.7% Att.</span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: 'var(--bg-subtle)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
               <div>
-                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A' }}>III Year IT • Section G</div>
-                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>Faculty In-Charge: Mr. Edwin • 45 Students</div>
+                <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>III Year IT • Section G</div>
+                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>Faculty In-Charge: Mr. Edwin • 45 Students</div>
               </div>
               <span style={{ fontSize: '12px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '3px 8px', borderRadius: '6px' }}>88.9% Att.</span>
             </div>
           </div>
 
           {/* Today's Attendance Overview Card with Pie Chart & Choose Class Filter */}
-          <div className="card" style={{ padding: '24px', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '20px', borderBottom: '1px solid #F1F5F9', paddingBottom: '16px' }}>
+          <div className="card" style={{ padding: '24px', backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px' }}>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   Today's Attendance Overview
                 </h3>
-                <p style={{ color: '#64748B', fontSize: '13px', margin: '4px 0 0' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '4px 0 0' }}>
                   Live distribution of present, absent, and late student attendance
                 </p>
               </div>
 
               {/* Filter option: Choose Class */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <label htmlFor="hod-class-select" style={{ fontSize: '13px', fontWeight: '700', color: '#475569' }}>
+                <label htmlFor="hod-class-select" style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)' }}>
                   Choose Class:
                 </label>
                 <select
@@ -1127,11 +1127,11 @@ export default function Dashboard() {
                   style={{
                     padding: '8px 14px',
                     borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid var(--border-color)',
                     fontSize: '13px',
                     fontWeight: '600',
-                    color: '#0F172A',
-                    backgroundColor: '#F8FAFC',
+                    color: 'var(--text-primary)',
+                    backgroundColor: 'var(--bg-subtle)',
                     outline: 'none',
                     cursor: 'pointer',
                     minWidth: '220px'
@@ -1164,60 +1164,60 @@ export default function Dashboard() {
               {/* Numbers & Breakdown List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Total Marked */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'var(--bg-subtle)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#3B82F6' }} />
-                    <span style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>Total Students Marked</span>
+                    <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>Total Students Marked</span>
                   </div>
-                  <span style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>
+                  <span style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)' }}>
                     {metrics.todayAttendance?.totalMarked || 0}
                   </span>
                 </div>
 
                 {/* Present */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#F0FDF4', borderRadius: '10px', border: '1px solid #BBF7D0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'rgba(22, 163, 74, 0.15)', borderRadius: '10px', border: '1px solid rgba(22, 163, 74, 0.3)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#16A34A' }} />
                     <div>
-                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#166534' }}>Present</span>
-                      <span style={{ fontSize: '11px', color: '#15803D', marginLeft: '6px', fontWeight: '600' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#22C55E' }}>Present</span>
+                      <span style={{ fontSize: '11px', color: '#22C55E', marginLeft: '6px', fontWeight: '600' }}>
                         ({metrics.todayAttendance?.presentPct || metrics.todayAttendance?.percentage || 0}%)
                       </span>
                     </div>
                   </div>
-                  <span style={{ fontSize: '18px', fontWeight: '800', color: '#15803D' }}>
+                  <span style={{ fontSize: '18px', fontWeight: '800', color: '#22C55E' }}>
                     {metrics.todayAttendance?.presentCount || 0}
                   </span>
                 </div>
 
                 {/* Absent */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FEF2F2', borderRadius: '10px', border: '1px solid #FECACA' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'rgba(220, 38, 38, 0.15)', borderRadius: '10px', border: '1px solid rgba(220, 38, 38, 0.3)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#DC2626' }} />
                     <div>
-                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#991B1B' }}>Absent</span>
-                      <span style={{ fontSize: '11px', color: '#B91C1C', marginLeft: '6px', fontWeight: '600' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#EF4444' }}>Absent</span>
+                      <span style={{ fontSize: '11px', color: '#EF4444', marginLeft: '6px', fontWeight: '600' }}>
                         ({metrics.todayAttendance?.absentPct || 0}%)
                       </span>
                     </div>
                   </div>
-                  <span style={{ fontSize: '18px', fontWeight: '800', color: '#B91C1C' }}>
+                  <span style={{ fontSize: '18px', fontWeight: '800', color: '#EF4444' }}>
                     {metrics.todayAttendance?.absentCount || 0}
                   </span>
                 </div>
 
                 {/* Late */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FFFBEB', borderRadius: '10px', border: '1px solid #FDE68A' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'rgba(217, 119, 6, 0.15)', borderRadius: '10px', border: '1px solid rgba(217, 119, 6, 0.3)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#D97706' }} />
                     <div>
-                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#92400E' }}>Late</span>
-                      <span style={{ fontSize: '11px', color: '#B45309', marginLeft: '6px', fontWeight: '600' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#F59E0B' }}>Late</span>
+                      <span style={{ fontSize: '11px', color: '#F59E0B', marginLeft: '6px', fontWeight: '600' }}>
                         ({metrics.todayAttendance?.latePct || 0}%)
                       </span>
                     </div>
                   </div>
-                  <span style={{ fontSize: '18px', fontWeight: '800', color: '#B45309' }}>
+                  <span style={{ fontSize: '18px', fontWeight: '800', color: '#F59E0B' }}>
                     {metrics.todayAttendance?.lateCount || 0}
                   </span>
                 </div>
@@ -1226,13 +1226,13 @@ export default function Dashboard() {
           </div>
 
           {/* Announcements Section directly below Today's Attendance Overview */}
-          <div className="card" style={{ padding: '24px', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid #F1F5F9', paddingBottom: '14px' }}>
+          <div className="card" style={{ padding: '24px', backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-color)', paddingBottom: '14px' }}>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   Announcements & Department Circulars
                 </h3>
-                <p style={{ color: '#64748B', fontSize: '13px', margin: '4px 0 0' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '4px 0 0' }}>
                   Official notifications and communications
                 </p>
               </div>
@@ -1242,7 +1242,7 @@ export default function Dashboard() {
             </div>
 
             {data.recentAnnouncements?.length === 0 ? (
-              <div style={{ padding: '32px', textAlign: 'center', color: '#64748B', fontSize: '14px' }}>
+              <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
                 No active announcements found.
               </div>
             ) : (
@@ -1253,28 +1253,28 @@ export default function Dashboard() {
                     style={{
                       padding: '16px',
                       borderRadius: '12px',
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
+                      backgroundColor: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-color)',
                       transition: 'transform 0.1s, box-shadow 0.1s'
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px' }}>
-                      <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'gap 8px' }}>
+                      <h4 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                         {a.title}
                       </h4>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ backgroundColor: '#DBEAFE', color: '#1E40AF', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ backgroundColor: 'rgba(37, 99, 235, 0.15)', color: 'var(--brand-l20)', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>
                           {a.target_type === 'SCHOOL' ? 'Campus Wide' : a.target_type}
                         </span>
-                        <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '500' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>
                           {new Date(a.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                       </div>
                     </div>
-                    <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '20px', marginTop: '8px', marginBottom: '8px' }}>
+                    <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: '20px', marginTop: '8px', marginBottom: '8px' }}>
                       {a.message}
                     </p>
-                    <div style={{ fontSize: '11.5px', color: '#94A3B8', fontWeight: '600' }}>
+                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '600' }}>
                       Posted by {a.created_by_name || 'Department Administration'}
                     </div>
                   </div>
@@ -1405,16 +1405,16 @@ export default function Dashboard() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* 1. Sleek, Compact Status Strip */}
           <div style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--bg-card)',
             borderRadius: '14px',
-            border: '1px solid #E2E8F0',
+            border: '1px solid var(--border-color)',
             padding: '16px 20px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: '14px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
+            boxShadow: 'var(--shadow-sm)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div style={{
@@ -1431,14 +1431,14 @@ export default function Dashboard() {
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                  <span style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
                     Welcome, Ms. B Narmatha
                   </span>
-                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#1D4ED8', backgroundColor: '#EFF6FF', padding: '2px 8px', borderRadius: '6px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--brand-l20)', backgroundColor: 'rgba(37, 99, 235, 0.15)', padding: '2px 8px', borderRadius: '6px' }}>
                     Day Order III Active
                   </span>
                 </div>
-                <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '2px' }}>
+                <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
                   Sri Krishna College of Technology • Odd Semester 2026-2027
                 </div>
               </div>
@@ -1498,15 +1498,15 @@ export default function Dashboard() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px', alignItems: 'start' }}>
             
             {/* Left Column: My Teaching Sections & Schedule Summary */}
-            <div className="card" style={{ borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px', backgroundColor: '#FFFFFF' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #F1F5F9' }}>
+            <div className="card" style={{ borderRadius: '14px', border: '1px solid var(--border-color)', padding: '20px', backgroundColor: 'var(--bg-card)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-color)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <BookOpen size={18} color="#2563EB" />
-                  <span style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                  <BookOpen size={18} color="var(--brand-l20)" />
+                  <span style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
                     Assigned Classes & Schedule
                   </span>
                 </div>
-                <Link to="/timetable" style={{ fontSize: '12px', fontWeight: '700', color: '#2563EB', textDecoration: 'none' }}>
+                <Link to="/timetable" style={{ fontSize: '12px', fontWeight: '700', color: 'var(--brand-l20)', textDecoration: 'none' }}>
                   Full Timetable →
                 </Link>
               </div>
@@ -1589,15 +1589,15 @@ export default function Dashboard() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               
               {/* Campus Bulletins (Clean Compact View) */}
-              <div className="card" style={{ borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px', backgroundColor: '#FFFFFF' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid #F1F5F9' }}>
+              <div className="card" style={{ borderRadius: '14px', border: '1px solid var(--border-color)', padding: '20px', backgroundColor: 'var(--bg-card)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-color)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Megaphone size={17} color="#D97706" />
-                    <span style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                    <span style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
                       Department Bulletins
                     </span>
                   </div>
-                  <Link to="/announcements" style={{ fontSize: '12px', fontWeight: '700', color: '#2563EB', textDecoration: 'none' }}>
+                  <Link to="/announcements" style={{ fontSize: '12px', fontWeight: '700', color: 'var(--brand-l20)', textDecoration: 'none' }}>
                     View All →
                   </Link>
                 </div>
@@ -1609,19 +1609,19 @@ export default function Dashboard() {
                       style={{
                         padding: '10px 12px',
                         borderRadius: '8px',
-                        backgroundColor: '#F8FAFC',
-                        border: '1px solid #F1F5F9'
+                        backgroundColor: 'var(--bg-subtle)',
+                        border: '1px solid var(--border-color)'
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: '700', color: '#0F172A' }}>
+                        <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>
                           {a.title}
                         </span>
-                        <span style={{ fontSize: '11px', color: '#94A3B8', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                           {a.created_at ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Nov 16'}
                         </span>
                       </div>
-                      <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0', lineHeight: '1.4', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                      <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0', lineHeight: '1.4', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
                         {a.message}
                       </p>
                     </div>
@@ -1631,21 +1631,21 @@ export default function Dashboard() {
 
               {/* Tutor & Profile Quick Strip */}
               <div style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--bg-card)',
                 borderRadius: '14px',
-                border: '1px solid #E2E8F0',
+                border: '1px solid var(--border-color)',
                 padding: '16px 20px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 gap: '12px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
+                boxShadow: 'var(--shadow-sm)'
               }}>
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A' }}>
+                  <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
                     Faculty Profile & Mentorship
                   </div>
-                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     View your research, teaching load & cabin details
                   </div>
                 </div>

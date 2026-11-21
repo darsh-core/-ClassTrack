@@ -117,7 +117,7 @@ export default function Notifications() {
         </div>
 
         {/* Tab Switcher */}
-        <div style={{ display: 'flex', gap: 8, background: '#f1f5f9', padding: '4px', borderRadius: '10px' }}>
+        <div style={{ display: 'flex', gap: 8, background: 'var(--bg-subtle)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
           <button
             type="button"
             onClick={() => setActiveTab('CIRCULARS')}
@@ -127,13 +127,13 @@ export default function Notifications() {
               gap: 6,
               border: 'none',
               background: activeTab === 'CIRCULARS' ? 'var(--bg-card)' : 'transparent',
-              color: activeTab === 'CIRCULARS' ? 'var(--brand-blue)' : 'var(--text-muted)',
+              color: activeTab === 'CIRCULARS' ? 'var(--brand-l20)' : 'var(--text-muted)',
               padding: '8px 16px',
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 700,
               cursor: 'pointer',
-              boxShadow: activeTab === 'CIRCULARS' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+              boxShadow: activeTab === 'CIRCULARS' ? 'var(--shadow-sm)' : 'none',
             }}
           >
             <Bell size={15} />
@@ -148,14 +148,14 @@ export default function Notifications() {
               alignItems: 'center',
               gap: 6,
               border: 'none',
-              background: activeTab === 'SMS_DISPATCHES' ? '#ffffff' : 'transparent',
-              color: activeTab === 'SMS_DISPATCHES' ? '#ea580c' : '#64748b',
+              background: activeTab === 'SMS_DISPATCHES' ? 'var(--bg-card)' : 'transparent',
+              color: activeTab === 'SMS_DISPATCHES' ? 'var(--brand-l20)' : 'var(--text-muted)',
               padding: '8px 16px',
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 700,
               cursor: 'pointer',
-              boxShadow: activeTab === 'SMS_DISPATCHES' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+              boxShadow: activeTab === 'SMS_DISPATCHES' ? 'var(--shadow-sm)' : 'none',
             }}
           >
             <Send size={15} />
@@ -171,9 +171,9 @@ export default function Notifications() {
             <button
               onClick={markAllRead}
               style={{
-                backgroundColor: '#F1F5F9',
-                color: '#0F172A',
-                border: '1px solid #E2E8F0',
+                backgroundColor: 'var(--bg-card)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--border-color)',
                 borderRadius: '8px',
                 padding: '6px 14px',
                 fontSize: '12px',
@@ -190,14 +190,15 @@ export default function Notifications() {
               <div
                 key={n.id}
                 style={{
-                  backgroundColor: n.read ? '#FFFFFF' : '#F0F9FF',
+                  backgroundColor: n.read ? 'var(--bg-card)' : 'rgba(0, 106, 204, 0.12)',
                   borderRadius: '16px',
                   padding: '18px 20px',
                   border: '1px solid',
-                  borderColor: n.read ? '#E2E8F0' : '#BAE6FD',
+                  borderColor: n.read ? 'var(--border-color)' : 'var(--brand-d20)',
                   display: 'flex',
                   gap: '16px',
                   alignItems: 'flex-start',
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 <div
@@ -205,8 +206,8 @@ export default function Notifications() {
                     width: '40px',
                     height: '40px',
                     borderRadius: '12px',
-                    backgroundColor: n.read ? '#F1F5F9' : '#0284C7',
-                    color: n.read ? '#64748B' : '#FFFFFF',
+                    backgroundColor: n.read ? 'var(--bg-subtle)' : 'var(--brand-d20)',
+                    color: n.read ? 'var(--text-muted)' : '#FFFFFF',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -218,12 +219,12 @@ export default function Notifications() {
 
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#0F172A' }}>{n.title}</h4>
-                    <span style={{ fontSize: '12px', color: '#94A3B8' }}>
+                    <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>{n.title}</h4>
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                       {new Date(n.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                     </span>
                   </div>
-                  <p style={{ margin: 0, fontSize: '13.5px', color: '#475569', lineHeight: '20px' }}>{n.body}</p>
+                  <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: '20px' }}>{n.body}</p>
                 </div>
               </div>
             ))}
@@ -242,14 +243,14 @@ export default function Notifications() {
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: 12,
-              background: '#ffffff',
+              background: 'var(--bg-card)',
               padding: '14px 18px',
               borderRadius: '12px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--border-color)',
             }}
           >
             <div style={{ position: 'relative', flex: 1, minWidth: 260, maxWidth: 450 }}>
-              <Search size={16} color="#94a3b8" style={{ position: 'absolute', left: 12, top: 11 }} />
+              <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: 12, top: 11 }} />
               <input
                 type="text"
                 placeholder="Search by student name, roll no, parent phone, or teacher..."
@@ -259,7 +260,9 @@ export default function Notifications() {
                   width: '100%',
                   padding: '8px 12px 8px 36px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border-color)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--text-primary)',
                   fontSize: '13px',
                   outline: 'none',
                 }}
@@ -274,9 +277,9 @@ export default function Notifications() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                background: '#f8fafc',
-                color: '#334155',
-                border: '1px solid #cbd5e1',
+                background: 'var(--bg-subtle)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--border-color)',
                 padding: '8px 14px',
                 borderRadius: '8px',
                 fontSize: '12px',
@@ -291,23 +294,23 @@ export default function Notifications() {
 
           {/* Dispatches List */}
           {smsLoading ? (
-            <div style={{ padding: 48, textAlign: 'center', color: '#64748b' }}>
+            <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
               <RefreshCw size={24} className="spin" style={{ margin: '0 auto 10px' }} />
               <p style={{ fontWeight: 600 }}>Loading dispatched SMS messages from database...</p>
             </div>
           ) : filteredDispatches.length === 0 ? (
             <div
               style={{
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
                 borderRadius: '14px',
                 padding: '48px 24px',
                 textAlign: 'center',
-                color: '#64748b',
+                color: 'var(--text-muted)',
               }}
             >
-              <MessageSquare size={36} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
-              <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1e293b', marginBottom: 4 }}>
+              <MessageSquare size={36} color="var(--text-muted)" style={{ margin: '0 auto 12px' }} />
+              <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
                 No SMS Dispatches Found
               </h3>
               <p style={{ fontSize: '13px' }}>
@@ -331,40 +334,40 @@ export default function Notifications() {
                   <div
                     key={item.id}
                     style={{
-                      background: '#ffffff',
-                      border: '1px solid #e2e8f0',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
                       borderRadius: '12px',
                       padding: '14px 18px',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+                      boxShadow: 'var(--shadow-sm)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                          <span style={{ fontWeight: 700, fontSize: '14px', color: '#0f172a' }}>
+                          <span style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-primary)' }}>
                             {item.student_name || 'Student'}
                           </span>
                           {item.admission_number && (
-                            <span style={{ fontSize: '11px', background: '#eff6ff', color: '#1d4ed8', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
+                            <span style={{ fontSize: '11px', background: 'rgba(37, 99, 235, 0.15)', color: 'var(--brand-l20)', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
                               {item.admission_number}
                             </span>
                           )}
                           {item.class_name && (
-                            <span style={{ fontSize: '11px', background: '#f1f5f9', color: '#475569', padding: '2px 8px', borderRadius: 4, fontWeight: 600 }}>
+                            <span style={{ fontSize: '11px', background: 'var(--bg-subtle)', color: 'var(--text-secondary)', padding: '2px 8px', borderRadius: 4, fontWeight: 600 }}>
                               {item.class_name} {item.section_name ? `• ${item.section_name}` : ''}
                             </span>
                           )}
                           {item.period_number && (
-                            <span style={{ fontSize: '11px', background: '#fff7ed', color: '#c2410c', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
+                            <span style={{ fontSize: '11px', background: 'rgba(234, 88, 12, 0.15)', color: '#FB923C', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
                               Period {item.period_number}
                             </span>
                           )}
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 4, fontSize: '12px', color: '#64748b', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 4, fontSize: '12px', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                            <Phone size={12} color="#0284c7" />
-                            Recipient: <strong style={{ color: '#0f172a' }}>{item.recipient_phone}</strong> ({item.recipient_name || 'Parent'})
+                            <Phone size={12} color="var(--brand-l20)" />
+                            Recipient: <strong style={{ color: 'var(--text-primary)' }}>{item.recipient_phone}</strong> ({item.recipient_name || 'Parent'})
                           </span>
                           <span>•</span>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -386,9 +389,9 @@ export default function Notifications() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 4,
-                            background: '#dcfce7',
-                            color: '#166534',
-                            border: '1px solid #bbf7d0',
+                            background: 'rgba(22, 163, 74, 0.15)',
+                            color: '#22C55E',
+                            border: '1px solid rgba(22, 163, 74, 0.3)',
                             padding: '3px 10px',
                             borderRadius: '16px',
                             fontSize: '11px',
@@ -402,8 +405,8 @@ export default function Notifications() {
                           type="button"
                           onClick={() => setExpandedId(isExpanded ? null : item.id)}
                           style={{
-                            background: '#f8fafc',
-                            border: '1px solid #cbd5e1',
+                            background: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-color)',
                             borderRadius: 6,
                             padding: '4px 8px',
                             cursor: 'pointer',
@@ -411,7 +414,7 @@ export default function Notifications() {
                             alignItems: 'center',
                             fontSize: '11px',
                             fontWeight: 600,
-                            color: '#475569',
+                            color: 'var(--text-secondary)',
                           }}
                         >
                           {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
@@ -425,19 +428,19 @@ export default function Notifications() {
                         style={{
                           marginTop: 12,
                           padding: '12px 14px',
-                          background: '#f8fafc',
+                          background: 'var(--bg-subtle)',
                           borderRadius: 8,
-                          border: '1px solid #e2e8f0',
+                          border: '1px solid var(--border-color)',
                           fontSize: '12.5px',
-                          color: '#1e293b',
+                          color: 'var(--text-primary)',
                           lineHeight: 1.5,
                         }}
                       >
-                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', marginBottom: 4 }}>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>
                           Message Text Delivered to Parent Default Messaging App:
                         </div>
                         {item.message_text}
-                        <div style={{ marginTop: 8, fontSize: '10.5px', color: '#94a3b8', display: 'flex', gap: 12 }}>
+                        <div style={{ marginTop: 8, fontSize: '10.5px', color: 'var(--text-muted)', display: 'flex', gap: 12 }}>
                           <span>Gateway Ref: {item.gateway_ref || 'SMS-GW-2026'}</span>
                           <span>Channel: {item.delivery_channel || 'GENERAL_SMS_GATEWAY'}</span>
                         </div>

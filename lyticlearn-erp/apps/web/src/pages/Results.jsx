@@ -139,7 +139,7 @@ export default function Results() {
                   border: '1px solid #CBD5E1',
                   fontSize: '13.5px',
                   fontWeight: '600',
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--bg-card)',
                   outline: 'none'
                 }}
               >
@@ -164,7 +164,7 @@ export default function Results() {
         </div>
 
         {!activeExam ? (
-          <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', color: '#64748B' }}>
+          <div style={{ padding: '48px', textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid #E2E8F0', color: '#64748B' }}>
             No examination marks recorded for your register number yet.
           </div>
         ) : (
@@ -172,7 +172,7 @@ export default function Results() {
           <div
             id="printable-marksheet"
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
               border: '2px solid #CBD5E1',
               padding: '36px 40px',
@@ -358,7 +358,7 @@ export default function Results() {
   // ==========================================
   if (user?.role === 'TEACHER' && !isTutor) {
     return (
-      <div style={{ maxWidth: '800px', margin: '40px auto', padding: '36px', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #CBD5E1', textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+      <div style={{ maxWidth: '800px', margin: '40px auto', padding: '36px', backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #CBD5E1', textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
         <ShieldCheck size={48} color="#D97706" style={{ margin: '0 auto 16px' }} />
         <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', marginBottom: '8px' }}>
           Tutor-Restricted Grade Sheet Access
@@ -461,7 +461,7 @@ export default function Results() {
               borderRadius: '10px',
               border: '1px solid #E2E8F0',
               fontSize: '13.5px',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--bg-card)',
               color: '#0F172A',
               fontWeight: '600',
               outline: 'none'
@@ -495,7 +495,7 @@ export default function Results() {
       {adminLoading ? (
         <LoadingSpinner message="Loading examination results..." />
       ) : (
-        <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>

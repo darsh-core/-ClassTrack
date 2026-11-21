@@ -80,7 +80,7 @@ export default function StudentProfile() {
                 width: '90px',
                 height: '90px',
                 borderRadius: '50%',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--bg-card)',
                 color: '#1E3A8A',
                 display: 'flex',
                 alignItems: 'center',
@@ -130,7 +130,7 @@ export default function StudentProfile() {
       {/* Grid: Academic Details & Personal Information */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>
         {/* Academic Details Card */}
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
             <GraduationCap size={20} color="#2563EB" />
             <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
@@ -177,7 +177,7 @@ export default function StudentProfile() {
         </div>
 
         {/* Personal & Contact Details Card */}
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
             <User size={20} color="#0D9488" />
             <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
@@ -221,7 +221,7 @@ export default function StudentProfile() {
       </div>
 
       {/* Parent & Guardian Dossier */}
-      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', marginTop: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+      <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', marginTop: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
           <Users size={20} color="#7C3AED" />
           <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>

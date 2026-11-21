@@ -138,18 +138,18 @@ export default function Sidebar({ isOpen, onClose }) {
             height: '38px',
             borderRadius: '8px',
             objectFit: 'contain',
-            backgroundColor: 'var(--bg-card)',
+            backgroundColor: '#FFFFFF',
             padding: '2px',
-            boxShadow: 'var(--shadow-sm)',
-            border: '1px solid var(--border-color)',
+            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.3)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
             flexShrink: 0,
           }}
         />
         <div className="brand-text" style={{ overflow: 'hidden' }}>
-          <h1 style={{ fontSize: '15.5px', fontWeight: '800', letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: 0, whiteSpace: 'nowrap' }}>
+          <h1 style={{ fontSize: '15.5px', fontWeight: '800', letterSpacing: '-0.02em', color: '#FFFFFF', margin: 0, whiteSpace: 'nowrap' }}>
             SKCT CLASSTRACK
           </h1>
-          <p style={{ fontSize: '10.5px', color: 'var(--text-muted)', letterSpacing: '0.01em', margin: '2px 0 0', textTransform: 'none', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
+          <p style={{ fontSize: '10.5px', color: '#94A3B8', letterSpacing: '0.01em', margin: '2px 0 0', textTransform: 'none', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
             "Your Path to Excellence."
           </p>
         </div>
@@ -173,12 +173,12 @@ export default function Sidebar({ isOpen, onClose }) {
         })}
       </nav>
 
-      <div className="sidebar-footer">
-        <div className="institute-badge">
-          <div className="institute-name" style={{ fontSize: '12px' }}>
+      <div className="sidebar-footer" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.12)', padding: '16px' }}>
+        <div className="institute-badge" style={{ backgroundColor: 'rgba(0, 0, 0, 0.25)', border: '1px solid rgba(255, 255, 255, 0.12)', padding: '10px 12px', borderRadius: '6px' }}>
+          <div className="institute-name" style={{ fontSize: '12px', fontWeight: '700', color: '#F8FAFC', marginBottom: '2px' }}>
             {user?.institute?.name || 'Sri Krishna College of Technology'}
           </div>
-          <div className="institute-code" style={{ fontSize: '10px' }}>
+          <div className="institute-code" style={{ fontSize: '10px', fontWeight: '700', color: '#73BCFF', letterSpacing: '0.04em' }}>
             {user?.institute?.code || 'SKCT26'} • {role}
           </div>
         </div>

@@ -227,7 +227,7 @@ export default function SentSmsLogModal({ isOpen, onClose }) {
                             onClick={() => setExpandedId(isExpanded ? null : d.id)}
                             style={{
                               border: '1px solid #cbd5e1',
-                              background: '#ffffff',
+                              background: 'var(--bg-card)',
                               color: '#0284c7',
                               fontSize: 11,
                               fontWeight: 600,
@@ -245,7 +245,7 @@ export default function SentSmsLogModal({ isOpen, onClose }) {
                       {isExpanded && (
                         <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
                           <td colSpan={6} style={{ padding: '10px 14px' }}>
-                            <div style={{ background: '#ffffff', padding: 12, borderRadius: 6, border: '1px solid #e2e8f0' }}>
+                            <div style={{ background: 'var(--bg-card)', padding: 12, borderRadius: 6, border: '1px solid #e2e8f0' }}>
                               <div style={{ fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4 }}>
                                 Message Body Dispatched to Parent:
                               </div>

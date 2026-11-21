@@ -683,28 +683,28 @@ export default function Attendance() {
 
         {/* Metric Cards */}
         <div className="stats-grid" style={{ marginBottom: '28px' }}>
-          <div className="stat-card" style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
-            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#64748B' }}>TOTAL SESSIONS CONDUCTED</div>
-            <div style={{ fontSize: '28px', fontWeight: '800', color: '#0F172A', marginTop: '6px' }}>{overall.total}</div>
-            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>Across all courses</div>
+          <div className="stat-card" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-color)', padding: '20px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--text-muted)' }}>TOTAL SESSIONS CONDUCTED</div>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '6px' }}>{overall.total}</div>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Across all courses</div>
           </div>
 
-          <div className="stat-card" style={{ backgroundColor: '#F0FDF4', borderRadius: '14px', border: '1px solid #BBF7D0', padding: '20px' }}>
-            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#166534' }}>SESSIONS ATTENDED</div>
-            <div style={{ fontSize: '28px', fontWeight: '800', color: '#16A34A', marginTop: '6px' }}>{overall.present}</div>
-            <div style={{ fontSize: '12px', color: '#15803D', marginTop: '4px' }}>Present & marked on time</div>
+          <div className="stat-card" style={{ backgroundColor: 'rgba(22, 163, 74, 0.15)', borderRadius: '14px', border: '1px solid rgba(22, 163, 74, 0.3)', padding: '20px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#22C55E' }}>SESSIONS ATTENDED</div>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: '#22C55E', marginTop: '6px' }}>{overall.present}</div>
+            <div style={{ fontSize: '12px', color: '#22C55E', marginTop: '4px' }}>Present & marked on time</div>
           </div>
 
-          <div className="stat-card" style={{ backgroundColor: '#FEF2F2', borderRadius: '14px', border: '1px solid #FECACA', padding: '20px' }}>
-            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#991B1B' }}>SESSIONS ABSENT</div>
-            <div style={{ fontSize: '28px', fontWeight: '800', color: '#DC2626', marginTop: '6px' }}>{overall.absent}</div>
-            <div style={{ fontSize: '12px', color: '#B91C1C', marginTop: '4px' }}>Unexcused absences</div>
+          <div className="stat-card" style={{ backgroundColor: 'rgba(220, 38, 38, 0.15)', borderRadius: '14px', border: '1px solid rgba(220, 38, 38, 0.3)', padding: '20px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#EF4444' }}>SESSIONS ABSENT</div>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: '#EF4444', marginTop: '6px' }}>{overall.absent}</div>
+            <div style={{ fontSize: '12px', color: '#EF4444', marginTop: '4px' }}>Unexcused absences</div>
           </div>
 
-          <div className="stat-card" style={{ backgroundColor: '#FFFBEB', borderRadius: '14px', border: '1px solid #FDE68A', padding: '20px' }}>
-            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#92400E' }}>LATE / TARDY</div>
-            <div style={{ fontSize: '28px', fontWeight: '800', color: '#D97706', marginTop: '6px' }}>{overall.late}</div>
-            <div style={{ fontSize: '12px', color: '#B45309', marginTop: '4px' }}>Recorded with condonation</div>
+          <div className="stat-card" style={{ backgroundColor: 'rgba(217, 119, 6, 0.15)', borderRadius: '14px', border: '1px solid rgba(217, 119, 6, 0.3)', padding: '20px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#F59E0B' }}>LATE / TARDY</div>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: '#F59E0B', marginTop: '6px' }}>{overall.late}</div>
+            <div style={{ fontSize: '12px', color: '#F59E0B', marginTop: '4px' }}>Recorded with condonation</div>
           </div>
         </div>
 
@@ -718,12 +718,12 @@ export default function Attendance() {
         }}>
           {/* THE CLEAN MODERN WHITE THEME CALENDAR WIDGET */}
           <div style={{
-            backgroundColor: '#FFFFFF',
-            color: '#0F172A',
+            backgroundColor: 'var(--bg-card)',
+            color: 'var(--text-primary)',
             borderRadius: '24px',
             padding: '28px 24px',
-            boxShadow: '0 10px 30px -5px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03)',
-            border: '1px solid #E2E8F0',
+            boxShadow: 'var(--shadow-sm)',
+            border: '1px solid var(--border-color)',
             maxWidth: '430px',
             width: '100%',
             margin: '0 auto',
@@ -905,14 +905,14 @@ export default function Attendance() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {/* Quick Month Switcher & Selector */}
             <div style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--border-color)',
               padding: '20px 22px',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              boxShadow: 'var(--shadow-sm)'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
-                <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
+                <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
                   Select Calendar Term
                 </span>
                 <button
@@ -941,11 +941,11 @@ export default function Attendance() {
                   width: '100%',
                   padding: '10px 14px',
                   borderRadius: '10px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--border-color)',
                   fontSize: '14px',
                   fontWeight: '700',
-                  color: '#0F172A',
-                  backgroundColor: '#F8FAFC',
+                  color: 'var(--text-primary)',
+                  backgroundColor: 'var(--bg-subtle)',
                   outline: 'none',
                   cursor: 'pointer',
                   marginBottom: '14px'
@@ -964,15 +964,15 @@ export default function Attendance() {
               </select>
 
               {/* Color Code Legend */}
-              <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '14px' }}>
+              <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '13.5px', fontWeight: '700' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#991B1B' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#EF4444' }}>
                     <span>🔴</span>- absent
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#166534' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#22C55E' }}>
                     <span>🟢</span>- present
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#854D0E' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#F59E0B' }}>
                     <span>🟡</span>- holiday
                   </span>
                 </div>
@@ -981,17 +981,17 @@ export default function Attendance() {
 
             {/* Monthly Stats Strip */}
             <div style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--border-color)',
               padding: '18px 22px',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+              boxShadow: 'var(--shadow-sm)'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A' }}>
+                <span style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
                   {MONTH_NAMES[calMonth]} {calYear} Summary
                 </span>
-                <span style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', backgroundColor: '#F1F5F9', padding: '2px 8px', borderRadius: '6px' }}>
+                <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', backgroundColor: 'var(--bg-subtle)', padding: '2px 8px', borderRadius: '6px' }}>
                   {activeCurDays.length} Total Days
                 </span>
               </div>
@@ -1104,56 +1104,56 @@ export default function Attendance() {
         </div>
 
         {/* Subject-Wise Attendance Breakdown Table */}
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', marginBottom: '32px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-          <div style={{ padding: '20px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden', marginBottom: '32px', boxShadow: 'var(--shadow-sm)' }}>
+          <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                 Course-Wise Attendance Breakdown
               </h2>
-              <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '3px 0 0' }}>
                 Course code, faculty in-charge, hours conducted, and percentage
               </p>
             </div>
-            <span style={{ fontSize: '12px', fontWeight: '700', color: '#2563EB', backgroundColor: '#EFF6FF', padding: '4px 10px', borderRadius: '6px' }}>
+            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--brand-l20)', backgroundColor: 'rgba(37, 99, 235, 0.15)', padding: '4px 10px', borderRadius: '6px' }}>
               Minimum 75% Required
             </span>
           </div>
 
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE CODE</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE TITLE</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>FACULTY</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>HOURS HELD</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>ATTENDED</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>PERCENTAGE</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>STATUS</th>
+              <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>COURSE CODE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>COURSE TITLE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>FACULTY</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textAlign: 'center' }}>HOURS HELD</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textAlign: 'center' }}>ATTENDED</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textAlign: 'center' }}>PERCENTAGE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textAlign: 'center' }}>STATUS</th>
               </tr>
             </thead>
             <tbody>
               {subjectWise.map((sub) => {
                 const isSubEligible = sub.percentage >= 75;
                 return (
-                  <tr key={sub.subject_code} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                    <td style={{ padding: '14px 20px', fontWeight: '800', color: '#2563EB', fontSize: '13px' }}>
+                  <tr key={sub.subject_code} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                    <td style={{ padding: '14px 20px', fontWeight: '800', color: 'var(--brand-l20)', fontSize: '13px' }}>
                       {sub.subject_code}
                     </td>
-                    <td style={{ padding: '14px 20px', fontWeight: '700', color: '#0F172A', fontSize: '13.5px' }}>
+                    <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
                       {sub.subject_name}
                     </td>
-                    <td style={{ padding: '14px 20px', fontSize: '13px', color: '#475569' }}>
+                    <td style={{ padding: '14px 20px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                       {sub.teacher_name || 'Department Faculty'}
                     </td>
-                    <td style={{ padding: '14px 20px', fontSize: '13.5px', color: '#0F172A', textAlign: 'center', fontWeight: '600' }}>
+                    <td style={{ padding: '14px 20px', fontSize: '13.5px', color: 'var(--text-primary)', textAlign: 'center', fontWeight: '600' }}>
                       {sub.total}
                     </td>
-                    <td style={{ padding: '14px 20px', fontSize: '13.5px', color: '#16A34A', textAlign: 'center', fontWeight: '700' }}>
+                    <td style={{ padding: '14px 20px', fontSize: '13.5px', color: '#22C55E', textAlign: 'center', fontWeight: '700' }}>
                       {sub.present}
                     </td>
                     <td style={{ padding: '14px 20px', textAlign: 'center' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontWeight: '800', fontSize: '14px', color: isSubEligible ? '#16A34A' : '#DC2626' }}>
+                        <span style={{ fontWeight: '800', fontSize: '14px', color: isSubEligible ? '#22C55E' : '#EF4444' }}>
                           {sub.percentage}%
                         </span>
                       </div>
@@ -1161,8 +1161,8 @@ export default function Attendance() {
                     <td style={{ padding: '14px 20px', textAlign: 'center' }}>
                       <span
                         style={{
-                          backgroundColor: isSubEligible ? '#DCFCE7' : '#FEE2E2',
-                          color: isSubEligible ? '#166534' : '#991B1B',
+                          backgroundColor: isSubEligible ? 'rgba(22, 163, 74, 0.15)' : 'rgba(220, 38, 38, 0.15)',
+                          color: isSubEligible ? '#22C55E' : '#EF4444',
                           padding: '4px 10px',
                           borderRadius: '6px',
                           fontSize: '11px',
@@ -1180,13 +1180,13 @@ export default function Attendance() {
         </div>
 
         {/* Detailed Session Logs */}
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-          <div style={{ padding: '18px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
+          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                 Attendance Session Logs ({filteredRecords.length})
               </h2>
-              <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '3px 0 0' }}>
                 Complete individual session-by-session history for your register number
               </p>
             </div>
@@ -1558,7 +1558,7 @@ export default function Attendance() {
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 6,
-                        background: '#ffffff',
+                        background: 'var(--bg-card)',
                         color: '#ea580c',
                         border: '1px solid #fdba74',
                         padding: '6px 14px',
@@ -1566,7 +1566,7 @@ export default function Attendance() {
                         fontSize: 12,
                         fontWeight: 700,
                         cursor: 'pointer',
-                        boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                        boxShadow: 'var(--shadow-sm)',
                       }}
                     >
                       <MessageSquare size={13} color="#ea580c" />
@@ -1610,12 +1610,12 @@ export default function Attendance() {
                       <div
                         key={s.id}
                         style={{
-                          background: '#ffffff',
-                          border: '1px solid #fed7aa',
+                          background: 'var(--bg-card)',
+                          border: '1px solid var(--border-color)',
                           borderLeft: '4px solid #f97316',
                           borderRadius: 8,
                           padding: '12px 14px',
-                          boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+                          boxShadow: 'var(--shadow-sm)',
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>

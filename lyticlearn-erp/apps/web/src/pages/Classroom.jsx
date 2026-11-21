@@ -441,7 +441,7 @@ export default function Classroom() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--bg-card)',
                   color: '#2563EB',
                   border: '1px solid #CBD5E1',
                   borderRadius: '10px',
@@ -536,7 +536,7 @@ export default function Classroom() {
           {/* A. DUE SOON / TO-DO SECTION (Exact Reference Component from Screenshot) */}
           <div
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
               border: '1px solid #E2E8F0',
               padding: '20px 24px',
@@ -705,7 +705,7 @@ export default function Classroom() {
                     border: '1px solid #CBD5E1',
                     fontSize: '13px',
                     color: '#0F172A',
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--bg-card)',
                     outline: 'none'
                   }}
                 />
@@ -740,7 +740,7 @@ export default function Classroom() {
               style={{
                 padding: '48px',
                 textAlign: 'center',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--bg-card)',
                 borderRadius: '16px',
                 border: '1px solid #E2E8F0',
                 color: '#64748B'
@@ -778,7 +778,7 @@ export default function Classroom() {
                   <div
                     key={c.subject_id + (c.section_id || '')}
                     style={{
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--bg-card)',
                       borderRadius: '16px',
                       border: '1px solid #E2E8F0',
                       overflow: 'hidden',
@@ -878,7 +878,7 @@ export default function Classroom() {
                                 position: 'absolute',
                                 right: 0,
                                 top: '28px',
-                                backgroundColor: '#FFFFFF',
+                                backgroundColor: 'var(--bg-card)',
                                 borderRadius: '10px',
                                 boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
                                 border: '1px solid #E2E8F0',
@@ -1042,7 +1042,7 @@ export default function Classroom() {
                       style={{
                         borderTop: '1px solid #F1F5F9',
                         padding: '10px 18px',
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: 'var(--bg-card)',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center'
@@ -1284,7 +1284,7 @@ export default function Classroom() {
               {/* Quick Announcement Trigger */}
               <div
                 style={{
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--bg-card)',
                   borderRadius: '14px',
                   border: '1px solid #E2E8F0',
                   padding: '18px 24px',
@@ -1318,7 +1318,7 @@ export default function Classroom() {
               {loading ? (
                 <LoadingSpinner message="Loading classroom stream..." />
               ) : posts.length === 0 ? (
-                <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
+                <div style={{ padding: '48px', textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
                   <BookOpen size={40} color="#94A3B8" style={{ margin: '0 auto 12px' }} />
                   <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>No posts in this stream</div>
                   <div style={{ fontSize: '13px', marginTop: '4px' }}>Faculty announcements and assignments will appear here.</div>
@@ -1332,7 +1332,7 @@ export default function Classroom() {
                     <div
                       key={post.id}
                       style={{
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: 'var(--bg-card)',
                         borderRadius: '16px',
                         border: '1px solid #E2E8F0',
                         padding: '24px',
@@ -1507,7 +1507,7 @@ export default function Classroom() {
               {loading ? (
                 <LoadingSpinner message="Filtering classwork items..." />
               ) : posts.length === 0 ? (
-                <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
+                <div style={{ padding: '48px', textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
                   <FileText size={40} color="#94A3B8" style={{ margin: '0 auto 12px' }} />
                   <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>No classwork items found</div>
                 </div>
@@ -1517,7 +1517,7 @@ export default function Classroom() {
                     <div
                       key={item.id}
                       style={{
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: 'var(--bg-card)',
                         borderRadius: '14px',
                         border: '1px solid #E2E8F0',
                         padding: '20px 24px',
@@ -1599,7 +1599,7 @@ export default function Classroom() {
           {activeTab === 'people' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
               {/* Faculty Section */}
-              <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px 28px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px 28px' }}>
                 <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', borderBottom: '2px solid #2563EB', paddingBottom: '10px', marginBottom: '18px' }}>
                   Teachers
                 </h3>
@@ -1623,7 +1623,7 @@ export default function Classroom() {
               </div>
 
               {/* Classmates Section */}
-              <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px 28px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px 28px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #2563EB', paddingBottom: '14px', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', margin: 0 }}>

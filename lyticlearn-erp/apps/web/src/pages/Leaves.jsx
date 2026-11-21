@@ -185,21 +185,21 @@ export default function Leaves() {
       )}
 
       {user?.role === 'TEACHER' && !isTutor && (
-        <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: '12px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <AlertCircle size={20} color="#64748B" />
-          <div style={{ fontSize: '13px', color: '#475569' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <AlertCircle size={20} color="var(--text-muted)" />
+          <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
             <strong>Tutor-Managed Workflow:</strong> Leave and On-Duty (OD) applications are reviewed and sanctioned by the designated Section Tutor (<strong>Ms. B Narmatha for Section E</strong>) and the Head of Department (<strong>Dr. M. Sangeetha</strong>). You have view-only access to leave statuses.
           </div>
         </div>
       )}
 
       {/* Main Table Card */}
-      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+      <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h2 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
             {isStudent ? 'My Leave & OD Applications' : 'Departmental Leave & OD Requests'} ({leaves.length})
           </h2>
-          <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>
             Academic Session 2026–2027
           </span>
         </div>
@@ -208,9 +208,9 @@ export default function Leaves() {
           {loading ? (
             <LoadingSpinner message="Loading leave records..." />
           ) : leaves.length === 0 ? (
-            <div style={{ padding: '48px', textAlign: 'center', color: '#64748B' }}>
-              <CalendarDays size={36} color="#94A3B8" style={{ margin: '0 auto 10px' }} />
-              <div style={{ fontSize: '15px', fontWeight: '700', color: '#0F172A' }}>No applications on file</div>
+            <div style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
+              <CalendarDays size={36} color="var(--text-muted)" style={{ margin: '0 auto 10px' }} />
+              <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>No applications on file</div>
               <div style={{ fontSize: '13px', marginTop: '4px' }}>
                 Click "Apply for Leave" or "Apply for OD" above to submit an absence request.
               </div>
@@ -219,22 +219,22 @@ export default function Leaves() {
             <div style={{ overflowX: 'auto', width: '100%' }}>
               <table style={{ width: '100%', minWidth: '1200px', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '140px' }}>TYPE</th>
-                    {!isStudent && <th style={{ padding: '12px 18px', fontSize: '11.5px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '190px' }}>STUDENT</th>}
-                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '190px' }}>DATES & DURATION</th>
-                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', minWidth: '260px', maxWidth: '340px' }}>REASON / EVENT</th>
-                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '120px' }}>PROOF LINK</th>
-                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '140px' }}>STATUS</th>
-                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', minWidth: '240px' }}>REVIEW REMARKS</th>
-                    {canReview && !isStudent && <th style={{ padding: '12px 18px', fontSize: '11.5px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', textAlign: 'center', whiteSpace: 'nowrap', minWidth: '140px' }}>ACTION</th>}
+                  <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
+                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '140px' }}>TYPE</th>
+                    {!isStudent && <th style={{ padding: '12px 18px', fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '190px' }}>STUDENT</th>}
+                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '190px' }}>DATES & DURATION</th>
+                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', minWidth: '260px', maxWidth: '340px' }}>REASON / EVENT</th>
+                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '120px' }}>PROOF LINK</th>
+                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap', minWidth: '140px' }}>STATUS</th>
+                    <th style={{ padding: '12px 18px', fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', minWidth: '240px' }}>REVIEW REMARKS</th>
+                    {canReview && !isStudent && <th style={{ padding: '12px 18px', fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', textAlign: 'center', whiteSpace: 'nowrap', minWidth: '140px' }}>ACTION</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {leaves.map((lr) => {
                     const isOD = (lr.leave_type || '').toUpperCase() === 'OD' || (lr.event_name && lr.event_name.length > 0);
                     return (
-                      <tr key={lr.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                      <tr key={lr.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '14px 18px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                           <span
                             style={{
@@ -242,8 +242,8 @@ export default function Leaves() {
                               borderRadius: '6px',
                               fontSize: '11px',
                               fontWeight: '800',
-                              backgroundColor: isOD ? '#DBEAFE' : '#F3E8FF',
-                              color: isOD ? '#1E40AF' : '#6B21A8',
+                              backgroundColor: isOD ? 'rgba(37, 99, 235, 0.15)' : 'rgba(124, 58, 237, 0.15)',
+                              color: isOD ? '#60A5FA' : '#C084FC',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '5px',
@@ -257,28 +257,28 @@ export default function Leaves() {
 
                         {!isStudent && (
                           <td style={{ padding: '14px 18px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
-                            <div style={{ fontWeight: '700', color: '#0F172A', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
+                            <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
                               {lr.student_name}
                             </div>
-                            <div style={{ fontSize: '11.5px', color: '#2563EB', fontWeight: '700', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                            <div style={{ fontSize: '11.5px', color: 'var(--brand-l20)', fontWeight: '700', marginTop: '2px', whiteSpace: 'nowrap' }}>
                               {lr.admission_number || lr.class_name}
                             </div>
                           </td>
                         )}
 
                         <td style={{ padding: '14px 18px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
-                          <div style={{ fontSize: '13px', fontWeight: '700', color: '#0F172A', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
                             {new Date(lr.start_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} to {new Date(lr.end_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                           </div>
                         </td>
 
                         <td style={{ padding: '14px 18px', verticalAlign: 'middle', minWidth: '260px', maxWidth: '340px' }}>
                           {lr.event_name && (
-                            <div style={{ fontSize: '13px', fontWeight: '700', color: '#2563EB', marginBottom: '3px', lineHeight: '18px' }}>
+                            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--brand-l20)', marginBottom: '3px', lineHeight: '18px' }}>
                               {lr.event_name}
                             </div>
                           )}
-                          <div style={{ fontSize: '12.5px', color: '#475569', lineHeight: '18px' }}>
+                          <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: '18px' }}>
                             {lr.reason}
                           </div>
                         </td>
@@ -292,15 +292,15 @@ export default function Leaves() {
                               style={{
                                 fontSize: '12px',
                                 fontWeight: '700',
-                                color: '#2563EB',
+                                color: 'var(--brand-l20)',
                                 textDecoration: 'none',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '4px',
-                                backgroundColor: '#EFF6FF',
+                                backgroundColor: 'rgba(37, 99, 235, 0.12)',
                                 padding: '5px 10px',
                                 borderRadius: '6px',
-                                border: '1px solid #DBEAFE',
+                                border: '1px solid rgba(37, 99, 235, 0.25)',
                                 whiteSpace: 'nowrap',
                               }}
                             >
@@ -308,7 +308,7 @@ export default function Leaves() {
                               <span>Proof Doc</span>
                             </a>
                           ) : (
-                            <span style={{ fontSize: '12px', color: '#94A3B8' }}>None</span>
+                            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>None</span>
                           )}
                         </td>
 
@@ -376,7 +376,7 @@ export default function Leaves() {
                                 </button>
                               </div>
                             ) : (
-                              <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '600', backgroundColor: '#F1F5F9', padding: '3px 8px', borderRadius: '4px' }}>
+                              <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '600', backgroundColor: 'var(--bg-subtle)', padding: '3px 8px', borderRadius: '4px' }}>
                                 Reviewed
                               </span>
                             )}
@@ -409,9 +409,9 @@ export default function Leaves() {
               style={{
                 padding: '10px',
                 borderRadius: '8px',
-                border: form.leaveType === 'LEAVE' ? '2px solid #2563EB' : '1px solid #CBD5E1',
-                backgroundColor: form.leaveType === 'LEAVE' ? '#EFF6FF' : '#FFFFFF',
-                color: form.leaveType === 'LEAVE' ? '#1D4ED8' : '#64748B',
+                border: form.leaveType === 'LEAVE' ? '2px solid var(--brand-d20)' : '1px solid var(--border-color)',
+                backgroundColor: form.leaveType === 'LEAVE' ? 'rgba(0, 106, 204, 0.15)' : 'var(--bg-card)',
+                color: form.leaveType === 'LEAVE' ? 'var(--brand-l20)' : 'var(--text-muted)',
                 fontWeight: '700',
                 fontSize: '13px',
                 cursor: 'pointer',
@@ -430,9 +430,9 @@ export default function Leaves() {
               style={{
                 padding: '10px',
                 borderRadius: '8px',
-                border: form.leaveType === 'OD' ? '2px solid #2563EB' : '1px solid #CBD5E1',
-                backgroundColor: form.leaveType === 'OD' ? '#EFF6FF' : '#FFFFFF',
-                color: form.leaveType === 'OD' ? '#1D4ED8' : '#64748B',
+                border: form.leaveType === 'OD' ? '2px solid var(--brand-d20)' : '1px solid var(--border-color)',
+                backgroundColor: form.leaveType === 'OD' ? 'rgba(0, 106, 204, 0.15)' : 'var(--bg-card)',
+                color: form.leaveType === 'OD' ? 'var(--brand-l20)' : 'var(--text-muted)',
                 fontWeight: '700',
                 fontSize: '13px',
                 cursor: 'pointer',

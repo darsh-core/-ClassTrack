@@ -1743,9 +1743,9 @@ export default function Examinations() {
                     gap: 6,
                     padding: '10px 18px',
                     borderRadius: 12,
-                    borderColor: '#0284C7',
-                    color: '#0369A1',
-                    backgroundColor: '#FFFFFF',
+                    borderColor: 'var(--brand-d20)',
+                    color: 'var(--brand-l20)',
+                    backgroundColor: 'var(--bg-card)',
                   }}
                 >
                   <FileText size={15} />
@@ -1755,10 +1755,10 @@ export default function Examinations() {
             </div>
 
             {/* Candidate Metadata Strip */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, backgroundColor: '#FFFFFF', padding: '14px 18px', borderRadius: 14, marginTop: 18, border: '1px solid #E2E8F0', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, backgroundColor: 'var(--bg-card)', padding: '14px 18px', borderRadius: 14, marginTop: 18, border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
               <div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Register No</div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', marginTop: 2 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Candidate Register No</div>
+                <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace', marginTop: 2 }}>
                   {myTicketData?.student?.register_no || user?.admissionNumber || '727824TUIT001'}
                 </div>
               </div>
@@ -1892,25 +1892,25 @@ export default function Examinations() {
 
           {/* Exam Day Instructions & Guidelines */}
           <div className="card" style={{ padding: '20px 24px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#0F172A', fontWeight: 800, fontSize: 15 }}>
-              <ShieldCheck size={18} color="#2563EB" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: 'var(--text-primary)', fontWeight: 800, fontSize: 15 }}>
+              <ShieldCheck size={18} color="var(--brand-l20)" />
               <span>Mandatory Autonomous Examination Regulations & Code of Conduct</span>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14, fontSize: 12.5, color: '#334155', lineHeight: '20px' }}>
-              <div style={{ backgroundColor: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
-                <strong style={{ color: '#0F172A' }}>1. Reporting & Entry:</strong>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14, fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: '20px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', padding: '12px 16px', borderRadius: 10, border: '1px solid var(--border-color)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>1. Reporting & Entry:</strong>
                 <div>Candidates must be present at their assigned examination hall 30 minutes prior to session start. Latecomers will not be admitted after the bell.</div>
               </div>
-              <div style={{ backgroundColor: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
-                <strong style={{ color: '#0F172A' }}>2. Mandatory Documents:</strong>
+              <div style={{ backgroundColor: 'var(--bg-card)', padding: '12px 16px', borderRadius: 10, border: '1px solid var(--border-color)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>2. Mandatory Documents:</strong>
                 <div>Physical printout of this official Hall Ticket and your college ID card must be presented at the door for invigilator verification.</div>
               </div>
-              <div style={{ backgroundColor: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
-                <strong style={{ color: '#0F172A' }}>3. Prohibited Electronic Gadgets:</strong>
+              <div style={{ backgroundColor: 'var(--bg-card)', padding: '12px 16px', borderRadius: 10, border: '1px solid var(--border-color)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>3. Prohibited Electronic Gadgets:</strong>
                 <div>Mobile phones, smartwatches, programmable calculators, earphones, and cheat sheets are strictly banned inside all examination blocks.</div>
               </div>
-              <div style={{ backgroundColor: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid #E2E8F0' }}>
-                <strong style={{ color: '#0F172A' }}>4. Desk Placement Compliance:</strong>
+              <div style={{ backgroundColor: 'var(--bg-card)', padding: '12px 16px', borderRadius: 10, border: '1px solid var(--border-color)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>4. Desk Placement Compliance:</strong>
                 <div>Candidates must sit only at their allocated seat code. Disciplinary action will apply for unauthorized seat switching.</div>
               </div>
             </div>
@@ -1923,7 +1923,7 @@ export default function Examinations() {
       {/* ========================================================================= */}
       {isStudent && activeTab === 'STUDENT_HALL_TICKET' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div className="card" style={{ padding: 24, border: '2px solid #2563EB', borderRadius: 18, backgroundColor: '#FFFFFF' }}>
+          <div className="card" style={{ padding: 24, border: '2px solid var(--brand-d20)', borderRadius: 18, backgroundColor: 'var(--bg-card)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, borderBottom: '1px solid #E2E8F0', paddingBottom: 16, marginBottom: 18 }}>
               <div>
                 <span style={{ backgroundColor: '#DBEAFE', color: '#1E40AF', padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 800 }}>

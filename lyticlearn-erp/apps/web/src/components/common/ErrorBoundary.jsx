@@ -44,7 +44,7 @@ export default class ErrorBoundary extends React.Component {
             style={{
               maxWidth: '560px',
               width: '100%',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--bg-card)',
               borderRadius: '16px',
               border: '1px solid #E2E8F0',
               padding: '32px',
@@ -123,7 +123,7 @@ export default class ErrorBoundary extends React.Component {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--bg-card)',
                   color: '#475569',
                   border: '1px solid #CBD5E1',
                   padding: '10px 18px',

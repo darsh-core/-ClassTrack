@@ -1021,7 +1021,7 @@ export default function Timetable() {
                     style={{
                       border: '1px solid var(--border-color)',
                       borderRadius: 8,
-                      background: '#ffffff',
+                      background: 'var(--bg-card)',
                       padding: 14,
                     }}
                   >
@@ -1105,7 +1105,7 @@ export default function Timetable() {
                 {/* Profile Overview Card */}
                 <div
                   style={{
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--bg-card)',
                     borderRadius: '16px',
                     border: '1px solid #E2E8F0',
                     padding: '24px 28px',
@@ -1231,7 +1231,7 @@ export default function Timetable() {
                     {loading ? (
                       <LoadingSpinner message="Loading weekly faculty matrix..." />
                     ) : facultyWeeklyGrid.length === 0 ? (
-                      <div style={{ padding: '40px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
+                      <div style={{ padding: '40px', textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
                         No weekly periods mapped for this faculty member.
                       </div>
                     ) : (
@@ -1242,7 +1242,7 @@ export default function Timetable() {
                             <div
                               key={doRoman}
                               style={{
-                                backgroundColor: '#FFFFFF',
+                                backgroundColor: 'var(--bg-card)',
                                 borderRadius: '14px',
                                 border: '1px solid #E2E8F0',
                                 overflow: 'hidden',
@@ -1310,7 +1310,7 @@ export default function Timetable() {
 
                 {/* Sub-View 2: Dated Semester Schedule Table */}
                 {facultySubTab === 'DATED' && (
-                  <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '20px 24px', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+                  <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '20px 24px', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
                     {/* Filters & Search */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
                       {/* Month Filter Pills */}
@@ -1508,7 +1508,7 @@ export default function Timetable() {
               {markLoading ? (
                 <LoadingSpinner message="Loading student list..." />
               ) : (
-                <div style={{ maxHeight: 300, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 8, padding: 8, background: '#ffffff' }}>
+                <div style={{ maxHeight: 300, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 8, padding: 8, background: 'var(--bg-card)' }}>
                   {sectionStudents.map((s, idx) => {
                     const currentStatus = markRecords[s.id] || 'PRESENT';
                     const isAbsent = currentStatus === 'ABSENT';
@@ -1680,7 +1680,7 @@ export default function Timetable() {
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 5,
-                          background: '#ffffff',
+                          background: 'var(--bg-card)',
                           color: '#ea580c',
                           border: '1px solid #fdba74',
                           padding: '6px 12px',
@@ -1732,7 +1732,7 @@ export default function Timetable() {
                         <div
                           key={s.id}
                           style={{
-                            background: '#ffffff',
+                            background: 'var(--bg-card)',
                             border: '1px solid #fed7aa',
                             borderLeft: '4px solid #f97316',
                             borderRadius: 8,

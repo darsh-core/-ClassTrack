@@ -67,7 +67,7 @@ export default function StudentRoster() {
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative' }}>
-            <Search size={16} color="#94A3B8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+            <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '12px', top: '12px' }} />
             <input
               type="text"
               placeholder="Search by name, reg no, roll..."
@@ -76,7 +76,9 @@ export default function StudentRoster() {
               style={{
                 padding: '9px 12px 9px 36px',
                 borderRadius: '10px',
-                border: '1px solid #E2E8F0',
+                border: '1px solid var(--border-color)',
+                backgroundColor: 'var(--bg-card)',
+                color: 'var(--text-primary)',
                 fontSize: '13.5px',
                 outline: 'none',
                 width: '240px'
@@ -91,10 +93,10 @@ export default function StudentRoster() {
             style={{
               padding: '9px 12px',
               borderRadius: '10px',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--border-color)',
               fontSize: '13.5px',
-              backgroundColor: '#FFFFFF',
-              color: '#0F172A',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
               fontWeight: '600',
               outline: 'none',
               cursor: 'pointer'
@@ -121,10 +123,10 @@ export default function StudentRoster() {
             style={{
               padding: '9px 12px',
               borderRadius: '10px',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--border-color)',
               fontSize: '13.5px',
-              backgroundColor: '#FFFFFF',
-              color: '#0F172A',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
               fontWeight: '600',
               outline: 'none',
               cursor: 'pointer'
@@ -140,46 +142,46 @@ export default function StudentRoster() {
       {loading ? (
         <LoadingSpinner message="Loading student roster..." />
       ) : (
-        <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                <th style={{ padding: '14px 18px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>ROLL</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>REGISTER NO</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>STUDENT NAME</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>CLASS & SECTION</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>GENDER / BLOOD</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>CONTACT / EMERGENCY</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>STATUS</th>
+              <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
+                <th style={{ padding: '14px 18px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>ROLL</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>REGISTER NO</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>STUDENT NAME</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>CLASS & SECTION</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>GENDER / BLOOD</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>CONTACT / EMERGENCY</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>STATUS</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((s, idx) => (
-                <tr key={s.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                  <td style={{ padding: '14px 18px', fontWeight: '800', color: '#0F172A', fontSize: '13px' }}>
+                <tr key={s.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                  <td style={{ padding: '14px 18px', fontWeight: '800', color: 'var(--text-primary)', fontSize: '13px' }}>
                     {s.roll_number || String(idx + 1).padStart(2, '0')}
                   </td>
-                  <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '700', color: '#2563EB' }}>
+                  <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '700', color: 'var(--brand-l20)' }}>
                     {s.admission_number}
                   </td>
                   <td style={{ padding: '14px 18px' }}>
-                    <div style={{ fontWeight: '700', color: '#0F172A', fontSize: '13.5px' }}>{s.full_name}</div>
-                    <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>{s.email || s.address}</div>
+                    <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>{s.full_name}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>{s.email || s.address}</div>
                   </td>
-                  <td style={{ padding: '14px 18px', fontSize: '13px', color: '#0F172A', fontWeight: '600' }}>
+                  <td style={{ padding: '14px 18px', fontSize: '13px', color: 'var(--text-primary)', fontWeight: '600' }}>
                     {s.class_name && s.section_name ? `${s.class_name} • ${s.section_name}` : (s.class_name || s.section_name || 'III Year IT')}
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '13px' }}>
-                    <div style={{ fontWeight: '600', color: '#0F172A' }}>{s.gender || '—'}</div>
-                    <span style={{ fontSize: '11px', fontWeight: '700', color: '#7C3AED', backgroundColor: '#F5F3FF', padding: '2px 6px', borderRadius: '4px' }}>
+                    <div style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{s.gender || '—'}</div>
+                    <span style={{ fontSize: '11px', fontWeight: '700', color: '#A78BFA', backgroundColor: 'rgba(124, 58, 237, 0.15)', padding: '2px 6px', borderRadius: '4px' }}>
                       {s.blood_group || 'O+ve'}
                     </span>
                   </td>
-                  <td style={{ padding: '14px 18px', fontSize: '13px', color: '#475569' }}>
+                  <td style={{ padding: '14px 18px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                     <div>📞 {s.emergency_contact || s.parent_phone || s.phone || '—'}</div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
-                    <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>
+                    <span style={{ backgroundColor: 'rgba(22, 163, 74, 0.15)', color: '#22C55E', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>
                       ACTIVE
                     </span>
                   </td>

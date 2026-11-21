@@ -146,7 +146,7 @@ export default function Reports() {
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={downloadResultsCSV}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', backgroundColor: '#FFFFFF' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', backgroundColor: 'var(--bg-card)' }}
             >
               <Download size={15} color="#2563EB" />
               <span>Export Results & Marks (CSV)</span>
@@ -155,7 +155,7 @@ export default function Reports() {
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={downloadAttendanceCSV}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', backgroundColor: '#FFFFFF' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', backgroundColor: 'var(--bg-card)' }}
             >
               <Download size={15} color="#16A34A" />
               <span>Export Attendance Sessions (CSV)</span>
@@ -164,7 +164,7 @@ export default function Reports() {
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={downloadStudentRosterCSV}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', backgroundColor: '#FFFFFF' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', backgroundColor: 'var(--bg-card)' }}
             >
               <Download size={15} color="#0F172A" />
               <span>Export Student Roster (CSV)</span>

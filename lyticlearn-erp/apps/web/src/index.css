@@ -26,10 +26,15 @@
   --bg-main: #F8FAFC;
   --bg-card: #FFFFFF;
   --bg-card-subtle: #F8FAFC;
-  --bg-sidebar: #FFFFFF;
-  --sidebar-bg: #FFFFFF;
-  --sidebar-border: #E2E8F0;
-  --sidebar-text: #0F172A;
+  --bg-sidebar: #003566; /* D60 in both light and dark mode */
+  --sidebar-bg: #003566; /* D60 in both light and dark mode */
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-text: #F8FAFC;
+  --sidebar-nav-inactive: #CBD5E1;
+  --sidebar-nav-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-nav-hover-text: #FFFFFF;
+  --sidebar-nav-active-bg: #173B63;
+  --sidebar-nav-active-text: #80C5FF;
   --bg-subtle: #F1F5F9;
 
   --text-primary: #0F172A;
@@ -104,10 +109,15 @@
   --bg-main: #0B1220;
   --bg-card: #172337;
   --bg-card-subtle: #131E30;
-  --bg-sidebar: #111827;
-  --sidebar-bg: #111827;
-  --sidebar-border: #334155;
+  --bg-sidebar: #003566; /* D60 in both light and dark mode */
+  --sidebar-bg: #003566; /* D60 in both light and dark mode */
+  --sidebar-border: rgba(255, 255, 255, 0.12);
   --sidebar-text: #F8FAFC;
+  --sidebar-nav-inactive: #CBD5E1;
+  --sidebar-nav-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-nav-hover-text: #FFFFFF;
+  --sidebar-nav-active-bg: #173B63;
+  --sidebar-nav-active-text: #80C5FF;
   --bg-subtle: #1E293B;
 
   --text-primary: #F8FAFC;
@@ -247,17 +257,19 @@ button, input, select, textarea {
   color: #FFFFFF;
 }
 
+.sidebar .brand-text h1,
 .brand-text h1 {
   font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--text-primary);
+  color: #FFFFFF !important;
   margin: 0;
 }
 
+.sidebar .brand-text p,
 .brand-text p {
   font-size: 10.5px;
-  color: var(--text-muted);
+  color: #94A3B8 !important;
   letter-spacing: 0.01em;
   margin: 2px 0 0;
   text-transform: none;
@@ -273,6 +285,7 @@ button, input, select, textarea {
   gap: 4px;
 }
 
+.sidebar .nav-link,
 .nav-link {
   display: flex;
   align-items: center;
@@ -281,18 +294,20 @@ button, input, select, textarea {
   border-radius: var(--radius-sm);
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--nav-inactive-text);
+  color: var(--sidebar-nav-inactive, #CBD5E1);
   transition: all 0.15s ease;
 }
 
+.sidebar .nav-link:hover,
 .nav-link:hover {
-  background-color: var(--nav-hover-bg);
-  color: var(--nav-hover-text);
+  background-color: var(--sidebar-nav-hover-bg, rgba(255, 255, 255, 0.08));
+  color: var(--sidebar-nav-hover-text, #FFFFFF);
 }
 
+.sidebar .nav-link.active,
 .nav-link.active {
-  background-color: var(--nav-active-bg);
-  color: var(--nav-active-text);
+  background-color: var(--sidebar-nav-active-bg, #173B63);
+  color: var(--sidebar-nav-active-text, #80C5FF);
   font-weight: 700;
 }
 
