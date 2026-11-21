@@ -68,7 +68,7 @@ export default class ErrorBoundary extends React.Component {
               <AlertCircle size={32} />
             </div>
 
-            <h1 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', marginBottom: '8px' }}>
+            <h1 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
               Something went wrong
             </h1>
             <p style={{ fontSize: '13.5px', color: '#64748B', lineHeight: '20px', marginBottom: '24px' }}>
@@ -124,7 +124,7 @@ export default class ErrorBoundary extends React.Component {
                   alignItems: 'center',
                   gap: '8px',
                   backgroundColor: 'var(--bg-card)',
-                  color: '#475569',
+                  color: 'var(--text-secondary)',
                   border: '1px solid #CBD5E1',
                   padding: '10px 18px',
                   borderRadius: '8px',

@@ -94,7 +94,7 @@ const COURSE_THEMES = {
   'TWM': {
     gradient: 'linear-gradient(135deg, #0F172A 0%, #334155 55%, #475569 100%)',
     bgLight: '#F8FAFC',
-    textColor: '#334155',
+    textColor: 'var(--text-secondary)',
     tag: 'Tutor Ward Mentorship',
     avatarBg: '#334155',
     borderColor: '#64748B',
@@ -459,7 +459,7 @@ export default function Classroom() {
                 <span>All Classes</span>
               </button>
               <span style={{ color: '#94A3B8', fontSize: '14px' }}>/</span>
-              <span style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+              <span style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
                 {selectedCourse?.subject_code} • {selectedCourse?.subject_name}
               </span>
             </div>
@@ -482,7 +482,7 @@ export default function Classroom() {
                 <Sparkles size={13} />
                 SKCT DIGITAL ACADEMIC SUITE
               </div>
-              <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', margin: 0, letterSpacing: '-0.3px' }}>
+              <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.3px' }}>
                 Digital Classroom
               </h1>
               <p style={{ color: '#64748B', fontSize: '13.5px', marginTop: '2px', marginBottom: 0 }}>
@@ -547,7 +547,7 @@ export default function Classroom() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Clock size={17} color="#2563EB" />
-                <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   Due soon
                 </h2>
               </div>
@@ -676,7 +676,7 @@ export default function Classroom() {
                       borderRadius: '8px',
                       border: 'none',
                       backgroundColor: sectionFilter === sec ? '#FFFFFF' : 'transparent',
-                      color: sectionFilter === sec ? '#0F172A' : '#64748B',
+                      color: sectionFilter === sec ? 'var(--text-primary)' : 'var(--text-muted)',
                       fontWeight: sectionFilter === sec ? '800' : '600',
                       fontSize: '12px',
                       cursor: 'pointer',
@@ -705,7 +705,7 @@ export default function Classroom() {
                     borderRadius: '10px',
                     border: '1px solid #CBD5E1',
                     fontSize: '13px',
-                    color: '#0F172A',
+                    color: 'var(--text-primary)',
                     backgroundColor: 'var(--bg-card)',
                     outline: 'none'
                   }}
@@ -748,7 +748,7 @@ export default function Classroom() {
               }}
             >
               <BookOpen size={40} color="#94A3B8" style={{ margin: '0 auto 12px' }} />
-              <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>No matching classes found</div>
+              <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>No matching classes found</div>
               <div style={{ fontSize: '13px', marginTop: '4px' }}>Check back with your academic coordinator for semester assignments.</div>
             </div>
           ) : (
@@ -890,7 +890,7 @@ export default function Classroom() {
                             >
                               <div
                                 onClick={() => handleOpenCourse(c.subject_id, 'stream')}
-                                style={{ padding: '8px 16px', fontSize: '13px', color: '#0F172A', fontWeight: '600', cursor: 'pointer' }}
+                                style={{ padding: '8px 16px', fontSize: '13px', color: 'var(--text-primary)', fontWeight: '600', cursor: 'pointer' }}
                                 onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
                                 onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
                               >
@@ -898,7 +898,7 @@ export default function Classroom() {
                               </div>
                               <div
                                 onClick={() => handleOpenCourse(c.subject_id, 'classwork')}
-                                style={{ padding: '8px 16px', fontSize: '13px', color: '#0F172A', fontWeight: '600', cursor: 'pointer' }}
+                                style={{ padding: '8px 16px', fontSize: '13px', color: 'var(--text-primary)', fontWeight: '600', cursor: 'pointer' }}
                                 onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
                                 onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
                               >
@@ -906,7 +906,7 @@ export default function Classroom() {
                               </div>
                               <div
                                 onClick={() => handleOpenCourse(c.subject_id, 'people')}
-                                style={{ padding: '8px 16px', fontSize: '13px', color: '#0F172A', fontWeight: '600', cursor: 'pointer' }}
+                                style={{ padding: '8px 16px', fontSize: '13px', color: 'var(--text-primary)', fontWeight: '600', cursor: 'pointer' }}
                                 onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
                                 onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
                               >
@@ -1322,7 +1322,7 @@ export default function Classroom() {
               ) : posts.length === 0 ? (
                 <div style={{ padding: '48px', textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
                   <BookOpen size={40} color="#94A3B8" style={{ margin: '0 auto 12px' }} />
-                  <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>No posts in this stream</div>
+                  <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>No posts in this stream</div>
                   <div style={{ fontSize: '13px', marginTop: '4px' }}>Faculty announcements and assignments will appear here.</div>
                 </div>
               ) : (
@@ -1349,7 +1349,7 @@ export default function Classroom() {
                               height: '42px',
                               borderRadius: '50%',
                               backgroundColor: isAssignment ? '#EFF6FF' : isMaterial ? '#F0FDF4' : '#F8FAFC',
-                              color: isAssignment ? '#2563EB' : isMaterial ? '#16A34A' : '#475569',
+                              color: isAssignment ? 'var(--brand-l20)' : isMaterial ? '#16A34A' : 'var(--text-muted)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -1359,7 +1359,7 @@ export default function Classroom() {
                             {isAssignment ? <FileText size={20} /> : <BookOpen size={20} />}
                           </div>
                           <div>
-                            <div style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                            <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
                               {post.author_name}
                             </div>
                             <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1402,10 +1402,10 @@ export default function Classroom() {
                         </div>
                       </div>
 
-                      <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: '0 0 8px 0' }}>
+                      <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
                         {post.title}
                       </h3>
-                      <p style={{ fontSize: '14px', color: '#334155', lineHeight: '22px', margin: '0 0 16px 0', whiteSpace: 'pre-line' }}>
+                      <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: '22px', margin: '0 0 16px 0', whiteSpace: 'pre-line' }}>
                         {post.content}
                       </p>
 
@@ -1495,7 +1495,7 @@ export default function Classroom() {
                       borderRadius: '20px',
                       border: postTypeFilter === type ? '2px solid #2563EB' : '1px solid #E2E8F0',
                       backgroundColor: postTypeFilter === type ? '#EFF6FF' : '#FFFFFF',
-                      color: postTypeFilter === type ? '#1D4ED8' : '#475569',
+                      color: postTypeFilter === type ? 'var(--brand-l20)' : 'var(--text-muted)',
                       fontSize: '13px',
                       fontWeight: '700',
                       cursor: 'pointer'
@@ -1511,7 +1511,7 @@ export default function Classroom() {
               ) : posts.length === 0 ? (
                 <div style={{ padding: '48px', textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
                   <FileText size={40} color="#94A3B8" style={{ margin: '0 auto 12px' }} />
-                  <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>No classwork items found</div>
+                  <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>No classwork items found</div>
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -1547,7 +1547,7 @@ export default function Classroom() {
                           {item.post_type === 'ASSIGNMENT' ? <FileText size={22} /> : <BookOpen size={22} />}
                         </div>
                         <div>
-                          <div style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                          <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
                             {item.title}
                           </div>
                           <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '3px' }}>
@@ -1602,7 +1602,7 @@ export default function Classroom() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
               {/* Faculty Section */}
               <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px 28px' }}>
-                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', borderBottom: '2px solid #2563EB', paddingBottom: '10px', marginBottom: '18px' }}>
+                <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', borderBottom: '2px solid #2563EB', paddingBottom: '10px', marginBottom: '18px' }}>
                   Teachers
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -1612,7 +1612,7 @@ export default function Classroom() {
                         {t.full_name?.slice(0, 2).toUpperCase()}
                       </div>
                       <div>
-                        <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#0F172A' }}>
+                        <div style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
                           {t.full_name}
                         </div>
                         <div style={{ fontSize: '12px', color: '#64748B' }}>
@@ -1628,7 +1628,7 @@ export default function Classroom() {
               <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px 28px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #2563EB', paddingBottom: '14px', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                    <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                       Classmates
                     </h3>
                     <span style={{ fontSize: '12px', fontWeight: '800', color: '#2563EB', backgroundColor: '#EFF6FF', padding: '4px 10px', borderRadius: '20px' }}>
@@ -1733,7 +1733,7 @@ export default function Classroom() {
             {allUpcomingAssignments.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '36px', color: '#64748B' }}>
                 <CheckCircle size={44} color="#16A34A" style={{ margin: '0 auto 12px' }} />
-                <h4 style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A', margin: '0 0 4px 0' }}>All clear!</h4>
+                <h4 style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', margin: '0 0 4px 0' }}>All clear!</h4>
                 <p style={{ margin: 0, fontSize: '13.5px' }}>You have no pending assignments right now.</p>
               </div>
             ) : (
@@ -1776,7 +1776,7 @@ export default function Classroom() {
                         </span>
                         <span style={{ fontSize: '12px', color: '#64748B' }}>{task.subject_name}</span>
                       </div>
-                      <div style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>{task.title}</div>
+                      <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>{task.title}</div>
                     </div>
 
                     <div style={{ textAlign: 'right' }}>
@@ -1805,7 +1805,7 @@ export default function Classroom() {
           {submitSuccess ? (
             <div style={{ textAlign: 'center', padding: '24px' }}>
               <CheckCircle2 size={48} color="#16A34A" style={{ margin: '0 auto 12px' }} />
-              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>Assignment Turned In!</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)' }}>Assignment Turned In!</h3>
               <p style={{ color: '#64748B', fontSize: '14px' }}>Your submission has been safely received by the faculty.</p>
             </div>
           ) : (
@@ -1852,7 +1852,7 @@ export default function Classroom() {
           {createSuccess ? (
             <div style={{ textAlign: 'center', padding: '24px' }}>
               <CheckCircle2 size={48} color="#16A34A" style={{ margin: '0 auto 12px' }} />
-              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>{createSuccess}</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)' }}>{createSuccess}</h3>
             </div>
           ) : (
             <form onSubmit={handleCreatePost}>
@@ -1994,7 +1994,7 @@ export default function Classroom() {
                   {submissionsList.map((sub) => (
                     <tr key={sub.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontWeight: '700', color: '#0F172A' }}>{sub.full_name}</div>
+                        <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{sub.full_name}</div>
                         <div style={{ fontSize: '11px', color: '#64748B' }}>Reg: {sub.admission_number}</div>
                       </td>
                       <td style={{ padding: '12px 14px', color: '#64748B' }}>

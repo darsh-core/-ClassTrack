@@ -622,7 +622,7 @@ export default function Attendance() {
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+            <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
               My Attendance Dashboard & Calendar
             </h1>
             <p style={{ color: '#64748B', fontSize: '14px', marginTop: '4px' }}>
@@ -630,7 +630,7 @@ export default function Attendance() {
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: '700', color: '#475569' }}>
+            <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)' }}>
               Register No: <strong style={{ color: '#2563EB' }}>{studentInfo.admission_number || user?.email?.split('@')[0].toUpperCase()}</strong>
             </span>
           </div>
@@ -754,7 +754,7 @@ export default function Attendance() {
                   transition: 'all 0.15s ease'
                 }}
                 title="Previous Month"
-                onMouseEnter={(e) => { e.currentTarget.style.color = '#0F172A'; e.currentTarget.style.backgroundColor = '#F1F5F9'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = '#64748B'; e.currentTarget.style.backgroundColor = 'transparent'; }}
               >
                 <ChevronLeft size={26} strokeWidth={2.4} />
@@ -763,7 +763,7 @@ export default function Attendance() {
               <h2 style={{
                 fontSize: '22px',
                 fontWeight: '700',
-                color: '#0F172A',
+                color: 'var(--text-primary)',
                 margin: 0,
                 letterSpacing: '-0.2px'
               }}>
@@ -786,7 +786,7 @@ export default function Attendance() {
                   transition: 'all 0.15s ease'
                 }}
                 title="Next Month"
-                onMouseEnter={(e) => { e.currentTarget.style.color = '#0F172A'; e.currentTarget.style.backgroundColor = '#F1F5F9'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = '#64748B'; e.currentTarget.style.backgroundColor = 'transparent'; }}
               >
                 <ChevronRight size={26} strokeWidth={2.4} />
@@ -839,7 +839,7 @@ export default function Attendance() {
 
                 // Determine Circle Background & Text Color
                 let circleBg = 'transparent';
-                let circleColor = '#0F172A';
+                let circleColor = 'var(--text-primary)';
                 let circleBoxShadow = 'none';
 
                 if (cell.statusType === 'ABSENT') {
@@ -1058,7 +1058,7 @@ export default function Attendance() {
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div>
-                    <div style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
+                    <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
                       {new Date(selectedDayInfo.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
@@ -1086,7 +1086,7 @@ export default function Attendance() {
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '6px' }}>
+                    <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '6px' }}>
                       {selectedDayInfo.details}
                     </div>
                   </div>
@@ -1235,13 +1235,13 @@ export default function Attendance() {
               <tbody>
                 {filteredRecords.map((r, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                    <td style={{ padding: '12px 20px', fontSize: '13px', fontWeight: '700', color: '#0F172A' }}>
+                    <td style={{ padding: '12px 20px', fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>
                       {new Date(r.attendance_date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
                     </td>
                     <td style={{ padding: '12px 20px', fontSize: '13px', color: '#2563EB', fontWeight: '700' }}>
                       {r.subject_code} • {r.subject_name}
                     </td>
-                    <td style={{ padding: '12px 20px', fontSize: '13px', color: '#475569' }}>
+                    <td style={{ padding: '12px 20px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                       {r.marked_by_teacher_name || 'Faculty Staff'}
                     </td>
                     <td style={{ padding: '12px 20px', textAlign: 'center' }}>
@@ -1620,7 +1620,7 @@ export default function Attendance() {
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
                           <div>
-                            <strong style={{ fontSize: 13, color: '#1e293b' }}>{s.full_name}</strong>
+                            <strong style={{ fontSize: 13, color: 'var(--text-primary)' }}>{s.full_name}</strong>
                             <span style={{ fontSize: 11, color: '#64748b', marginLeft: 6 }}>({s.admission_number})</span>
                           </div>
 
@@ -1664,7 +1664,7 @@ export default function Attendance() {
 
                         {/* Recipient Phone Selector */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 11, fontWeight: 600, color: '#475569' }}>Recipient Phone:</span>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>Recipient Phone:</span>
                           {s.father_phone && (
                             <button
                               type="button"
@@ -1673,7 +1673,7 @@ export default function Attendance() {
                                 border: '1px solid',
                                 borderColor: activePhone === s.father_phone ? '#3b82f6' : '#cbd5e1',
                                 background: activePhone === s.father_phone ? '#eff6ff' : '#ffffff',
-                                color: activePhone === s.father_phone ? '#1d4ed8' : '#475569',
+                                color: activePhone === s.father_phone ? 'var(--brand-l20)' : 'var(--text-muted)',
                                 borderRadius: 5,
                                 padding: '2px 8px',
                                 fontSize: 11,
@@ -1692,7 +1692,7 @@ export default function Attendance() {
                                 border: '1px solid',
                                 borderColor: activePhone === s.mother_phone ? '#ec4899' : '#cbd5e1',
                                 background: activePhone === s.mother_phone ? '#fdf2f8' : '#ffffff',
-                                color: activePhone === s.mother_phone ? '#be185d' : '#475569',
+                                color: activePhone === s.mother_phone ? '#EC4899' : 'var(--text-muted)',
                                 borderRadius: 5,
                                 padding: '2px 8px',
                                 fontSize: 11,
@@ -1713,7 +1713,7 @@ export default function Attendance() {
                                   border: '1px solid',
                                   borderColor: activePhone === s.emergency_contact ? '#f97316' : '#cbd5e1',
                                   background: activePhone === s.emergency_contact ? '#fff7ed' : '#ffffff',
-                                  color: activePhone === s.emergency_contact ? '#c2410c' : '#475569',
+                                  color: activePhone === s.emergency_contact ? '#F97316' : 'var(--text-muted)',
                                   borderRadius: 5,
                                   padding: '2px 8px',
                                   fontSize: 11,
@@ -1940,19 +1940,19 @@ export default function Attendance() {
                 style={{
                   padding: '14px 12px',
                   borderRadius: 10,
-                  border: `2px solid ${exportReportType === 'FULL' ? '#2563EB' : '#E2E8F0'}`,
-                  backgroundColor: exportReportType === 'FULL' ? '#EFF6FF' : '#FFFFFF',
+                  border: `2px solid ${exportReportType === 'FULL' ? 'var(--brand-l20)' : 'var(--border-color)'}`,
+                  backgroundColor: exportReportType === 'FULL' ? 'rgba(0, 106, 204, 0.15)' : 'var(--bg-card)',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                  <FileSpreadsheet size={18} color={exportReportType === 'FULL' ? '#2563EB' : '#64748B'} />
-                  <strong style={{ fontSize: 13, color: exportReportType === 'FULL' ? '#1E40AF' : '#1E293B' }}>
+                  <FileSpreadsheet size={18} color={exportReportType === 'FULL' ? 'var(--brand-l20)' : '#64748B'} />
+                  <strong style={{ fontSize: 13, color: exportReportType === 'FULL' ? 'var(--brand-l20)' : 'var(--text-primary)' }}>
                     Full Roster
                   </strong>
                 </div>
-                <p style={{ fontSize: 11, color: '#64748B', margin: 0, lineHeight: 1.4 }}>
+                <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
                   Comprehensive student list with attendance %, conducted sessions, present, absent, and 75% exam eligibility.
                 </p>
               </div>
@@ -1963,19 +1963,19 @@ export default function Attendance() {
                 style={{
                   padding: '14px 12px',
                   borderRadius: 10,
-                  border: `2px solid ${exportReportType === 'ABSENTEES' ? '#EF4444' : '#E2E8F0'}`,
-                  backgroundColor: exportReportType === 'ABSENTEES' ? '#FEF2F2' : '#FFFFFF',
+                  border: `2px solid ${exportReportType === 'ABSENTEES' ? '#EF4444' : 'var(--border-color)'}`,
+                  backgroundColor: exportReportType === 'ABSENTEES' ? 'rgba(239, 68, 68, 0.15)' : 'var(--bg-card)',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                   <Users size={18} color={exportReportType === 'ABSENTEES' ? '#EF4444' : '#64748B'} />
-                  <strong style={{ fontSize: 13, color: exportReportType === 'ABSENTEES' ? '#991B1B' : '#1E293B' }}>
+                  <strong style={{ fontSize: 13, color: exportReportType === 'ABSENTEES' ? '#EF4444' : 'var(--text-primary)' }}>
                     Absentees Only
                   </strong>
                 </div>
-                <p style={{ fontSize: 11, color: '#64748B', margin: 0, lineHeight: 1.4 }}>
+                <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
                   Detailed log of all absent students, specific dates, period numbers, reasons, and parent phone contacts.
                 </p>
               </div>
@@ -1986,19 +1986,19 @@ export default function Attendance() {
                 style={{
                   padding: '14px 12px',
                   borderRadius: 10,
-                  border: `2px solid ${exportReportType === 'SHORTAGE' ? '#D97706' : '#E2E8F0'}`,
-                  backgroundColor: exportReportType === 'SHORTAGE' ? '#FFFBEB' : '#FFFFFF',
+                  border: `2px solid ${exportReportType === 'SHORTAGE' ? '#D97706' : 'var(--border-color)'}`,
+                  backgroundColor: exportReportType === 'SHORTAGE' ? 'rgba(217, 119, 6, 0.15)' : 'var(--bg-card)',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                   <TrendingDown size={18} color={exportReportType === 'SHORTAGE' ? '#D97706' : '#64748B'} />
-                  <strong style={{ fontSize: 13, color: exportReportType === 'SHORTAGE' ? '#92400E' : '#1E293B' }}>
+                  <strong style={{ fontSize: 13, color: exportReportType === 'SHORTAGE' ? '#F59E0B' : 'var(--text-primary)' }}>
                     &lt; 75% Shortage
                   </strong>
                 </div>
-                <p style={{ fontSize: 11, color: '#64748B', margin: 0, lineHeight: 1.4 }}>
+                <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
                   Isolates students below 75% threshold with shortage deficit %, required sessions, and condonation / detention flags.
                 </p>
               </div>

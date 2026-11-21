@@ -138,7 +138,7 @@ export default function Reports() {
           </div>
         </div>
         <div className="card-body" style={{ padding: '16px 20px' }}>
-          <p style={{ fontSize: '13px', color: '#475569', marginBottom: '14px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
             Export departmental records directly into comma-separated values (CSV) for spreadsheet analysis, institutional records, and audit compliance.
           </p>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
@@ -166,7 +166,7 @@ export default function Reports() {
               onClick={downloadStudentRosterCSV}
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', backgroundColor: 'var(--bg-card)' }}
             >
-              <Download size={15} color="#0F172A" />
+              <Download size={15} color="currentColor" />
               <span>Export Student Roster (CSV)</span>
             </button>
           </div>

@@ -188,7 +188,7 @@ export default function Academics() {
         <div className="stats-grid" style={{ marginBottom: '28px' }}>
           <div className="stat-card" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
             <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>PROGRAMME</div>
-            <div style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', marginTop: '4px' }}>B.Tech - IT</div>
+            <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '4px' }}>B.Tech - IT</div>
             <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>Autonomous R-2023</div>
           </div>
           <div className="stat-card" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px' }}>
@@ -212,7 +212,7 @@ export default function Academics() {
         <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ padding: '20px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                 Enrolled Curriculum Courses
               </h2>
               <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
@@ -240,10 +240,10 @@ export default function Academics() {
                   <td style={{ padding: '14px 20px', fontWeight: '800', color: '#2563EB', fontSize: '13.5px' }}>
                     <code>{c.subject_code}</code>
                   </td>
-                  <td style={{ padding: '14px 20px', fontWeight: '700', color: '#0F172A', fontSize: '14px' }}>
+                  <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--text-primary)', fontSize: '14px' }}>
                     {c.subject_name}
                   </td>
-                  <td style={{ padding: '14px 20px', fontSize: '13px', color: '#334155', fontWeight: '600' }}>
+                  <td style={{ padding: '14px 20px', fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>
                     {c.teacher_name}
                   </td>
                   <td style={{ padding: '14px 20px', fontSize: '12.5px', color: '#64748B' }}>

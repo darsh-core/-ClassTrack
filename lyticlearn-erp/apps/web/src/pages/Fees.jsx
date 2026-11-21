@@ -251,7 +251,7 @@ export default function Fees() {
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+            <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
               Online Fee Payment Portal
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '4px' }}>
@@ -315,13 +315,13 @@ export default function Fees() {
                         <td style={{ padding: '14px 20px', fontWeight: '800', color: '#2563EB', fontSize: '13px' }}>
                           <code>{inv.invoice_number}</code>
                         </td>
-                        <td style={{ padding: '14px 20px', fontSize: '13.5px', fontWeight: '700', color: '#0F172A' }}>
+                        <td style={{ padding: '14px 20px', fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
                           End Semester Autonomous Examination Fee (Nov/Dec 2026)
                         </td>
                         <td style={{ padding: '14px 20px', fontSize: '13px', color: '#DC2626', fontWeight: '700' }}>
                           {inv.due_date ? new Date(inv.due_date).toLocaleDateString() : 'Immediate'}
                         </td>
-                        <td style={{ padding: '14px 20px', fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>
+                        <td style={{ padding: '14px 20px', fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
                           ₹{due.toLocaleString()}
                         </td>
                         <td style={{ padding: '14px 20px' }}>
@@ -353,7 +353,7 @@ export default function Fees() {
         <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div style={{ padding: '20px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                 Payment Receipts & Transaction History
               </h2>
               <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
@@ -388,10 +388,10 @@ export default function Fees() {
                       <td style={{ padding: '14px 20px', fontWeight: '800', color: '#2563EB', fontSize: '13px' }}>
                         <code>{inv.invoice_number}</code>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13.5px', fontWeight: '700', color: '#0F172A' }}>
+                      <td style={{ padding: '14px 20px', fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
                         End Semester Autonomous Examination Fee
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#475569' }}>
+                      <td style={{ padding: '14px 20px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                         {new Date(inv.issue_date).toLocaleDateString()}
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '15px', fontWeight: '800', color: '#16A34A' }}>
@@ -433,7 +433,7 @@ export default function Fees() {
                 <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#DCFCE7', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                   <CheckCircle2 size={36} />
                 </div>
-                <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: '0 0 6px 0' }}>
+                <h3 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 6px 0' }}>
                   Payment Successful!
                 </h3>
                 <p style={{ color: '#64748B', fontSize: '13.5px', margin: '0 0 20px 0' }}>
@@ -476,7 +476,7 @@ export default function Fees() {
                 <div style={{ backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD', padding: '16px', borderRadius: '10px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
                     <div style={{ fontSize: '12px', color: '#0284C7', fontWeight: '700', textTransform: 'uppercase' }}>Amount to Pay</div>
-                    <div style={{ fontSize: '24px', fontWeight: '900', color: '#0F172A', marginTop: '2px' }}>
+                    <div style={{ fontSize: '24px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
                       ₹{(Number(payInvoice.total_amount) - Number(payInvoice.amount_paid)).toLocaleString()}
                     </div>
                   </div>
@@ -507,7 +507,7 @@ export default function Fees() {
                             borderRadius: '10px',
                             border: selected ? '2px solid #2563EB' : '1px solid #CBD5E1',
                             backgroundColor: selected ? '#EFF6FF' : '#FFFFFF',
-                            color: selected ? '#1D4ED8' : '#475569',
+                            color: selected ? 'var(--brand-l20)' : 'var(--text-muted)',
                             cursor: 'pointer',
                             display: 'flex',
                             flexDirection: 'column',

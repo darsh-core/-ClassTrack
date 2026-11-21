@@ -100,7 +100,7 @@ function AttendancePieChart({ present = 0, absent = 0, late = 0, total = 0, size
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         pointerEvents: 'none'
       }}>
-        <span style={{ fontSize: '26px', fontWeight: '800', color: '#0F172A', lineHeight: 1 }}>
+        <span style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-primary)', lineHeight: 1 }}>
           {Math.round((present / total) * 100)}%
         </span>
         <span style={{ fontSize: '11px', color: '#16A34A', fontWeight: '700', marginTop: '4px' }}>
@@ -417,7 +417,7 @@ export default function Dashboard() {
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
-                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
+                        <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
                           📊 Semester-Wise SGPA Progression Graph
                         </span>
                         <span style={{ fontSize: '11.5px', color: '#64748B', marginLeft: '6px' }}>
@@ -535,8 +535,8 @@ export default function Dashboard() {
                                 marginBottom: '8px',
                                 padding: '2px 8px',
                                 borderRadius: '16px',
-                                backgroundColor: sem.isCurrent ? '#0F172A' : isHovered ? '#1E293B' : '#FFFFFF',
-                                color: sem.isCurrent ? '#38BDF8' : isHovered ? '#FFFFFF' : '#0F172A',
+                                backgroundColor: sem.isCurrent ? '#0F172A' : isHovered ? '#1E293B' : 'var(--bg-card)',
+                                color: sem.isCurrent ? '#38BDF8' : isHovered ? '#FFFFFF' : 'var(--text-primary)',
                                 border: sem.isCurrent ? '1.5px solid #38BDF8' : isHovered ? '1.5px solid #2563EB' : '1px solid #CBD5E1',
                                 fontSize: '11px',
                                 fontWeight: '800',
@@ -581,7 +581,7 @@ export default function Dashboard() {
                     }}>
                       {semesterHistory.map((sem) => (
                         <div key={sem.code}>
-                          <div style={{ fontSize: '12px', fontWeight: sem.isCurrent ? '900' : '800', color: sem.isCurrent ? '#0284C7' : '#0F172A' }}>
+                          <div style={{ fontSize: '12px', fontWeight: sem.isCurrent ? '900' : '800', color: sem.isCurrent ? 'var(--brand-l20)' : 'var(--text-primary)' }}>
                             {sem.code} {sem.isCurrent && '• Now'}
                           </div>
                           <div style={{ fontSize: '10.5px', color: '#64748B', marginTop: '1px' }}>
@@ -617,7 +617,7 @@ export default function Dashboard() {
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
-                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
+                        <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
                           📋 Semester Breakdown Table
                         </span>
                         <span style={{ fontSize: '11.5px', color: '#64748B', marginLeft: '6px' }}>
@@ -661,7 +661,7 @@ export default function Dashboard() {
                                 transition: 'background 0.15s ease'
                               }}
                             >
-                              <td style={{ padding: '10px 10px', fontWeight: '800', color: sem.isCurrent ? '#4338CA' : '#0F172A', whiteSpace: 'nowrap' }}>
+                              <td style={{ padding: '10px 10px', fontWeight: '800', color: sem.isCurrent ? 'var(--brand-l20)' : 'var(--text-primary)', whiteSpace: 'nowrap' }}>
                                 {sem.semester}
                                 {sem.isCurrent && (
                                   <span style={{ marginLeft: 5, fontSize: '9px', backgroundColor: '#EDE9FE', color: '#6D28D9', padding: '1px 4px', borderRadius: '4px', fontWeight: '800' }}>
@@ -672,7 +672,7 @@ export default function Dashboard() {
                               <td style={{ padding: '10px 10px', color: '#64748B', fontWeight: '600', whiteSpace: 'nowrap' }}>
                                 {sem.term}
                               </td>
-                              <td style={{ padding: '10px 6px', textAlign: 'center', fontWeight: '700', color: '#334155', whiteSpace: 'nowrap' }}>
+                              <td style={{ padding: '10px 6px', textAlign: 'center', fontWeight: '700', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
                                 {sem.coursesCount}
                               </td>
                               <td style={{ padding: '10px 6px', textAlign: 'center', whiteSpace: 'nowrap' }}>
@@ -787,10 +787,10 @@ export default function Dashboard() {
                           </div>
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                              <span style={{ fontWeight: '800', color: '#0F172A', fontSize: '13.5px' }}>
+                              <span style={{ fontWeight: '800', color: 'var(--text-primary)', fontSize: '13.5px' }}>
                                 {tt.subject_code}
                               </span>
-                              <span style={{ color: '#475569', fontSize: '13px' }}>
+                              <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
                                 {tt.subject_name}
                               </span>
                             </div>
@@ -920,7 +920,7 @@ export default function Dashboard() {
                     ]).map((s, idx) => (
                       <tr key={idx}>
                         <td>
-                          <div style={{ fontWeight: '700', color: '#0F172A', fontSize: '13px' }}>{s.subject_code}</div>
+                          <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>{s.subject_code}</div>
                           <div style={{ fontSize: '11px', color: '#64748B' }}>{s.subject_name?.slice(0, 26)}...</div>
                         </td>
                         <td>{s.present} / {s.total} hrs</td>
@@ -966,7 +966,7 @@ export default function Dashboard() {
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px' }}>
-                          <span style={{ fontWeight: 700, fontSize: '14px', color: '#0F172A' }}>{a.title}</span>
+                          <span style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-primary)' }}>{a.title}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <span className="badge badge-info">{a.target_type === 'SCHOOL' ? 'Campus Wide' : a.target_type}</span>
                             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -974,7 +974,7 @@ export default function Dashboard() {
                             </span>
                           </div>
                         </div>
-                        <p style={{ fontSize: '12.5px', color: '#475569', marginTop: '6px', lineHeight: '19px' }}>
+                        <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '6px', lineHeight: '19px' }}>
                           {a.message}
                         </p>
                       </div>
@@ -1014,7 +1014,7 @@ export default function Dashboard() {
                   <tbody>
                     {data.assignments?.map((a) => (
                       <tr key={a.id}>
-                        <td style={{ fontWeight: 700, color: '#0F172A' }}>{a.title}</td>
+                        <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{a.title}</td>
                         <td style={{ fontSize: '12.5px', color: '#2563EB', fontWeight: '600' }}>
                           {a.subject_code} • {a.subject_name}
                         </td>

@@ -180,7 +180,7 @@ export default function TeacherProfile() {
                 gap: '8px',
                 backgroundColor: 'var(--bg-card)',
                 border: '1.5px solid #E2E8F0',
-                color: '#0F172A',
+                color: 'var(--text-primary)',
                 padding: '9px 18px',
                 borderRadius: '12px',
                 fontWeight: '700',
@@ -207,7 +207,7 @@ export default function TeacherProfile() {
                 Faculty Profile
               </span>
               <span>/</span>
-              <span style={{ color: '#0F172A', fontWeight: '800' }}>{currentItem.label}</span>
+              <span style={{ color: 'var(--text-primary)', fontWeight: '800' }}>{currentItem.label}</span>
             </div>
           </div>
 
@@ -246,7 +246,7 @@ export default function TeacherProfile() {
                 {initials}
               </div>
               <div>
-                <div style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A' }}>
+                <div style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)' }}>
                   {teacher.full_name}
                 </div>
                 <div style={{ fontSize: '12.5px', color: '#64748B' }}>
@@ -266,7 +266,7 @@ export default function TeacherProfile() {
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                  <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                     Active Course Allocations (Semester V • Academic Year 2026–2027)
                   </h3>
                   <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
@@ -344,9 +344,9 @@ export default function TeacherProfile() {
                       </div>
 
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginTop: '14px', fontSize: '12.5px', color: '#64748B' }}>
-                        <div>⏱️ Weekly Periods: <strong style={{ color: '#0F172A' }}>{course.weeklyPeriodsCount || 5} Periods / Wk</strong></div>
+                        <div>⏱️ Weekly Periods: <strong style={{ color: 'var(--text-primary)' }}>{course.weeklyPeriodsCount || 5} Periods / Wk</strong></div>
                         <div>✅ Attendance Compliance: <strong style={{ color: '#15803D' }}>100% On-Time</strong></div>
-                        <div>📝 Assessment Status: <strong style={{ color: '#0F172A' }}>IAT 1 & 2 Completed</strong></div>
+                        <div>📝 Assessment Status: <strong style={{ color: 'var(--text-primary)' }}>IAT 1 & 2 Completed</strong></div>
                       </div>
                     </div>
                   </div>
@@ -375,7 +375,7 @@ export default function TeacherProfile() {
                         <span style={{ backgroundColor: '#FEF3C7', color: '#92400E', fontSize: '11.5px', fontWeight: '800', padding: '3px 10px', borderRadius: '6px' }}>
                           OFFICIAL CLASS TUTORSHIP
                         </span>
-                        <h3 style={{ fontSize: '20px', fontWeight: '900', color: '#0F172A', margin: '6px 0 2px' }}>
+                        <h3 style={{ fontSize: '20px', fontWeight: '900', color: 'var(--text-primary)', margin: '6px 0 2px' }}>
                           {teacher.tutoredSection.className} • {teacher.tutoredSection.sectionName}
                         </h3>
                         <p style={{ color: '#64748B', fontSize: '13px', margin: 0 }}>
@@ -471,7 +471,7 @@ export default function TeacherProfile() {
               ) : (
                 <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '36px', textAlign: 'center' }}>
                   <Users size={40} color="#94A3B8" style={{ margin: '0 auto 12px' }} />
-                  <h4 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                  <h4 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                     Department Mentorship Portfolio
                   </h4>
                   <p style={{ color: '#64748B', fontSize: '13.5px', maxWidth: '480px', margin: '8px auto 0' }}>
@@ -487,7 +487,7 @@ export default function TeacherProfile() {
             <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
-                  <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                  <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                     🗓️ Weekly Teaching Timetable Schedule
                   </h3>
                   <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
@@ -578,7 +578,7 @@ export default function TeacherProfile() {
               </div>
 
               <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
-                <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
+                <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 16px' }}>
                   💡 Intellectual Property & Patents
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -603,7 +603,7 @@ export default function TeacherProfile() {
 
               {teacher.fundedProjects?.length > 0 && (
                 <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
-                  <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
+                  <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 16px' }}>
                     💰 Sponsored Research Grants & Funded Projects
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -626,7 +626,7 @@ export default function TeacherProfile() {
           {/* SECTION 5: QUALIFICATIONS & FDPS */}
           {currentSection === 'qualifications' && (
             <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
-              <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 18px' }}>
+              <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 18px' }}>
                 🎓 Academic Qualifications & Higher Education
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -636,7 +636,7 @@ export default function TeacherProfile() {
                       {idx + 1}
                     </div>
                     <div style={{ flex: 1, paddingBottom: '16px', borderBottom: idx === teacher.qualifications.length - 1 ? 'none' : '1px solid #F1F5F9' }}>
-                      <div style={{ fontSize: '15.5px', fontWeight: '800', color: '#0F172A' }}>
+                      <div style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-primary)' }}>
                         {deg.degree}
                       </div>
                       <div style={{ fontSize: '13px', color: '#2563EB', fontWeight: '700', marginTop: '2px' }}>
@@ -651,7 +651,7 @@ export default function TeacherProfile() {
               </div>
 
               <div style={{ marginTop: '26px', paddingTop: '20px', borderTop: '1.5px solid #E2E8F0' }}>
-                <h4 style={{ fontSize: '14.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 12px' }}>
+                <h4 style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 12px' }}>
                   🔬 Research Specializations & Domains
                 </h4>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -712,27 +712,27 @@ export default function TeacherProfile() {
           {currentSection === 'contact' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
               <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
-                <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
+                <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 16px' }}>
                   📍 Campus Cabin & Working Location
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Faculty Room / Cabin</div>
-                    <div style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>{teacher.cabin}</div>
+                    <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>{teacher.cabin}</div>
                   </div>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Department</div>
-                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#0F172A', marginTop: '2px' }}>Department of {teacher.department || 'Information Technology'}</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>Department of {teacher.department || 'Information Technology'}</div>
                   </div>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Campus Address</div>
-                    <div style={{ fontSize: '13px', color: '#334155', marginTop: '2px' }}>Sri Krishna College of Technology, Kovaipudur, Coimbatore - 641 042</div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px' }}>Sri Krishna College of Technology, Kovaipudur, Coimbatore - 641 042</div>
                   </div>
                 </div>
               </div>
 
               <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
-                <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
+                <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 16px' }}>
                   ⏱️ Student Consultation & Office Hours
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
@@ -742,11 +742,11 @@ export default function TeacherProfile() {
                   </div>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Intercom Extension</div>
-                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#0F172A', marginTop: '2px' }}>Ext: {teacher.intercom || '208'}</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>Ext: {teacher.intercom || '208'}</div>
                   </div>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Official Mobile Phone</div>
-                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#0F172A', marginTop: '2px' }}>{teacher.phone || '9842200007'}</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{teacher.phone || '9842200007'}</div>
                   </div>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Institutional Email ID</div>
@@ -768,9 +768,9 @@ export default function TeacherProfile() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748B', marginBottom: '4px' }}>
                 <Link to="/dashboard" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: '600' }}>Dashboard</Link>
                 <span>/</span>
-                <span style={{ color: '#0F172A', fontWeight: '700' }}>Faculty Profile Dossier</span>
+                <span style={{ color: 'var(--text-primary)', fontWeight: '700' }}>Faculty Profile Dossier</span>
               </div>
-              <h1 style={{ fontSize: '24px', fontWeight: '900', color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+              <h1 style={{ fontSize: '24px', fontWeight: '900', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
                 Faculty Profile & Academic Portfolio
               </h1>
               <p style={{ color: '#64748B', fontSize: '13.5px', marginTop: '4px' }}>
@@ -982,7 +982,7 @@ export default function TeacherProfile() {
                         <Icon size={20} />
                       </div>
                       <div>
-                        <div style={{ fontSize: '15px', fontWeight: '700', color: '#0F172A', letterSpacing: '-0.01em' }}>
+                        <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
                           {item.label}
                         </div>
                         <div style={{ fontSize: '12px', color: '#64748B', marginTop: '1px' }}>

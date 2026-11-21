@@ -144,7 +144,7 @@ export default function Leaves() {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+          <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
             Leave & On-Duty (OD) Portal
           </h1>
           <p style={{ color: '#64748B', fontSize: '14px', marginTop: '4px' }}>
@@ -336,7 +336,7 @@ export default function Leaves() {
 
                         <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '12.5px', color: '#64748B', minWidth: '240px' }}>
                           {lr.reviewer_remarks ? (
-                            <span style={{ color: '#0F172A', fontWeight: '600', fontStyle: 'italic', lineHeight: '18px', display: 'block' }}>
+                            <span style={{ color: 'var(--text-primary)', fontWeight: '600', fontStyle: 'italic', lineHeight: '18px', display: 'block' }}>
                               "{lr.reviewer_remarks}"
                             </span>
                           ) : lr.status === 'APPROVED' ? (

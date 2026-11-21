@@ -706,7 +706,7 @@ export default function Examinations() {
       {/* Page Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h2 style={{ fontSize: 21, fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: 21, fontWeight: 800, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
             {isStudent ? 'Autonomous Examination Portal' : 'Autonomous Examination Cell & Hall Tickets'}
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>
@@ -1163,7 +1163,7 @@ export default function Examinations() {
                             <th style={{ width: 100 }}>CIA-3 (/100)</th>
                             <th style={{ width: 100 }}>Model (/100)</th>
                             <th style={{ width: 85 }}>Asgn (/10)</th>
-                            <th style={{ width: 105, backgroundColor: '#EFF6FF', color: '#1D4ED8' }}>Internal (/{ciaScale})</th>
+                            <th style={{ width: 105, backgroundColor: 'rgba(0, 106, 204, 0.12)', color: 'var(--brand-l20)' }}>Internal (/{ciaScale})</th>
                             <th style={{ width: 75, textAlign: 'center' }}>Grade</th>
                             <th style={{ width: 75, textAlign: 'center' }}>Result</th>
                           </tr>
@@ -1244,8 +1244,8 @@ export default function Examinations() {
                                     placeholder="0-10"
                                   />
                                 </td>
-                                <td style={{ backgroundColor: '#F0F9FF', textAlign: 'center' }}>
-                                  <span style={{ fontSize: 14, fontWeight: 900, color: '#0369A1' }}>
+                                <td style={{ backgroundColor: 'rgba(0, 106, 204, 0.08)', textAlign: 'center' }}>
+                                  <span style={{ fontSize: 14, fontWeight: 900, color: 'var(--brand-l20)' }}>
                                     {comp.internal}
                                   </span>
                                 </td>
@@ -1412,19 +1412,19 @@ export default function Examinations() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
             <div className="card" style={{ padding: '16px 20px', borderLeft: '4px solid #2563EB' }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Total Allocated Seats</div>
-              <div style={{ fontSize: 24, fontWeight: 900, color: '#0F172A', marginTop: 4 }}>{allocations.length}</div>
+              <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--text-primary)', marginTop: 4 }}>{allocations.length}</div>
               <div style={{ fontSize: 12, color: '#059669', fontWeight: 600, marginTop: 2 }}>Across 5 End-Sem Subjects</div>
             </div>
 
             <div className="card" style={{ padding: '16px 20px', borderLeft: '4px solid #059669' }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Active Examination Halls</div>
-              <div style={{ fontSize: 24, fontWeight: 900, color: '#0F172A', marginTop: 4 }}>{halls.length} Halls</div>
+              <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--text-primary)', marginTop: 4 }}>{halls.length} Halls</div>
               <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>LH-101, LH-102, LH-201, LH-202, IT-LAB-1</div>
             </div>
 
             <div className="card" style={{ padding: '16px 20px', borderLeft: '4px solid #7C3AED' }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Departments Interleaved</div>
-              <div style={{ fontSize: 24, fontWeight: 900, color: '#0F172A', marginTop: 4 }}>4 Departments</div>
+              <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--text-primary)', marginTop: 4 }}>4 Departments</div>
               <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
                 <span className="badge" style={{ backgroundColor: '#DBEAFE', color: '#1E40AF', fontSize: 10 }}>IT: 73</span>
                 <span className="badge" style={{ backgroundColor: '#D1FAE5', color: '#065F46', fontSize: 10 }}>CSE: 15</span>
@@ -1505,7 +1505,7 @@ export default function Examinations() {
               ) : filteredAllocations.length === 0 ? (
                 <div style={{ padding: 48, textAlign: 'center', color: '#64748B' }}>
                   <Grid size={36} color="#94A3B8" style={{ margin: '0 auto 10px' }} />
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>No seating allocations generated yet</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>No seating allocations generated yet</div>
                   <div style={{ fontSize: 13, marginTop: 4 }}>
                     Click "Run Seating Allocation" above to execute the round-robin distribution algorithm.
                   </div>
@@ -1541,18 +1541,18 @@ export default function Examinations() {
                               </span>
                             </td>
                             <td>
-                              <div style={{ fontWeight: 700, color: '#0F172A' }}>{a.hall_id}</div>
+                              <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{a.hall_id}</div>
                               <div style={{ fontSize: 11, color: '#64748B' }}>{a.hall_name}</div>
                             </td>
-                            <td style={{ color: '#475569', fontWeight: 600 }}>
+                            <td style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
                               R{a.row_no} • S{String(a.seat_no).padStart(2, '0')}
                             </td>
                             <td>
-                              <span style={{ fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', fontSize: 13 }}>
+                              <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace', fontSize: 13 }}>
                                 {a.register_no || a.admission_number}
                               </span>
                             </td>
-                            <td style={{ fontWeight: 700, color: '#0F172A' }}>{a.student_name}</td>
+                            <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{a.student_name}</td>
                             <td>
                               <span
                                 style={{
@@ -1568,7 +1568,7 @@ export default function Examinations() {
                               </span>
                             </td>
                             <td>
-                              <div style={{ fontWeight: 700, color: '#0F172A' }}>{a.subject_code}</div>
+                              <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{a.subject_code}</div>
                               <div style={{ fontSize: 11, color: '#64748B' }}>{(a.subject_name || '').slice(0, 22)}</div>
                             </td>
                             <td>
@@ -1626,7 +1626,7 @@ export default function Examinations() {
               {studentsList.length === 0 ? (
                 <div style={{ padding: 48, textAlign: 'center', color: '#64748B' }}>
                   <Users size={36} color="#94A3B8" style={{ margin: '0 auto 10px' }} />
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>No student hall tickets available</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>No student hall tickets available</div>
                   <div style={{ fontSize: 13, marginTop: 4 }}>
                     Ensure seating allocation has been executed under the "Round-Robin Seating Allocation" tab.
                   </div>
@@ -1650,17 +1650,17 @@ export default function Examinations() {
                         return (
                           <tr key={s.student_id}>
                             <td>
-                              <span style={{ fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', fontSize: 13 }}>
+                              <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace', fontSize: 13 }}>
                                 {s.register_no}
                               </span>
                             </td>
-                            <td style={{ fontWeight: 700, color: '#0F172A' }}>{s.student_name}</td>
+                            <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{s.student_name}</td>
                             <td>
                               <span className="badge badge-info" style={{ fontWeight: 800 }}>
                                 {s.department_code || 'IT'}
                               </span>
                             </td>
-                            <td style={{ fontWeight: 600, color: '#475569' }}>
+                            <td style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
                               {s.papers.length} Papers
                             </td>
                             <td style={{ fontWeight: 600, color: '#2563EB' }}>
@@ -1707,17 +1707,17 @@ export default function Examinations() {
       {isStudent && activeTab === 'STUDENT_UPCOMING' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Upcoming Examination Overview Card */}
-          <div className="card" style={{ padding: '24px', borderRadius: '18px', background: 'linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%)', border: '1.5px solid #BFDBFE', boxShadow: '0 4px 18px rgba(37, 99, 235, 0.06)' }}>
+          <div className="card" style={{ padding: '24px', borderRadius: '18px', background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: '0 4px 18px rgba(37, 99, 235, 0.06)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
               <div>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, backgroundColor: '#DBEAFE', color: '#1E40AF', padding: '4px 12px', borderRadius: 20, fontSize: 11.5, fontWeight: 800, textTransform: 'uppercase', marginBottom: 10 }}>
                   <Sparkles size={13} />
                   <span>Upcoming Examination • Academic Session 2026–2027</span>
                 </div>
-                <h3 style={{ fontSize: 21, fontWeight: 900, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                <h3 style={{ fontSize: 21, fontWeight: 900, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
                   {selectedExam?.exam_name || 'Autonomous End Semester Practical & Theory Examinations (Even Sem 2027)'}
                 </h3>
-                <div style={{ fontSize: 13, color: '#475569', marginTop: 4, fontWeight: 500 }}>
+                <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4, fontWeight: 500 }}>
                   Semester {selectedExam?.semester || 5} (Autonomous) • Affiliated to Anna University • Regulation 2024
                 </div>
               </div>
@@ -1764,13 +1764,13 @@ export default function Examinations() {
               </div>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Name</div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', marginTop: 2 }}>
+                <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', marginTop: 2 }}>
                   {myTicketData?.student?.full_name || user?.fullName}
                 </div>
               </div>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Department & Section</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginTop: 2 }}>
                   {myTicketData?.student?.department_name || 'Information Technology'} ({myTicketData?.student?.section_name || 'Section E'})
                 </div>
               </div>
@@ -1828,7 +1828,7 @@ export default function Examinations() {
                             {idx + 1}
                           </td>
                           <td>
-                            <div style={{ fontWeight: 800, color: '#0F172A', fontSize: 13.5 }}>
+                            <div style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: 13.5 }}>
                               {p.exam_date ? new Date(p.exam_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '24 Nov 2026'}
                             </div>
                             <div style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>
@@ -1848,16 +1848,16 @@ export default function Examinations() {
                             </span>
                           </td>
                           <td>
-                            <div style={{ fontWeight: 700, color: '#0F172A', fontSize: 13.5 }}>
+                            <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: 13.5 }}>
                               {p.subject_name}
                             </div>
                             <div style={{ fontSize: 11, color: '#64748B' }}>Regular Theory / Autonomous</div>
                           </td>
                           <td>
-                            <div style={{ fontWeight: 800, color: '#0F172A', fontSize: 13 }}>
+                            <div style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: 13 }}>
                               {p.hall_id || 'LH-101'}
                             </div>
-                            <div style={{ fontSize: 11.5, color: '#475569' }}>
+                            <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
                               {p.hall_name || 'Lecture Hall'} • {p.block || 'Main Block'}
                             </div>
                           </td>
@@ -1872,7 +1872,7 @@ export default function Examinations() {
                             )}
                           </td>
                           <td>
-                            <span style={{ color: '#0F172A', fontWeight: 700, fontSize: 12.5 }}>
+                            <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 12.5 }}>
                               {p.session === 'AN' ? '01:00 PM Sharp' : '09:00 AM Sharp'}
                             </span>
                           </td>
@@ -1929,7 +1929,7 @@ export default function Examinations() {
                 <span style={{ backgroundColor: '#DBEAFE', color: '#1E40AF', padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 800 }}>
                   OFFICIAL ADMIT CARD
                 </span>
-                <h3 style={{ fontSize: 20, fontWeight: 800, color: '#0F172A', margin: '8px 0 0' }}>
+                <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', margin: '8px 0 0' }}>
                   Autonomous End Semester Examinations Hall Ticket
                 </h3>
                 <div style={{ color: '#64748B', fontSize: 13, marginTop: 2 }}>
@@ -1970,7 +1970,7 @@ export default function Examinations() {
                   </div>
                   <div>
                     <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Branch / Programme</div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginTop: 2 }}>
                       B.Tech ({myTicketData.student.department_name || 'Information Technology'})
                     </div>
                   </div>
@@ -1999,7 +1999,7 @@ export default function Examinations() {
                       {myTicketData.papers.map((p) => (
                         <tr key={p.subject_id}>
                           <td>
-                            <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                            <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                               {p.exam_date ? new Date(p.exam_date).toLocaleDateString('en-GB') : '24 Nov 2026'}
                             </div>
                             <div style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>
@@ -2011,9 +2011,9 @@ export default function Examinations() {
                               {p.subject_code}
                             </span>
                           </td>
-                          <td style={{ fontWeight: 700, color: '#0F172A' }}>{p.subject_name}</td>
+                          <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{p.subject_name}</td>
                           <td>
-                            <span style={{ fontWeight: 800, color: '#0F172A' }}>{p.hall_id || 'LH-101'}</span>
+                            <span style={{ fontWeight: 800, color: 'var(--text-primary)' }}>{p.hall_id || 'LH-101'}</span>
                             <div style={{ fontSize: 11, color: '#64748B' }}>{p.hall_name || 'Main Block'}</div>
                           </td>
                           <td style={{ whiteSpace: 'nowrap' }}>
@@ -2021,7 +2021,7 @@ export default function Examinations() {
                               {p.seat_code || 'Pending'}
                             </span>
                           </td>
-                          <td style={{ color: '#475569', fontWeight: 600, fontSize: 12.5 }}>09:00 AM Sharp</td>
+                          <td style={{ color: 'var(--text-secondary)', fontWeight: 600, fontSize: 12.5 }}>09:00 AM Sharp</td>
                         </tr>
                       ))}
                     </tbody>
@@ -2079,7 +2079,7 @@ export default function Examinations() {
                       {previousExams.map((pe) => (
                         <tr key={pe.id}>
                           <td>
-                            <div style={{ fontWeight: 800, color: '#0F172A', fontSize: 14 }}>
+                            <div style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: 14 }}>
                               {pe.exam_name}
                             </div>
                             <div style={{ fontSize: 11.5, color: '#64748B', marginTop: 2 }}>
@@ -2087,7 +2087,7 @@ export default function Examinations() {
                             </div>
                           </td>
                           <td>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
                               {pe.start_date ? new Date(pe.start_date).toLocaleDateString('en-GB') : '15/10/2026'} to {pe.end_date ? new Date(pe.end_date).toLocaleDateString('en-GB') : '28/10/2026'}
                             </div>
                             <div style={{ fontSize: 11, color: '#64748B' }}>Term Concluded</div>
@@ -2098,7 +2098,7 @@ export default function Examinations() {
                             </span>
                           </td>
                           <td>
-                            <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                            <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                               5 Core Courses
                             </div>
                             <div style={{ fontSize: 11, color: '#64748B' }}>Theory & Laboratory</div>
@@ -2148,13 +2148,13 @@ export default function Examinations() {
           <div style={{ padding: '10px 0' }}>
             {/* Header */}
             <div style={{ textAlign: 'center', borderBottom: '2px solid #1E3A8A', paddingBottom: 14, marginBottom: 16 }}>
-              <div style={{ fontSize: 18, fontWeight: 900, color: '#1E3A8A' }}>
+              <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--brand-l20)' }}>
                 SRI KRISHNA COLLEGE OF TECHNOLOGY
               </div>
-              <div style={{ fontSize: 11, color: '#475569', marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>
                 (An Autonomous Institution | Affiliated to Anna University, Chennai)
               </div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: '#0F172A', marginTop: 4 }}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)', marginTop: 4 }}>
                 CONTROLLER OF EXAMINATIONS • OFFICIAL ADMIT CARD
               </div>
             </div>

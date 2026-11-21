@@ -88,15 +88,15 @@ export default function Login() {
               />
             </div>
             <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '21px', fontWeight: '900', color: '#0F172A', letterSpacing: '-0.02em', lineHeight: '25px', textShadow: '0 1px 2px rgba(255, 255, 255, 0.8)' }}>
+              <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: '25px', textShadow: '0 1px 2px rgba(255, 255, 255, 0.8)' }}>
                 SKCT CLASSTRACK
               </div>
-              <div style={{ fontSize: '12px', color: '#1E293B', fontStyle: 'italic', fontWeight: '700', marginTop: '2px', textShadow: '0 1px 2px rgba(255, 255, 255, 0.6)' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-primary)', fontStyle: 'italic', fontWeight: '700', marginTop: '2px', textShadow: '0 1px 2px rgba(255, 255, 255, 0.6)' }}>
                 "Your Path to Excellence."
               </div>
             </div>
           </div>
-          <p style={{ marginTop: 6, color: '#334155', fontSize: '13px', fontWeight: '600' }}>Sign in to your educational workspace</p>
+          <p style={{ marginTop: 6, color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '600' }}>Sign in to your educational workspace</p>
         </div>
 
         {isExpired && (
@@ -109,7 +109,7 @@ export default function Login() {
 
         {/* Quick Demo Role Selector */}
         <div style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: '#1E293B', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8, textAlign: 'center', textShadow: '0 1px 1px rgba(255, 255, 255, 0.9)' }}>
+          <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8, textAlign: 'center', textShadow: '0 1px 1px rgba(255, 255, 255, 0.9)' }}>
             Quick Demo Logins (SKCT Autonomous)
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>

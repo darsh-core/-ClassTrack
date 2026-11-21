@@ -146,15 +146,15 @@ export default function Parents() {
 
   if (user?.role === 'TEACHER' && !isTutor) {
     return (
-      <div style={{ maxWidth: '800px', margin: '40px auto', padding: '36px', backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #CBD5E1', textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+      <div style={{ maxWidth: '800px', margin: '40px auto', padding: '36px', backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
         <ShieldCheck size={48} color="#D97706" style={{ margin: '0 auto 16px' }} />
-        <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', marginBottom: '8px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '8px' }}>
           Tutor-Restricted Parent Directory
         </h2>
-        <p style={{ color: '#475569', fontSize: '14px', lineHeight: '22px', maxWidth: '580px', margin: '0 auto 16px' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '22px', maxWidth: '580px', margin: '0 auto 16px' }}>
           Parent and guardian contact records (phone numbers, email addresses, and residential contacts) are confidential and accessible only to designated Class Tutors (<strong>Ms. B Narmatha for Section E</strong>) and the Head of Department (<strong>Dr. M. Sangeetha</strong>).
         </p>
-        <p style={{ color: '#64748B', fontSize: '13px', margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0 }}>
           For parent communication regarding course matters, please coordinate through the respective Class Tutor.
         </p>
       </div>
@@ -256,8 +256,8 @@ export default function Parents() {
                           <span
                             style={{
                               fontWeight: 800,
-                              color: '#2563EB',
-                              backgroundColor: '#EFF6FF',
+                              color: 'var(--brand-l20)',
+                              backgroundColor: 'rgba(0, 106, 204, 0.15)',
                               padding: '1px 6px',
                               borderRadius: '4px',
                               fontSize: '11px',
@@ -271,12 +271,12 @@ export default function Parents() {
                             {p.admission_number}
                           </span>
                           <span style={{ flexShrink: 0 }}>•</span>
-                          <span style={{ color: '#475569', fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}>
+                          <span style={{ color: 'var(--text-muted)', fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}>
                             {p.section_name ? (p.section_name.includes('Section') ? p.section_name.replace('Section ', 'Section\u00A0') : `Section\u00A0${p.section_name}`) : 'Section\u00A0E'}
                           </span>
                         </div>
                       </td>
-                      <td style={{ fontWeight: 600, color: '#0F172A', verticalAlign: 'middle', whiteSpace: 'nowrap', minWidth: '210px' }}>
+                      <td style={{ fontWeight: 600, color: 'var(--text-primary)', verticalAlign: 'middle', whiteSpace: 'nowrap', minWidth: '210px' }}>
                         <span style={{ whiteSpace: 'nowrap', display: 'inline-block' }}>
                           {p.parent_name ? p.parent_name.replace(/ ([A-Za-z])$/, '\u00A0$1') : '—'}
                         </span>
@@ -288,38 +288,38 @@ export default function Parents() {
                       </td>
                       <td style={{ fontSize: '12.5px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                         {p.father_email ? (
-                          <a href={`mailto:${p.father_email}`} style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>
+                          <a href={`mailto:${p.father_email}`} style={{ color: 'var(--brand-l20)', textDecoration: 'none', fontWeight: 600 }}>
                             {p.father_email}
                           </a>
                         ) : (
-                          <span style={{ color: '#94A3B8' }}>—</span>
+                          <span style={{ color: 'var(--text-muted)' }}>—</span>
                         )}
                       </td>
                       <td style={{ fontSize: '12.5px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                         {p.mother_email ? (
-                          <a href={`mailto:${p.mother_email}`} style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 600 }}>
+                          <a href={`mailto:${p.mother_email}`} style={{ color: 'var(--brand-l20)', textDecoration: 'none', fontWeight: 600 }}>
                             {p.mother_email}
                           </a>
                         ) : (
-                          <span style={{ color: '#94A3B8' }}>—</span>
+                          <span style={{ color: 'var(--text-muted)' }}>—</span>
                         )}
                       </td>
                       <td style={{ fontSize: '12.5px', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>
                         {p.father_phone ? (
-                          <a href={`tel:${p.father_phone}`} style={{ color: '#0F172A', textDecoration: 'none', fontWeight: 600 }}>
+                          <a href={`tel:${p.father_phone}`} style={{ color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600 }}>
                             📞 {p.father_phone}
                           </a>
                         ) : (
-                          <span style={{ color: '#94A3B8' }}>—</span>
+                          <span style={{ color: 'var(--text-muted)' }}>—</span>
                         )}
                       </td>
                       <td style={{ fontSize: '12.5px', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>
                         {p.mother_phone ? (
-                          <a href={`tel:${p.mother_phone}`} style={{ color: '#0F172A', textDecoration: 'none', fontWeight: 600 }}>
+                          <a href={`tel:${p.mother_phone}`} style={{ color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600 }}>
                             📞 {p.mother_phone}
                           </a>
                         ) : (
-                          <span style={{ color: '#94A3B8' }}>—</span>
+                          <span style={{ color: 'var(--text-muted)' }}>—</span>
                         )}
                       </td>
                       <td style={{ verticalAlign: 'middle', whiteSpace: 'nowrap', textAlign: 'center' }}>
@@ -487,12 +487,12 @@ export default function Parents() {
               </span>
             </div>
             {selectedParent.address && (
-              <div style={{ marginTop: '10px', fontSize: '12.5px', color: '#475569' }}>
+              <div style={{ marginTop: '10px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
                 📍 <strong>Residential Address:</strong> {selectedParent.address}
               </div>
             )}
             {selectedParent.emergency_contact && (
-              <div style={{ marginTop: '4px', fontSize: '12.5px', color: '#475569' }}>
+              <div style={{ marginTop: '4px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
                 🚨 <strong>Emergency Contact:</strong> {selectedParent.emergency_contact}
               </div>
             )}
@@ -500,39 +500,39 @@ export default function Parents() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
             {/* Father Details Card */}
-            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid #F1F5F9', paddingBottom: '8px' }}>
-                <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#1E40AF', textTransform: 'uppercase' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)', padding: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>
+                <span style={{ fontSize: '12.5px', fontWeight: '800', color: 'var(--brand-l20)', textTransform: 'uppercase' }}>
                   Father's Details
                 </span>
                 <span className="badge badge-info" style={{ fontSize: '10px', fontWeight: 800 }}>Primary Guardian</span>
               </div>
-              <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#0F172A', marginBottom: '8px' }}>
+              <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '8px' }}>
                 {selectedParent.parent_name || selectedParent.full_name || '—'}
               </div>
-              <div style={{ fontSize: '12.5px', color: '#475569', marginBottom: '6px' }}>
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 📞 <strong>Phone:</strong> {selectedParent.father_phone || selectedParent.phone || 'N/A'}
               </div>
-              <div style={{ fontSize: '12.5px', color: '#475569' }}>
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
                 ✉️ <strong>Email:</strong> {selectedParent.father_email || selectedParent.email || 'N/A'}
               </div>
             </div>
 
             {/* Mother Details Card */}
-            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid #F1F5F9', paddingBottom: '8px' }}>
-                <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#7C3AED', textTransform: 'uppercase' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-color)', padding: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>
+                <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#A78BFA', textTransform: 'uppercase' }}>
                   Mother's Details
                 </span>
                 <span className="badge badge-neutral" style={{ fontSize: '10px', fontWeight: 800 }}>Guardian</span>
               </div>
-              <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#0F172A', marginBottom: '8px' }}>
+              <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '8px' }}>
                 Mother of {selectedParent.student_name || 'Student'}
               </div>
-              <div style={{ fontSize: '12.5px', color: '#475569', marginBottom: '6px' }}>
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 📞 <strong>Phone:</strong> {selectedParent.mother_phone || 'N/A'}
               </div>
-              <div style={{ fontSize: '12.5px', color: '#475569' }}>
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
                 ✉️ <strong>Email:</strong> {selectedParent.mother_email || 'N/A'}
               </div>
             </div>

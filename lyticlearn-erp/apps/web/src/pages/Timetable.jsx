@@ -626,7 +626,7 @@ export default function Timetable() {
         <div className="card-body" style={{ padding: '14px 20px', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
           {viewMode === 'FACULTY' ? (
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>Faculty Member:</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>Faculty Member:</span>
               {canEdit || user?.role === 'HOD' ? (
                 <select
                   className="form-control"

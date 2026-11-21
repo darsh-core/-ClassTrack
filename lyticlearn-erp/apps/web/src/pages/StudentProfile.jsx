@@ -51,7 +51,7 @@ export default function StudentProfile() {
     <div style={{ maxWidth: '1100px', margin: '0 auto', paddingBottom: '40px' }}>
       {/* Header */}
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+        <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
           Student Profile & Academic Dossier
         </h1>
         <p style={{ color: '#64748B', fontSize: '14px', marginTop: '4px' }}>
@@ -133,7 +133,7 @@ export default function StudentProfile() {
         <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
             <GraduationCap size={20} color="#2563EB" />
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
               Academic & Enrollment Details
             </h3>
           </div>
@@ -141,15 +141,15 @@ export default function StudentProfile() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Institution:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>Sri Krishna College of Technology (SKCT)</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>Sri Krishna College of Technology (SKCT)</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Department:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>Department of Information Technology</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>Department of Information Technology</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Current Year / Semester:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>III Year / Semester 05</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>III Year / Semester 05</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Section:</span>
@@ -157,15 +157,15 @@ export default function StudentProfile() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Curriculum Regulation:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>R-2023 (Autonomous)</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>R-2023 (Autonomous)</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Admission Type:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>Regular Single Window (DOTE)</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>Regular Single Window (DOTE)</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Faculty Advisor / Class Mentor:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>Dr. K. Sangeetha (HOD - IT)</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>Dr. K. Sangeetha (HOD - IT)</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: '#64748B' }}>Student Academic Status:</span>
@@ -180,7 +180,7 @@ export default function StudentProfile() {
         <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
             <User size={20} color="#0D9488" />
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
               Personal & Contact Information
             </h3>
           </div>
@@ -192,11 +192,11 @@ export default function StudentProfile() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Gender:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>{profile.gender || 'Not specified'}</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{profile.gender || 'Not specified'}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Date of Birth:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>{profile.dob ? new Date(profile.dob).toLocaleDateString() : '15-Aug-2005'}</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{profile.dob ? new Date(profile.dob).toLocaleDateString() : '15-Aug-2005'}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Blood Group:</span>
@@ -204,17 +204,17 @@ export default function StudentProfile() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Contact Number:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>{profile.contact_number || '+91 98421 55678'}</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{profile.contact_number || '+91 98421 55678'}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #F8FAFC' }}>
               <span style={{ color: '#64748B' }}>Permanent Address:</span>
-              <span style={{ fontWeight: '600', color: '#0F172A', textAlign: 'right', maxWidth: '220px' }}>
+              <span style={{ fontWeight: '600', color: 'var(--text-primary)', textAlign: 'right', maxWidth: '220px' }}>
                 {profile.address || 'Coimbatore, Tamil Nadu - 641042'}
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: '#64748B' }}>Residential Status:</span>
-              <span style={{ fontWeight: '700', color: '#0F172A' }}>Day Scholar / Bus Route 14</span>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>Day Scholar / Bus Route 14</span>
             </div>
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function StudentProfile() {
       <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '24px', marginTop: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
           <Users size={20} color="#7C3AED" />
-          <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
             Parent / Guardian & Emergency Information
           </h3>
         </div>
@@ -232,7 +232,7 @@ export default function StudentProfile() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', fontSize: '13.5px' }}>
           <div>
             <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>Primary Guardian / Parent Name</div>
-            <div style={{ fontSize: '15px', fontWeight: '700', color: '#0F172A', marginTop: '2px' }}>
+            <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
               {profile.parent_name || 'Mr. R. Radhakrishnan'}
             </div>
             <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>Relationship: Father</div>
@@ -248,7 +248,7 @@ export default function StudentProfile() {
 
           <div>
             <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>Parent Email Address</div>
-            <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#0F172A', marginTop: '2px' }}>
+            <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
               {profile.parent_email || 'parent.radhakrishnan@gmail.com'}
             </div>
           </div>
