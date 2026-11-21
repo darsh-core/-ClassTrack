@@ -89,7 +89,7 @@ export default function Register() {
           </p>
           <div
             style={{
-              background: '#f8fafc',
+              background: 'var(--bg-subtle)',
               border: '1px solid var(--border-color)',
               borderRadius: 'var(--radius-sm)',
               padding: 16,
@@ -101,7 +101,7 @@ export default function Register() {
             <div><strong>Institute:</strong> {formData.schoolName}</div>
             <div><strong>Administrator:</strong> {formData.contactName}</div>
             <div><strong>Contact Email:</strong> {formData.email}</div>
-            <div style={{ marginTop: 8, color: '#b45309', fontWeight: 600 }}>
+            <div style={{ marginTop: 8, color: 'var(--status-warning-text)', fontWeight: 600 }}>
               Status: Pending Company Review & Approval
             </div>
           </div>

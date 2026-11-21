@@ -83,7 +83,7 @@ export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
           style={{
             padding: 8,
             borderRadius: '50%',
-            color: isDark ? '#73BCFF' : '#0085FF',
+            color: isDark ? 'var(--brand-l40)' : 'var(--brand-d20)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

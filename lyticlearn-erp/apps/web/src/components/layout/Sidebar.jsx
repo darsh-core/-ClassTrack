@@ -138,17 +138,18 @@ export default function Sidebar({ isOpen, onClose }) {
             height: '38px',
             borderRadius: '8px',
             objectFit: 'contain',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--bg-card)',
             padding: '2px',
-            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.25)',
+            boxShadow: 'var(--shadow-sm)',
+            border: '1px solid var(--border-color)',
             flexShrink: 0,
           }}
         />
         <div className="brand-text" style={{ overflow: 'hidden' }}>
-          <h1 style={{ fontSize: '15.5px', fontWeight: '800', letterSpacing: '-0.02em', color: '#FFFFFF', margin: 0, whiteSpace: 'nowrap' }}>
+          <h1 style={{ fontSize: '15.5px', fontWeight: '800', letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: 0, whiteSpace: 'nowrap' }}>
             SKCT CLASSTRACK
           </h1>
-          <p style={{ fontSize: '10.5px', color: '#94A3B8', letterSpacing: '0.01em', margin: '2px 0 0', textTransform: 'none', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
+          <p style={{ fontSize: '10.5px', color: 'var(--text-muted)', letterSpacing: '0.01em', margin: '2px 0 0', textTransform: 'none', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
             "Your Path to Excellence."
           </p>
         </div>
