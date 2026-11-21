@@ -1200,11 +1200,11 @@ export default function Attendance() {
                 style={{
                   padding: '7px 12px',
                   borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--border-color)',
                   fontSize: '13px',
                   fontWeight: '600',
-                  color: '#0F172A',
-                  backgroundColor: '#F8FAFC',
+                  color: 'var(--text-primary)',
+                  backgroundColor: 'var(--bg-card)',
                   outline: 'none'
                 }}
               >
@@ -1219,17 +1219,17 @@ export default function Attendance() {
           </div>
 
           {filteredRecords.length === 0 ? (
-            <div style={{ padding: '36px', textAlign: 'center', color: '#64748B', fontSize: '13.5px' }}>
+            <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13.5px' }}>
               No attendance records recorded for this filter.
             </div>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
-                <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                  <th style={{ padding: '12px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>DATE</th>
-                  <th style={{ padding: '12px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE</th>
-                  <th style={{ padding: '12px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>FACULTY</th>
-                  <th style={{ padding: '12px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'center' }}>RECORDED STATUS</th>
+                <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
+                  <th style={{ padding: '12px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>DATE</th>
+                  <th style={{ padding: '12px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>COURSE</th>
+                  <th style={{ padding: '12px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>FACULTY</th>
+                  <th style={{ padding: '12px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textAlign: 'center' }}>RECORDED STATUS</th>
                 </tr>
               </thead>
               <tbody>
@@ -1805,9 +1805,9 @@ export default function Attendance() {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 4,
-                                background: '#f1f5f9',
-                                color: '#334155',
-                                border: '1px solid #cbd5e1',
+                                background: 'var(--bg-card)',
+                                color: 'var(--text-secondary)',
+                                border: '1px solid var(--border-color)',
                                 padding: '6px 10px',
                                 borderRadius: 6,
                                 fontSize: 11,
@@ -1827,9 +1827,9 @@ export default function Attendance() {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 4,
-                                background: '#f8fafc',
-                                color: '#475569',
-                                border: '1px solid #cbd5e1',
+                                background: 'var(--bg-card)',
+                                color: 'var(--text-secondary)',
+                                border: '1px solid var(--border-color)',
                                 padding: '6px 10px',
                                 borderRadius: 6,
                                 fontSize: 11,
@@ -2060,8 +2060,8 @@ export default function Attendance() {
 
           {/* Quick Direct Link Box */}
           <div style={{
-            background: '#F8FAFC',
-            border: '1px solid #E2E8F0',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border-color)',
             borderRadius: 8,
             padding: '12px 14px',
             display: 'flex',
@@ -2070,7 +2070,7 @@ export default function Attendance() {
             gap: 12
           }}>
             <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontSize: 11, fontWeight: 600, color: '#64748B', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                 Direct API / Browser CSV URL
               </div>
               <div style={{

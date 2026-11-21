@@ -121,19 +121,19 @@ export default function SentSmsLogModal({ isOpen, onClose }) {
 
         {/* Quick Stats Strip */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginBottom: 16 }}>
-          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 14px' }}>
-            <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Total Dispatches</div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', marginTop: 2 }}>{dispatches.length}</div>
+          <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '10px 14px' }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>Total Dispatches</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', marginTop: 2 }}>{dispatches.length}</div>
           </div>
-          <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 8, padding: '10px 14px' }}>
-            <div style={{ fontSize: 11, color: '#166534', fontWeight: 600 }}>Delivered to Gateway</div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#15803d', marginTop: 2 }}>
+          <div style={{ background: 'rgba(22, 163, 74, 0.12)', border: '1px solid rgba(22, 163, 74, 0.3)', borderRadius: 8, padding: '10px 14px' }}>
+            <div style={{ fontSize: 11, color: '#4ADE80', fontWeight: 600 }}>Delivered to Gateway</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: '#22C55E', marginTop: 2 }}>
               {dispatches.filter((d) => d.status === 'DISPATCHED' || d.status === 'DELIVERED').length}
             </div>
           </div>
-          <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '10px 14px' }}>
-            <div style={{ fontSize: 11, color: '#1e40af', fontWeight: 600 }}>Latest Activity</div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#1d4ed8', marginTop: 4 }}>
+          <div style={{ background: 'rgba(0, 106, 204, 0.12)', border: '1px solid rgba(0, 106, 204, 0.25)', borderRadius: 8, padding: '10px 14px' }}>
+            <div style={{ fontSize: 11, color: 'var(--brand-l20)', fontWeight: 600 }}>Latest Activity</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand-l20)', marginTop: 4 }}>
               {dispatches[0] ? formatDate(dispatches[0].created_at) : 'None'}
             </div>
           </div>
@@ -143,18 +143,18 @@ export default function SentSmsLogModal({ isOpen, onClose }) {
         {loading ? (
           <LoadingSpinner message="Loading sent SMS log..." />
         ) : dispatches.length === 0 ? (
-          <div style={{ padding: 36, textAlign: 'center', color: '#64748b', background: '#f8fafc', borderRadius: 10, border: '1px dashed #cbd5e1' }}>
+          <div style={{ padding: 36, textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-subtle)', borderRadius: 10, border: '1px dashed var(--border-color)' }}>
             <MessageSquare size={32} color="#94a3b8" style={{ margin: '0 auto 10px', display: 'block' }} />
-            <div style={{ fontSize: 14, fontWeight: 600, color: '#334155' }}>No sent SMS dispatches found</div>
-            <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>No sent SMS dispatches found</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
               When you mark students absent and click &quot;Send Msg&quot;, all sent messages appear here.
             </div>
           </div>
         ) : (
-          <div style={{ maxHeight: 420, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 8 }}>
+          <div style={{ maxHeight: 420, overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: 8 }}>
             <table className="data-table" style={{ margin: 0, fontSize: 12 }}>
               <thead>
-                <tr style={{ background: '#f8fafc', position: 'sticky', top: 0, zIndex: 1 }}>
+                <tr style={{ background: 'var(--bg-subtle)', position: 'sticky', top: 0, zIndex: 1 }}>
                   <th>Time & Date</th>
                   <th>Student</th>
                   <th>Recipient Phone</th>
@@ -172,34 +172,34 @@ export default function SentSmsLogModal({ isOpen, onClose }) {
 
                   return (
                     <React.Fragment key={d.id}>
-                      <tr style={{ borderBottom: isExpanded ? 'none' : '1px solid #f1f5f9' }}>
-                        <td style={{ whiteSpace: 'nowrap', color: '#475569' }}>
-                          <div style={{ fontWeight: 600, color: '#0f172a' }}>{formatDate(d.created_at)}</div>
+                      <tr style={{ borderBottom: isExpanded ? 'none' : '1px solid var(--border-color)' }}>
+                        <td style={{ whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{formatDate(d.created_at)}</div>
                           {gatewayInfo.dispatchId && (
-                            <span style={{ fontSize: 10, color: '#0284c7', background: '#e0f2fe', padding: '1px 5px', borderRadius: 4 }}>
+                            <span style={{ fontSize: 10, color: 'var(--brand-l20)', background: 'rgba(0, 106, 204, 0.15)', padding: '1px 5px', borderRadius: 4 }}>
                               #{gatewayInfo.dispatchId}
                             </span>
                           )}
                         </td>
                         <td>
-                          <div style={{ fontWeight: 700, color: '#1e293b' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                             {d.student_name || 'Student'}
                           </div>
-                          <div style={{ fontSize: 11, color: '#64748b' }}>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             {d.admission_number} {d.class_name ? `• ${d.class_name}` : ''}
                           </div>
                         </td>
                         <td>
-                          <div style={{ fontWeight: 600, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <Phone size={12} color="#0284c7" />
+                          <div style={{ fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <Phone size={12} color="var(--brand-l20)" />
                             <span>{d.recipient_phone}</span>
                           </div>
                           {d.recipient_name && (
-                            <div style={{ fontSize: 11, color: '#64748b' }}>{d.recipient_name}</div>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{d.recipient_name}</div>
                           )}
                         </td>
                         <td>
-                          <span style={{ fontSize: 11, color: '#334155', fontWeight: 600 }}>
+                          <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontWeight: 600 }}>
                             {d.dispatched_by_name || 'System / Faculty'}
                           </span>
                         </td>
@@ -209,8 +209,8 @@ export default function SentSmsLogModal({ isOpen, onClose }) {
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 4,
-                              background: '#dcfce7',
-                              color: '#166534',
+                              background: 'rgba(22, 163, 74, 0.15)',
+                              color: '#22C55E',
                               padding: '2px 8px',
                               borderRadius: 12,
                               fontSize: 10,
@@ -226,9 +226,9 @@ export default function SentSmsLogModal({ isOpen, onClose }) {
                             type="button"
                             onClick={() => setExpandedId(isExpanded ? null : d.id)}
                             style={{
-                              border: '1px solid #cbd5e1',
+                              border: '1px solid var(--border-color)',
                               background: 'var(--bg-card)',
-                              color: '#0284c7',
+                              color: 'var(--brand-l20)',
                               fontSize: 11,
                               fontWeight: 600,
                               padding: '3px 8px',
@@ -243,16 +243,16 @@ export default function SentSmsLogModal({ isOpen, onClose }) {
 
                       {/* Expanded Message Content Row */}
                       {isExpanded && (
-                        <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                        <tr style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
                           <td colSpan={6} style={{ padding: '10px 14px' }}>
-                            <div style={{ background: 'var(--bg-card)', padding: 12, borderRadius: 6, border: '1px solid #e2e8f0' }}>
-                              <div style={{ fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4 }}>
+                            <div style={{ background: 'var(--bg-card)', padding: 12, borderRadius: 6, border: '1px solid var(--border-color)' }}>
+                              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>
                                 Message Body Dispatched to Parent:
                               </div>
-                              <div style={{ fontSize: 12, color: '#0f172a', lineHeight: 1.5, background: '#f8fafc', padding: '8px 10px', borderRadius: 4, border: '1px solid #e2e8f0' }}>
+                              <div style={{ fontSize: 12, color: 'var(--text-primary)', lineHeight: 1.5, background: 'var(--bg-subtle)', padding: '8px 10px', borderRadius: 4, border: '1px solid var(--border-color)' }}>
                                 {d.message_text}
                               </div>
-                              <div style={{ display: 'flex', gap: 12, marginTop: 8, fontSize: 11, color: '#64748b' }}>
+                              <div style={{ display: 'flex', gap: 12, marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
                                 <span>Channel: <strong>{d.delivery_channel || 'GENERAL_GATEWAY'}</strong></span>
                                 <span>Gateway Status: <strong>{gatewayInfo.status || 'DELIVERED'}</strong></span>
                                 <span>Delivery Ref: <strong>{gatewayInfo.dispatchId || d.id}</strong></span>

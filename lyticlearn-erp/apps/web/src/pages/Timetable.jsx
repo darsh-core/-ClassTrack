@@ -641,7 +641,7 @@ export default function Timetable() {
                   ))}
                 </select>
               ) : (
-                <span style={{ fontSize: 14, fontWeight: 800, color: '#2563EB', backgroundColor: '#EFF6FF', padding: '6px 14px', borderRadius: '8px' }}>
+                <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--brand-l20)', backgroundColor: 'rgba(0, 106, 204, 0.15)', padding: '6px 14px', borderRadius: '8px' }}>
                   {teachers.find((t) => t.id === selectedTeacherId)?.full_name || user?.fullName} ({teachers.find((t) => t.id === selectedTeacherId)?.email || user?.email})
                 </span>
               )}
@@ -665,7 +665,7 @@ export default function Timetable() {
           )}
 
           {/* View Mode Toggle Buttons */}
-          <div style={{ display: 'flex', gap: 6, background: '#f1f5f9', padding: 4, borderRadius: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 6, background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: 4, borderRadius: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => setViewMode('FACULTY')}
@@ -760,9 +760,9 @@ export default function Timetable() {
                       type="button"
                       onClick={() => setSelectedDate(qd.date)}
                       style={{
-                        border: selectedDate === qd.date ? '1.5px solid #2563eb' : '1px solid #e2e8f0',
-                        background: selectedDate === qd.date ? '#eff6ff' : '#ffffff',
-                        color: selectedDate === qd.date ? '#1d4ed8' : '#475569',
+                        border: selectedDate === qd.date ? '1.5px solid var(--brand-d20)' : '1px solid var(--border-color)',
+                        background: selectedDate === qd.date ? 'rgba(0, 106, 204, 0.15)' : 'var(--bg-card)',
+                        color: selectedDate === qd.date ? 'var(--brand-l20)' : 'var(--text-secondary)',
                         padding: '4px 10px',
                         borderRadius: 6,
                         fontSize: 11,
@@ -783,9 +783,9 @@ export default function Timetable() {
                     marginTop: 14,
                     padding: '12px 16px',
                     borderRadius: 8,
-                    background: calendarInfo.is_working_day ? 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' : '#f8fafc',
-                    color: calendarInfo.is_working_day ? '#ffffff' : '#334155',
-                    border: calendarInfo.is_working_day ? 'none' : '1px solid #cbd5e1',
+                    background: calendarInfo.is_working_day ? 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' : 'var(--bg-subtle)',
+                    color: calendarInfo.is_working_day ? '#ffffff' : 'var(--text-secondary)',
+                    border: calendarInfo.is_working_day ? 'none' : '1px solid var(--border-color)',
                     display: 'flex',
                     flexWrap: 'wrap',
                     alignItems: 'center',
@@ -795,7 +795,7 @@ export default function Timetable() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div style={{ background: 'rgba(255,255,255,0.2)', padding: 8, borderRadius: 8 }}>
-                      <CalendarCheck size={20} color={calendarInfo.is_working_day ? '#ffffff' : '#2563eb'} />
+                      <CalendarCheck size={20} color={calendarInfo.is_working_day ? '#ffffff' : 'var(--brand-l20)'} />
                     </div>
                     <div>
                       <div style={{ fontSize: 15, fontWeight: 700 }}>
@@ -859,9 +859,9 @@ export default function Timetable() {
                       <div
                         key={entry.id}
                         style={{
-                          border: isMarked ? '1px solid #bbf7d0' : '1px solid #e2e8f0',
+                          border: isMarked ? '1px solid rgba(22, 163, 74, 0.3)' : '1px solid var(--border-color)',
                           borderRadius: 8,
-                          background: isMarked ? '#f0fdf4' : '#ffffff',
+                          background: isMarked ? 'rgba(22, 163, 74, 0.12)' : 'var(--bg-card)',
                           padding: '14px 18px',
                           display: 'flex',
                           flexWrap: 'wrap',
@@ -877,7 +877,7 @@ export default function Timetable() {
                               width: 44,
                               height: 44,
                               borderRadius: 8,
-                              background: isMarked ? '#16a34a' : '#2563eb',
+                              background: isMarked ? '#16a34a' : 'var(--brand-d20)',
                               color: '#ffffff',
                               display: 'flex',
                               flexDirection: 'column',
@@ -890,14 +890,14 @@ export default function Timetable() {
                             <span style={{ fontSize: 16, lineHeight: '16px' }}>{entry.period_number}</span>
                           </div>
                           <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#64748b' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
                               <Clock size={12} />
                               <span>{entry.start_time?.slice(0, 5)} – {entry.end_time?.slice(0, 5)}</span>
                             </div>
-                            <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', marginTop: 2 }}>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginTop: 2 }}>
                               {entry.subject_name}
                             </div>
-                            <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 600 }}>
+                            <span style={{ fontSize: 11, color: 'var(--brand-l20)', fontWeight: 600 }}>
                               {entry.subject_code} • {entry.room_name}
                             </span>
                           </div>
@@ -905,12 +905,12 @@ export default function Timetable() {
 
                         {/* Faculty Info */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: '#475569' }}>
+                          <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
                             {entry.teacher_name?.charAt(0) || 'T'}
                           </div>
                           <div>
-                            <div style={{ fontSize: 11, color: '#64748b' }}>Faculty In-charge</div>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: '#1e293b' }}>{entry.teacher_name}</div>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Faculty In-charge</div>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{entry.teacher_name}</div>
                           </div>
                         </div>
 
@@ -918,20 +918,20 @@ export default function Timetable() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                           {isMarked ? (
                             <div style={{ textAlign: 'right' }}>
-                              <span style={{ fontSize: 11, background: '#dcfce7', color: '#166534', padding: '3px 8px', borderRadius: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                              <span style={{ fontSize: 11, background: 'rgba(22, 163, 74, 0.15)', color: '#22C55E', padding: '3px 8px', borderRadius: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                                 <CheckCircle2 size={12} />
                                 Marked ({pct}%)
                               </span>
-                              <div style={{ fontSize: 11, color: '#166534', marginTop: 3 }}>
+                              <div style={{ fontSize: 11, color: '#4ADE80', marginTop: 3 }}>
                                 <strong>{present}</strong> Pres • <strong>{absent}</strong> Abs • <strong>{late}</strong> Late
                               </div>
                             </div>
                           ) : (
                             <div style={{ textAlign: 'right' }}>
-                              <span style={{ fontSize: 11, background: '#f1f5f9', color: '#64748b', padding: '3px 8px', borderRadius: 12, fontWeight: 600 }}>
+                              <span style={{ fontSize: 11, background: 'var(--bg-subtle)', color: 'var(--text-muted)', padding: '3px 8px', borderRadius: 12, fontWeight: 600 }}>
                                 Pending
                               </span>
-                              <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 3 }}>
+                              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>
                                 Not marked yet
                               </div>
                             </div>
@@ -955,8 +955,8 @@ export default function Timetable() {
                                 borderRadius: '6px',
                                 fontSize: '11px',
                                 fontWeight: '700',
-                                backgroundColor: isMarked ? '#DCFCE7' : '#F1F5F9',
-                                color: isMarked ? '#166534' : '#64748B',
+                                backgroundColor: isMarked ? 'rgba(22, 163, 74, 0.15)' : 'var(--bg-subtle)',
+                                color: isMarked ? '#22C55E' : 'var(--text-muted)',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '4px'
@@ -996,8 +996,8 @@ export default function Timetable() {
                     fontSize: 12,
                     fontWeight: 700,
                     cursor: 'pointer',
-                    background: selectedDayOrderTab === d.order ? '#2563eb' : '#f1f5f9',
-                    color: selectedDayOrderTab === d.order ? '#ffffff' : '#64748b',
+                    background: selectedDayOrderTab === d.order ? 'var(--brand-d20)' : 'var(--bg-subtle)',
+                    color: selectedDayOrderTab === d.order ? '#ffffff' : 'var(--text-muted)',
                   }}
                 >
                   {d.name}
@@ -1026,10 +1026,10 @@ export default function Timetable() {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                      <span style={{ fontSize: 11, background: '#eff6ff', color: '#1d4ed8', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
+                      <span style={{ fontSize: 11, background: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
                         Period {e.period_number}
                       </span>
-                      <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>
                         {e.start_time?.slice(0, 5)} - {e.end_time?.slice(0, 5)}
                       </span>
                     </div>
@@ -1039,8 +1039,8 @@ export default function Timetable() {
                     <div style={{ fontSize: 11, color: 'var(--brand-blue)', fontWeight: 600, marginTop: 2 }}>
                       {e.subject_code} • {e.room_name}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 8, borderTop: '1px solid #f1f5f9' }}>
-                      <span style={{ fontSize: 11, color: '#64748b' }}>{e.teacher_name}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 8, borderTop: '1px solid var(--border-color)' }}>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{e.teacher_name}</span>
                       {canEdit && (
                         <button
                           className="btn btn-danger btn-sm"
@@ -1107,7 +1107,7 @@ export default function Timetable() {
                   style={{
                     backgroundColor: 'var(--bg-card)',
                     borderRadius: '16px',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid var(--border-color)',
                     padding: '24px 28px',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                     marginBottom: '20px'
@@ -1139,13 +1139,13 @@ export default function Timetable() {
                           .toUpperCase() || 'FC'}
                       </div>
                       <div>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '800', marginBottom: '4px' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '800', marginBottom: '4px' }}>
                           SKCT INDIVIDUAL FACULTY ALLOCATION
                         </div>
-                        <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                        <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                           {teacherName}
                         </h2>
-                        <div style={{ fontSize: '13px', color: '#64748B', marginTop: '2px' }}>
+                        <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
                           {teacherEmail} • {sectionsTaught}
                         </div>
                       </div>
@@ -1153,41 +1153,41 @@ export default function Timetable() {
 
                     {/* Stats Badges */}
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                      <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '10px 16px', textAlign: 'center' }}>
+                      <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '10px 16px', textAlign: 'center' }}>
                         <div style={{ fontSize: '18px', fontWeight: '800', color: '#2563EB' }}>
                           {facultyWeeklyGrid.length}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>Weekly Class Slots</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>Weekly Class Slots</div>
                       </div>
-                      <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '10px 16px', textAlign: 'center' }}>
+                      <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '10px 16px', textAlign: 'center' }}>
                         <div style={{ fontSize: '18px', fontWeight: '800', color: '#16A34A' }}>
                           {facultySchedules.length}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>Semester Classes (W1–W85)</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>Semester Classes (W1–W85)</div>
                       </div>
                     </div>
                   </div>
 
                   {/* Subjects Handled Banner */}
-                  <div style={{ marginTop: '16px', padding: '10px 14px', borderRadius: '10px', backgroundColor: '#EFF6FF', border: '1px solid #DBEAFE', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: '#1E40AF' }}>
+                  <div style={{ marginTop: '16px', padding: '10px 14px', borderRadius: '10px', backgroundColor: 'rgba(0, 106, 204, 0.12)', border: '1px solid rgba(0, 106, 204, 0.25)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'var(--brand-l20)' }}>
                     <Sparkles size={15} />
                     <span><strong>Handled Courses:</strong> {subjectsTaught || 'Assigned Semester V Courses'}</span>
                   </div>
                 </div>
 
                 {/* Sub-Tab Navigation: Weekly vs Dated */}
-                <div style={{ display: 'flex', borderBottom: '2px solid #E2E8F0', marginBottom: '20px', gap: '20px' }}>
+                <div style={{ display: 'flex', borderBottom: '2px solid var(--border-color)', marginBottom: '20px', gap: '20px' }}>
                   <button
                     type="button"
                     onClick={() => setFacultySubTab('WEEKLY')}
                     style={{
                       background: 'none',
                       border: 'none',
-                      borderBottom: facultySubTab === 'WEEKLY' ? '3px solid #2563EB' : '3px solid transparent',
+                      borderBottom: facultySubTab === 'WEEKLY' ? '3px solid var(--brand-d20)' : '3px solid transparent',
                       padding: '10px 4px',
                       fontSize: '14px',
                       fontWeight: facultySubTab === 'WEEKLY' ? '800' : '600',
-                      color: facultySubTab === 'WEEKLY' ? '#2563EB' : '#64748B',
+                      color: facultySubTab === 'WEEKLY' ? 'var(--brand-l20)' : 'var(--text-muted)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -1205,11 +1205,11 @@ export default function Timetable() {
                     style={{
                       background: 'none',
                       border: 'none',
-                      borderBottom: facultySubTab === 'DATED' ? '3px solid #2563EB' : '3px solid transparent',
+                      borderBottom: facultySubTab === 'DATED' ? '3px solid var(--brand-d20)' : '3px solid transparent',
                       padding: '10px 4px',
                       fontSize: '14px',
                       fontWeight: facultySubTab === 'DATED' ? '800' : '600',
-                      color: facultySubTab === 'DATED' ? '#2563EB' : '#64748B',
+                      color: facultySubTab === 'DATED' ? 'var(--brand-l20)' : 'var(--text-muted)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -1219,7 +1219,7 @@ export default function Timetable() {
                   >
                     <Calendar size={16} />
                     <span>Dated Class Calendar (Dec 2026 – Apr 2027)</span>
-                    <span style={{ fontSize: '11px', fontWeight: '800', backgroundColor: '#EFF6FF', color: '#2563EB', padding: '1px 8px', borderRadius: '10px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: '800', backgroundColor: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', padding: '1px 8px', borderRadius: '10px' }}>
                       {facultySchedules.length}
                     </span>
                   </button>
@@ -1231,7 +1231,7 @@ export default function Timetable() {
                     {loading ? (
                       <LoadingSpinner message="Loading weekly faculty matrix..." />
                     ) : facultyWeeklyGrid.length === 0 ? (
-                      <div style={{ padding: '40px', textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid #E2E8F0', color: '#64748B' }}>
+                      <div style={{ padding: '40px', textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
                         No weekly periods mapped for this faculty member.
                       </div>
                     ) : (
@@ -1244,14 +1244,14 @@ export default function Timetable() {
                               style={{
                                 backgroundColor: 'var(--bg-card)',
                                 borderRadius: '14px',
-                                border: '1px solid #E2E8F0',
+                                border: '1px solid var(--border-color)',
                                 overflow: 'hidden',
                                 boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
                               }}
                             >
                               <div
                                 style={{
-                                  backgroundColor: periodsForDo.length > 0 ? '#1E3A8A' : '#64748B',
+                                  backgroundColor: periodsForDo.length > 0 ? '#1E3A8A' : 'var(--bg-subtle)',
                                   color: '#FFFFFF',
                                   padding: '12px 16px',
                                   display: 'flex',
@@ -1267,7 +1267,7 @@ export default function Timetable() {
 
                               <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 {periodsForDo.length === 0 ? (
-                                  <div style={{ padding: '24px 0', textAlign: 'center', color: '#94A3B8', fontSize: '12.5px' }}>
+                                  <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12.5px' }}>
                                     No scheduled classes
                                   </div>
                                 ) : (
@@ -1275,26 +1275,26 @@ export default function Timetable() {
                                     <div
                                       key={idx}
                                       style={{
-                                        backgroundColor: '#F8FAFC',
-                                        border: '1px solid #E2E8F0',
+                                        backgroundColor: 'var(--bg-subtle)',
+                                        border: '1px solid var(--border-color)',
                                         borderRadius: '10px',
                                         padding: '12px 14px'
                                       }}
                                     >
                                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                        <span style={{ fontSize: '11px', fontWeight: '800', color: '#2563EB', backgroundColor: '#DBEAFE', padding: '2px 8px', borderRadius: '4px' }}>
+                                        <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--brand-l20)', backgroundColor: 'rgba(0, 106, 204, 0.15)', padding: '2px 8px', borderRadius: '4px' }}>
                                           Period {p.period_roman}
                                         </span>
-                                        <span style={{ fontSize: '11px', fontWeight: '700', color: '#0F172A', backgroundColor: '#E2E8F0', padding: '2px 8px', borderRadius: '4px' }}>
+                                        <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-primary)', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', padding: '2px 8px', borderRadius: '4px' }}>
                                           {p.section_name}
                                         </span>
                                       </div>
-                                      <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A', lineHeight: '18px' }}>
+                                      <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', lineHeight: '18px' }}>
                                         {p.subject_name}
                                       </div>
-                                      <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px', display: 'flex', justifyContent: 'space-between' }}>
+                                      <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px', display: 'flex', justifyContent: 'space-between' }}>
                                         <span>{p.time_display}</span>
-                                        <strong style={{ color: '#0F172A' }}>{p.room_name}</strong>
+                                        <strong style={{ color: 'var(--text-primary)' }}>{p.room_name}</strong>
                                       </div>
                                     </div>
                                   ))
@@ -1310,7 +1310,7 @@ export default function Timetable() {
 
                 {/* Sub-View 2: Dated Semester Schedule Table */}
                 {facultySubTab === 'DATED' && (
-                  <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '20px 24px', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+                  <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '20px 24px', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
                     {/* Filters & Search */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
                       {/* Month Filter Pills */}
@@ -1329,9 +1329,9 @@ export default function Timetable() {
                             style={{
                               padding: '5px 12px',
                               borderRadius: '8px',
-                              border: facultyMonthFilter === m.val ? '1.5px solid #2563EB' : '1px solid #CBD5E1',
-                              backgroundColor: facultyMonthFilter === m.val ? '#EFF6FF' : '#FFFFFF',
-                              color: facultyMonthFilter === m.val ? '#1D4ED8' : '#475569',
+                              border: facultyMonthFilter === m.val ? '1.5px solid var(--brand-d20)' : '1px solid var(--border-color)',
+                              backgroundColor: facultyMonthFilter === m.val ? 'rgba(0, 106, 204, 0.15)' : 'var(--bg-card)',
+                              color: facultyMonthFilter === m.val ? 'var(--brand-l20)' : 'var(--text-secondary)',
                               fontSize: '12px',
                               fontWeight: '700',
                               cursor: 'pointer'
@@ -1344,7 +1344,7 @@ export default function Timetable() {
 
                       {/* Search box */}
                       <div style={{ position: 'relative', width: '260px' }}>
-                        <Search size={15} color="#94A3B8" style={{ position: 'absolute', left: '10px', top: '10px' }} />
+                        <Search size={15} color="var(--text-muted)" style={{ position: 'absolute', left: '10px', top: '10px' }} />
                         <input
                           type="text"
                           placeholder="Search date, period, course..."
@@ -1354,7 +1354,9 @@ export default function Timetable() {
                             width: '100%',
                             padding: '7px 12px 7px 32px',
                             borderRadius: '8px',
-                            border: '1px solid #CBD5E1',
+                            border: '1px solid var(--border-color)',
+                            backgroundColor: 'var(--bg-card)',
+                            color: 'var(--text-primary)',
                             fontSize: '12.5px',
                             outline: 'none'
                           }}
@@ -1366,14 +1368,14 @@ export default function Timetable() {
                     {loading ? (
                       <LoadingSpinner message="Loading dated schedule occurrences..." />
                     ) : filteredDated.length === 0 ? (
-                      <div style={{ padding: '36px', textAlign: 'center', color: '#64748B' }}>
+                      <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
                         No matching scheduled classes found for this criteria.
                       </div>
                     ) : (
                       <div style={{ maxHeight: '520px', overflowY: 'auto' }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                           <thead>
-                            <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '2px solid #E2E8F0', color: '#475569', fontSize: '12px', fontWeight: '800' }}>
+                            <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '2px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: '800' }}>
                               <th style={{ padding: '10px 12px' }}>#</th>
                               <th style={{ padding: '10px 12px' }}>DATE</th>
                               <th style={{ padding: '10px 12px' }}>DAY</th>
@@ -1389,31 +1391,31 @@ export default function Timetable() {
                             {filteredDated.map((s, idx) => (
                               <tr
                                 key={s.id || idx}
-                                style={{ borderBottom: '1px solid #F1F5F9', backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#FAFAFA' }}
+                                style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)' }}
                               >
-                                <td style={{ padding: '10px 12px', color: '#94A3B8', fontWeight: '600' }}>{idx + 1}</td>
-                                <td style={{ padding: '10px 12px', fontWeight: '800', color: '#0F172A' }}>{s.schedule_date}</td>
-                                <td style={{ padding: '10px 12px', color: '#475569', fontWeight: '600' }}>{s.weekday}</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-muted)', fontWeight: '600' }}>{idx + 1}</td>
+                                <td style={{ padding: '10px 12px', fontWeight: '800', color: 'var(--text-primary)' }}>{s.schedule_date}</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontWeight: '600' }}>{s.weekday}</td>
                                 <td style={{ padding: '10px 12px' }}>
-                                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#1E40AF', backgroundColor: '#DBEAFE', padding: '2px 6px', borderRadius: '4px' }}>
+                                  <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--brand-l20)', backgroundColor: 'rgba(0, 106, 204, 0.15)', padding: '2px 6px', borderRadius: '4px' }}>
                                     {s.working_day_code}
                                   </span>
                                 </td>
-                                <td style={{ padding: '10px 12px', fontWeight: '700', color: '#0F172A' }}>Day Order {s.day_order}</td>
+                                <td style={{ padding: '10px 12px', fontWeight: '700', color: 'var(--text-primary)' }}>Day Order {s.day_order}</td>
                                 <td style={{ padding: '10px 12px' }}>
-                                  <span style={{ fontWeight: '800', color: '#2563EB' }}>Period {s.period_roman}</span>
-                                  <div style={{ fontSize: '11.5px', color: '#64748B' }}>{s.time_display}</div>
+                                  <span style={{ fontWeight: '800', color: 'var(--brand-l20)' }}>Period {s.period_roman}</span>
+                                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{s.time_display}</div>
                                 </td>
                                 <td style={{ padding: '10px 12px' }}>
-                                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '2px 6px', borderRadius: '4px' }}>
+                                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#22C55E', backgroundColor: 'rgba(22, 163, 74, 0.15)', padding: '2px 6px', borderRadius: '4px' }}>
                                     {s.section_name}
                                   </span>
                                 </td>
                                 <td style={{ padding: '10px 12px' }}>
-                                  <div style={{ fontWeight: '700', color: '#0F172A' }}>{s.subject_name}</div>
-                                  <div style={{ fontSize: '11px', color: '#64748B' }}>{s.subject_code}</div>
+                                  <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{s.subject_name}</div>
+                                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.subject_code}</div>
                                 </td>
-                                <td style={{ padding: '10px 12px', fontWeight: '700', color: '#475569' }}>{s.room_name}</td>
+                                <td style={{ padding: '10px 12px', fontWeight: '700', color: 'var(--text-secondary)' }}>{s.room_name}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -1445,29 +1447,29 @@ export default function Timetable() {
           return (
             <div>
               {/* Header Info */}
-              <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: 10, border: '1px solid #e2e8f0', marginBottom: 16 }}>
+              <div style={{ background: 'var(--bg-subtle)', padding: '12px 16px', borderRadius: 10, border: '1px solid var(--border-color)', marginBottom: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>
                       {markPeriodInfo?.subject_name} ({markPeriodInfo?.subject_code})
                     </div>
-                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                       Class: <strong>{targetSecObj ? `${targetSecObj.class_name} - ${targetSecObj.section_name}` : 'Current Section'}</strong> • Date: <strong>{formatPeriodDate(selectedDate)}</strong>
                     </div>
-                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 1 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>
                       Period {markPeriodInfo?.period_number} ({markPeriodInfo?.start_time?.slice(0, 5)} – {markPeriodInfo?.end_time?.slice(0, 5)}) • Room: {markPeriodInfo?.room_name || 'Classroom'} • Faculty: <strong>{markPeriodInfo?.teacher_name}</strong>
                     </div>
                   </div>
 
                   {/* Quick Attendance Counters */}
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <span style={{ fontSize: 11, background: '#f1f5f9', color: '#475569', padding: '3px 8px', borderRadius: 6, fontWeight: 600 }}>
+                    <span style={{ fontSize: 11, background: 'var(--bg-card)', color: 'var(--text-secondary)', padding: '3px 8px', borderRadius: 6, fontWeight: 600 }}>
                       Total: {sectionStudents.length}
                     </span>
                     <span style={{ fontSize: 11, background: '#dcfce7', color: '#166534', padding: '3px 8px', borderRadius: 6, fontWeight: 700 }}>
                       {presentStudents.length} Present
                     </span>
-                    <span style={{ fontSize: 11, background: absentStudents.length > 0 ? '#fee2e2' : '#f1f5f9', color: absentStudents.length > 0 ? '#991b1b' : '#64748b', padding: '3px 8px', borderRadius: 6, fontWeight: 700 }}>
+                    <span style={{ fontSize: 11, background: absentStudents.length > 0 ? '#fee2e2' : 'var(--bg-card)', color: absentStudents.length > 0 ? '#991b1b' : 'var(--text-muted)', padding: '3px 8px', borderRadius: 6, fontWeight: 700 }}>
                       {absentStudents.length} Absent
                     </span>
                     {lateStudents.length > 0 && (
@@ -1481,7 +1483,7 @@ export default function Timetable() {
 
               {/* Quick Select Controls */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: '#334155' }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>
                   Student Attendance Roster ({sectionStudents.length}):
                 </span>
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -1508,7 +1510,7 @@ export default function Timetable() {
               {markLoading ? (
                 <LoadingSpinner message="Loading student list..." />
               ) : (
-                <div style={{ maxHeight: 300, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 8, padding: 8, background: 'var(--bg-card)' }}>
+                <div style={{ maxHeight: 300, overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: 8, padding: 8, background: 'var(--bg-card)' }}>
                   {sectionStudents.map((s, idx) => {
                     const currentStatus = markRecords[s.id] || 'PRESENT';
                     const isAbsent = currentStatus === 'ABSENT';
@@ -1523,18 +1525,18 @@ export default function Timetable() {
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           padding: '8px 10px',
-                          borderBottom: idx === sectionStudents.length - 1 ? 'none' : '1px solid #f1f5f9',
-                          background: isAbsent ? '#fef2f2' : idx % 2 === 0 ? '#ffffff' : '#fcfcfd',
+                          borderBottom: idx === sectionStudents.length - 1 ? 'none' : '1px solid var(--border-color)',
+                          background: isAbsent ? 'rgba(239, 68, 68, 0.15)' : 'var(--bg-card)',
                           borderRadius: 6,
                           marginBottom: 2,
                         }}
                       >
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>
+                            <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>
                               {s.admission_number}
                             </span>
-                            <strong style={{ fontSize: 13, color: isAbsent ? '#991b1b' : '#1e293b' }}>
+                            <strong style={{ fontSize: 13, color: isAbsent ? '#ef4444' : 'var(--text-primary)' }}>
                               {s.full_name}
                             </strong>
                           </div>
@@ -1589,8 +1591,8 @@ export default function Timetable() {
                               fontSize: 11,
                               fontWeight: 700,
                               cursor: 'pointer',
-                              background: currentStatus === 'PRESENT' ? '#16a34a' : '#f1f5f9',
-                              color: currentStatus === 'PRESENT' ? '#ffffff' : '#64748b',
+                              background: currentStatus === 'PRESENT' ? '#16a34a' : 'var(--bg-subtle)',
+                              color: currentStatus === 'PRESENT' ? '#ffffff' : 'var(--text-muted)',
                             }}
                           >
                             Present
@@ -1605,8 +1607,8 @@ export default function Timetable() {
                               fontSize: 11,
                               fontWeight: 700,
                               cursor: 'pointer',
-                              background: currentStatus === 'ABSENT' ? '#dc2626' : '#f1f5f9',
-                              color: currentStatus === 'ABSENT' ? '#ffffff' : '#64748b',
+                              background: currentStatus === 'ABSENT' ? '#dc2626' : 'var(--bg-subtle)',
+                              color: currentStatus === 'ABSENT' ? '#ffffff' : 'var(--text-muted)',
                             }}
                           >
                             Absent
@@ -1621,8 +1623,8 @@ export default function Timetable() {
                               fontSize: 11,
                               fontWeight: 700,
                               cursor: 'pointer',
-                              background: currentStatus === 'LATE' ? '#d97706' : '#f1f5f9',
-                              color: currentStatus === 'LATE' ? '#ffffff' : '#64748b',
+                              background: currentStatus === 'LATE' ? '#d97706' : 'var(--bg-subtle)',
+                              color: currentStatus === 'LATE' ? '#ffffff' : 'var(--text-muted)',
                             }}
                           >
                             Late
@@ -1639,8 +1641,8 @@ export default function Timetable() {
                 <div
                   style={{
                     marginTop: 16,
-                    background: '#fffaf5',
-                    border: '1px solid #fed7aa',
+                    background: 'var(--bg-card)',
+                    border: '1px solid rgba(249, 115, 22, 0.3)',
                     borderRadius: 10,
                     padding: 14,
                   }}
@@ -1652,8 +1654,8 @@ export default function Timetable() {
                           width: 32,
                           height: 32,
                           borderRadius: '50%',
-                          background: '#ffedd5',
-                          color: '#ea580c',
+                          background: 'rgba(249, 115, 22, 0.15)',
+                          color: '#f97316',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -1662,10 +1664,10 @@ export default function Timetable() {
                         <Send size={16} />
                       </div>
                       <div>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: '#9a3412' }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
                           Absentee Parent Message Dispatch ({absentStudents.length} Absent)
                         </div>
-                        <div style={{ fontSize: 11, color: '#7c2d12' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
                           General Option: Click <strong>Send Msg</strong> to instantly dispatch to any Android or iOS phone number.
                         </div>
                       </div>
@@ -1680,7 +1682,7 @@ export default function Timetable() {
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 5,
-                          background: 'var(--bg-card)',
+                          background: 'var(--bg-subtle)',
                           color: '#ea580c',
                           border: '1px solid #fdba74',
                           padding: '6px 12px',
@@ -1732,8 +1734,8 @@ export default function Timetable() {
                         <div
                           key={s.id}
                           style={{
-                            background: 'var(--bg-card)',
-                            border: '1px solid #fed7aa',
+                            background: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-color)',
                             borderLeft: '4px solid #f97316',
                             borderRadius: 8,
                             padding: '12px 14px',
@@ -1743,8 +1745,8 @@ export default function Timetable() {
                           {/* Student Header & Status */}
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
                             <div>
-                              <strong style={{ fontSize: 13, color: '#1e293b' }}>{s.full_name}</strong>
-                              <span style={{ fontSize: 11, color: '#64748b', marginLeft: 6 }}>({s.admission_number})</span>
+                              <strong style={{ fontSize: 13, color: 'var(--text-primary)' }}>{s.full_name}</strong>
+                              <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 6 }}>({s.admission_number})</span>
                             </div>
 
                             {/* Sent Status Badge */}
@@ -1788,16 +1790,16 @@ export default function Timetable() {
 
                           {/* Recipient Contact Selector */}
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: 11, fontWeight: 600, color: '#475569' }}>Recipient Phone:</span>
+                            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>Recipient Phone:</span>
                             {s.father_phone && (
                               <button
                                 type="button"
                                 onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.father_phone }))}
                                 style={{
                                   border: '1px solid',
-                                  borderColor: activePhone === s.father_phone ? '#3b82f6' : '#cbd5e1',
-                                  background: activePhone === s.father_phone ? '#eff6ff' : '#ffffff',
-                                  color: activePhone === s.father_phone ? '#1d4ed8' : '#475569',
+                                  borderColor: activePhone === s.father_phone ? '#3b82f6' : 'var(--border-color)',
+                                  background: activePhone === s.father_phone ? 'rgba(0, 106, 204, 0.15)' : 'var(--bg-card)',
+                                  color: activePhone === s.father_phone ? 'var(--brand-l20)' : 'var(--text-secondary)',
                                   borderRadius: 5,
                                   padding: '2px 8px',
                                   fontSize: 11,
@@ -1814,9 +1816,9 @@ export default function Timetable() {
                                 onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.mother_phone }))}
                                 style={{
                                   border: '1px solid',
-                                  borderColor: activePhone === s.mother_phone ? '#ec4899' : '#cbd5e1',
-                                  background: activePhone === s.mother_phone ? '#fdf2f8' : '#ffffff',
-                                  color: activePhone === s.mother_phone ? '#be185d' : '#475569',
+                                  borderColor: activePhone === s.mother_phone ? '#ec4899' : 'var(--border-color)',
+                                  background: activePhone === s.mother_phone ? 'rgba(236, 72, 153, 0.15)' : 'var(--bg-card)',
+                                  color: activePhone === s.mother_phone ? '#f472b6' : 'var(--text-secondary)',
                                   borderRadius: 5,
                                   padding: '2px 8px',
                                   fontSize: 11,
@@ -1835,9 +1837,9 @@ export default function Timetable() {
                                   onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.emergency_contact }))}
                                   style={{
                                     border: '1px solid',
-                                    borderColor: activePhone === s.emergency_contact ? '#f97316' : '#cbd5e1',
-                                    background: activePhone === s.emergency_contact ? '#fff7ed' : '#ffffff',
-                                    color: activePhone === s.emergency_contact ? '#c2410c' : '#475569',
+                                    borderColor: activePhone === s.emergency_contact ? '#f97316' : 'var(--border-color)',
+                                    background: activePhone === s.emergency_contact ? 'rgba(249, 115, 22, 0.15)' : 'var(--bg-card)',
+                                    color: activePhone === s.emergency_contact ? '#fb923c' : 'var(--text-secondary)',
                                     borderRadius: 5,
                                     padding: '2px 8px',
                                     fontSize: 11,
@@ -1852,7 +1854,7 @@ export default function Timetable() {
 
                           {/* Editable Message Body */}
                           <div style={{ marginBottom: 8 }}>
-                            <label style={{ display: 'block', fontSize: 10, color: '#64748b', marginBottom: 3, fontWeight: 600 }}>
+                            <label style={{ display: 'block', fontSize: 10, color: 'var(--text-muted)', marginBottom: 3, fontWeight: 600 }}>
                               Message Content (Pre-filled with student, period, and class details):
                             </label>
                             <textarea
@@ -1864,7 +1866,9 @@ export default function Timetable() {
                                 fontSize: 11,
                                 padding: '6px 8px',
                                 borderRadius: 6,
-                                border: '1px solid #cbd5e1',
+                                border: '1px solid var(--border-color)',
+                                backgroundColor: 'var(--bg-card)',
+                                color: 'var(--text-primary)',
                                 fontFamily: 'inherit',
                                 resize: 'vertical',
                                 lineHeight: 1.4,
@@ -1929,9 +1933,9 @@ export default function Timetable() {
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: 4,
-                                  background: '#f1f5f9',
-                                  color: '#334155',
-                                  border: '1px solid #cbd5e1',
+                                  background: 'var(--bg-card)',
+                                  color: 'var(--text-secondary)',
+                                  border: '1px solid var(--border-color)',
                                   padding: '6px 10px',
                                   borderRadius: 6,
                                   fontSize: 11,
@@ -1951,9 +1955,9 @@ export default function Timetable() {
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: 4,
-                                  background: '#f8fafc',
-                                  color: '#475569',
-                                  border: '1px solid #cbd5e1',
+                                  background: 'var(--bg-card)',
+                                  color: 'var(--text-secondary)',
+                                  border: '1px solid var(--border-color)',
                                   padding: '6px 10px',
                                   borderRadius: 6,
                                   fontSize: 11,

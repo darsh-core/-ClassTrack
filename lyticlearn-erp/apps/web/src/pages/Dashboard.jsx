@@ -638,10 +638,10 @@ export default function Dashboard() {
                       </Link>
                     </div>
 
-                    <div style={{ overflowX: 'auto', borderRadius: '10px', border: '1px solid #E2E8F0', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ overflowX: 'auto', borderRadius: '10px', border: '1px solid var(--border-color)', flex: 1, display: 'flex', flexDirection: 'column' }}>
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', height: '100%' }}>
                         <thead>
-                          <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1.5px solid #E2E8F0', color: '#475569', fontWeight: '800', fontSize: '10.5px', textTransform: 'uppercase' }}>
+                          <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1.5px solid var(--border-color)', color: 'var(--text-secondary)', fontWeight: '800', fontSize: '10.5px', textTransform: 'uppercase' }}>
                             <th style={{ padding: '9px 10px' }}>Semester</th>
                             <th style={{ padding: '9px 10px' }}>Term</th>
                             <th style={{ padding: '9px 6px', textAlign: 'center' }}>Courses</th>
@@ -858,9 +858,9 @@ export default function Dashboard() {
                       <strong style={{ fontSize: '13px', color: '#92400E' }}>{metrics?.lateCount ?? 8} hrs</strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>Total Conducted</span>
-                      <strong style={{ fontSize: '13px', color: '#0F172A' }}>{metrics?.totalSessions ?? 163} hrs</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>Total Conducted</span>
+                      <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>{metrics?.totalSessions ?? 163} hrs</strong>
                     </div>
                   </div>
                 </div>
@@ -1539,13 +1539,13 @@ export default function Dashboard() {
                       alignItems: 'center',
                       padding: '12px 16px',
                       borderRadius: '10px',
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0'
+                      backgroundColor: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-color)'
                     }}
                   >
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
+                        <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
                           {a.class_name} • {a.section_name}
                         </span>
                         <span style={{

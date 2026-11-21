@@ -108,7 +108,7 @@ export default function Settings() {
                     className="form-control"
                     disabled
                     value={settings.schoolCode}
-                    style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed' }}
+                    style={{ backgroundColor: 'var(--bg-subtle)', cursor: 'not-allowed' }}
                   />
                 </div>
               </div>

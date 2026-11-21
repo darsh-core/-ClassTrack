@@ -293,23 +293,23 @@ export default function TeacherProfile() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '16px' }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                          <span style={{ fontSize: '12px', fontWeight: '800', backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '2px 8px', borderRadius: '6px', border: '1px solid #BFDBFE' }}>
+                          <span style={{ fontSize: '12px', fontWeight: '800', backgroundColor: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', padding: '2px 8px', borderRadius: '6px', border: '1px solid rgba(0, 106, 204, 0.3)' }}>
                             {course.subject_code}
                           </span>
-                          <span style={{ fontSize: '11px', fontWeight: '700', backgroundColor: '#F1F5F9', color: '#475569', padding: '2px 8px', borderRadius: '6px' }}>
+                          <span style={{ fontSize: '11px', fontWeight: '700', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)', padding: '2px 8px', borderRadius: '6px' }}>
                             {course.type || 'Core Theory'}
                           </span>
-                          <span style={{ fontSize: '11px', fontWeight: '700', backgroundColor: '#ECFDF5', color: '#059669', padding: '2px 8px', borderRadius: '6px' }}>
+                          <span style={{ fontSize: '11px', fontWeight: '700', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#10B981', padding: '2px 8px', borderRadius: '6px' }}>
                             {course.credits || 3} Credits
                           </span>
                         </div>
 
-                        <h4 style={{ fontSize: '19px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                        <h4 style={{ fontSize: '19px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                           {course.subject_name}
                         </h4>
 
-                        <div style={{ fontSize: '13.5px', color: '#64748B', marginTop: '4px' }}>
-                          {course.class_name} • <strong style={{ color: '#0F172A' }}>{course.section_name}</strong> ({course.enrolledCount} Students Enrolled)
+                        <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                          {course.class_name} • <strong style={{ color: 'var(--text-primary)' }}>{course.section_name}</strong> ({course.enrolledCount} Students Enrolled)
                         </div>
                       </div>
 
@@ -323,10 +323,10 @@ export default function TeacherProfile() {
                       </div>
                     </div>
 
-                    <div style={{ backgroundColor: '#F8FAFC', borderRadius: '12px', padding: '16px 20px', border: '1px solid #E2E8F0' }}>
+                    <div style={{ backgroundColor: 'var(--bg-subtle)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', fontSize: '13px' }}>
-                        <span style={{ fontWeight: '700', color: '#334155' }}>
-                          📖 Syllabus Coverage: <strong style={{ color: '#0F172A' }}>{course.currentUnit || 'Unit IV Ongoing'}</strong>
+                        <span style={{ fontWeight: '700', color: 'var(--text-secondary)' }}>
+                          📖 Syllabus Coverage: <strong style={{ color: 'var(--text-primary)' }}>{course.currentUnit || 'Unit IV Ongoing'}</strong>
                         </span>
                         <span style={{ fontWeight: '800', color: '#15803D' }}>
                           {course.syllabusCompletion || 85}% Covered
@@ -389,21 +389,21 @@ export default function TeacherProfile() {
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-                      <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>TOTAL CLASS STRENGTH</div>
-                        <div style={{ fontSize: '22px', fontWeight: '900', color: '#0F172A', marginTop: '2px' }}>
+                      <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>TOTAL CLASS STRENGTH</div>
+                        <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', marginTop: '2px' }}>
                           {teacher.tutoredSection.totalStudents} Students
                         </div>
                       </div>
-                      <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>CLASS AVERAGE ATTENDANCE</div>
+                      <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>CLASS AVERAGE ATTENDANCE</div>
                         <div style={{ fontSize: '22px', fontWeight: '900', color: '#15803D', marginTop: '2px' }}>
                           {teacher.tutoredSection.averageAttendanceRate}%
                         </div>
                       </div>
-                      <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>COUNSELING SESSIONS HELD</div>
-                        <div style={{ fontSize: '22px', fontWeight: '900', color: '#2563EB', marginTop: '2px' }}>
+                      <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>COUNSELING SESSIONS HELD</div>
+                        <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--brand-l20)', marginTop: '2px' }}>
                           8 Tutor-Ward Meets
                         </div>
                       </div>
@@ -411,12 +411,12 @@ export default function TeacherProfile() {
                   </div>
 
                   {/* Mentee Wards List Table */}
-                  <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '22px', marginBottom: '22px' }}>
+                  <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid var(--border-color)', padding: '22px', marginBottom: '22px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                      <h4 style={{ fontSize: '16.5px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                      <h4 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                         👥 Assigned Student Mentees (Wards Roster)
                       </h4>
-                      <span style={{ fontSize: '12px', color: '#64748B' }}>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         Showing first {teacher.tutoredSection.mentees?.length || 30} wards
                       </span>
                     </div>
@@ -424,7 +424,7 @@ export default function TeacherProfile() {
                     <div style={{ overflowX: 'auto' }}>
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
                         <thead>
-                          <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1.5px solid #E2E8F0', color: '#475569', fontWeight: '800', fontSize: '11.5px', textTransform: 'uppercase' }}>
+                          <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1.5px solid var(--border-color)', color: 'var(--text-secondary)', fontWeight: '800', fontSize: '11.5px', textTransform: 'uppercase' }}>
                             <th style={{ padding: '10px 14px' }}>Roll / Reg No</th>
                             <th style={{ padding: '10px 14px' }}>Student Name</th>
                             <th style={{ padding: '10px 14px', textAlign: 'center' }}>Attendance</th>
@@ -435,12 +435,12 @@ export default function TeacherProfile() {
                         </thead>
                         <tbody>
                           {teacher.tutoredSection.mentees?.map((m) => (
-                            <tr key={m.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                              <td style={{ padding: '12px 14px', fontWeight: '700', color: '#0F172A' }}>
+                            <tr key={m.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                              <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                                 <div>{m.admission_number || '727824TUIT001'}</div>
-                                <div style={{ fontSize: '11px', color: '#64748B' }}>Roll: {m.roll_number || '01'}</div>
+                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Roll: {m.roll_number || '01'}</div>
                               </td>
-                              <td style={{ padding: '12px 14px', fontWeight: '800', color: '#1E40AF' }}>
+                              <td style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--brand-l20)' }}>
                                 {m.full_name}
                               </td>
                               <td style={{ padding: '12px 14px', textAlign: 'center' }}>
@@ -502,7 +502,7 @@ export default function TeacherProfile() {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
                   <thead>
-                    <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1.5px solid #E2E8F0', color: '#475569', fontWeight: '800', fontSize: '11.5px', textTransform: 'uppercase' }}>
+                    <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1.5px solid var(--border-color)', color: 'var(--text-secondary)', fontWeight: '800', fontSize: '11.5px', textTransform: 'uppercase' }}>
                       <th style={{ padding: '12px 14px' }}>Day Order</th>
                       <th style={{ padding: '12px 14px' }}>Period</th>
                       <th style={{ padding: '12px 14px' }}>Room / Venue</th>
@@ -513,27 +513,27 @@ export default function TeacherProfile() {
                   </thead>
                   <tbody>
                     {teacher.timetable?.map((te, idx) => (
-                      <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9', backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#FAFAFA' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: '900', color: '#1D4ED8' }}>
+                      <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '900', color: 'var(--brand-l20)' }}>
                           Day Order {te.day_order}
                         </td>
-                        <td style={{ padding: '12px 14px', fontWeight: '800', color: '#0F172A' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--text-primary)' }}>
                           Period {te.period_number}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
-                          <span style={{ backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '2px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
+                          <span style={{ backgroundColor: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', padding: '2px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
                             {te.room_name}
                           </span>
                         </td>
-                        <td style={{ padding: '12px 14px', fontWeight: '800', color: '#0F172A' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--text-primary)' }}>
                           <div>{te.subject_name}</div>
-                          <div style={{ fontSize: '11px', color: '#64748B' }}>Code: {te.subject_code}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Code: {te.subject_code}</div>
                         </td>
-                        <td style={{ padding: '12px 14px', fontWeight: '700', color: '#334155' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-secondary)' }}>
                           {te.section_name}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
-                          <span style={{ fontSize: '11.5px', fontWeight: '700', color: te.room_name?.toLowerCase().includes('lab') ? '#059669' : '#4338CA' }}>
+                          <span style={{ fontSize: '11.5px', fontWeight: '700', color: te.room_name?.toLowerCase().includes('lab') ? '#059669' : '#818CF8' }}>
                             {te.room_name?.toLowerCase().includes('lab') ? '🧪 Practical Lab' : '📖 Lecture Theory'}
                           </span>
                         </td>
@@ -548,25 +548,25 @@ export default function TeacherProfile() {
           {/* SECTION 4: RESEARCH, PAPERS & PATENTS */}
           {currentSection === 'research' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '24px' }}>
-                <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
+              <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid var(--border-color)', padding: '24px' }}>
+                <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 16px' }}>
                   📚 Peer-Reviewed Journal Papers (Scopus / SCI / Web of Science)
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   {teacher.researchPublications?.map((pub, idx) => (
-                    <div key={idx} style={{ padding: '16px 18px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                    <div key={idx} style={{ padding: '16px 18px', borderRadius: '12px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '11.5px', fontWeight: '800', backgroundColor: '#E0F2FE', color: '#0369A1', padding: '2px 8px', borderRadius: '4px' }}>
+                        <span style={{ fontSize: '11.5px', fontWeight: '800', backgroundColor: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', padding: '2px 8px', borderRadius: '4px' }}>
                           {pub.indexing} • Year {pub.year}
                         </span>
-                        <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '700' }}>
+                        <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700' }}>
                           ⭐ {pub.citations} Citations
                         </span>
                       </div>
-                      <div style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A', lineHeight: 1.4 }}>
+                      <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', lineHeight: 1.4 }}>
                         "{pub.title}"
                       </div>
-                      <div style={{ fontSize: '13px', color: '#475569', marginTop: '4px', fontStyle: 'italic' }}>
+                      <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', fontStyle: 'italic' }}>
                         Published in: <strong>{pub.journal}</strong>
                       </div>
                       <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
@@ -659,13 +659,13 @@ export default function TeacherProfile() {
                     <span
                       key={idx}
                       style={{
-                        backgroundColor: '#F1F5F9',
-                        color: '#1E293B',
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--text-secondary)',
                         padding: '6px 14px',
                         borderRadius: '20px',
                         fontSize: '13px',
                         fontWeight: '700',
-                        border: '1px solid #CBD5E1'
+                        border: '1px solid var(--border-color)'
                       }}
                     >
                       {spec}
@@ -678,8 +678,8 @@ export default function TeacherProfile() {
 
           {/* SECTION 6: INSTITUTIONAL ROLES */}
           {currentSection === 'institutional' && (
-            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
-              <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: '#0F172A', margin: '0 0 16px' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid var(--border-color)', padding: '26px' }}>
+              <h3 style={{ fontSize: '17.5px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 16px' }}>
                 🏛️ Institutional Responsibilities & Committee Appointments
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -692,14 +692,14 @@ export default function TeacherProfile() {
                       gap: '14px',
                       padding: '16px 20px',
                       borderRadius: '12px',
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0'
+                      backgroundColor: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-color)'
                     }}
                   >
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: '#E0F2FE', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <Award size={17} />
                     </div>
-                    <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>
+                    <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                       {role}
                     </div>
                   </div>
@@ -996,13 +996,13 @@ export default function TeacherProfile() {
                       {item.badge && item.badgeType === 'count' && (
                         <span
                           style={{
-                            backgroundColor: '#F1F5F9',
-                            color: '#334155',
+                            backgroundColor: 'var(--bg-subtle)',
+                            color: 'var(--text-secondary)',
                             fontSize: '13px',
                             fontWeight: '800',
                             padding: '3px 10px',
                             borderRadius: '12px',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid var(--border-color)',
                             minWidth: '24px',
                             textAlign: 'center'
                           }}

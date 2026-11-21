@@ -245,12 +245,12 @@ export default function Students() {
                 {students.map((st) => (
                   <tr key={st.id}>
                     <td>
-                      <span style={{ fontWeight: 800, color: '#0F172A', backgroundColor: '#F1F5F9', padding: '3px 8px', borderRadius: '6px', fontSize: '13px' }}>
+                      <span style={{ fontWeight: 800, color: 'var(--text-primary)', backgroundColor: 'var(--bg-subtle)', padding: '3px 8px', borderRadius: '6px', fontSize: '13px' }}>
                         {st.roll_number || '-'}
                       </span>
                     </td>
                     <td>
-                      <strong style={{ color: '#2563EB', fontFamily: 'monospace', fontSize: '13px' }}>
+                      <strong style={{ color: 'var(--brand-l20)', fontFamily: 'monospace', fontSize: '13px' }}>
                         {st.admission_number}
                       </strong>
                     </td>
@@ -531,9 +531,9 @@ export default function Students() {
           </div>
 
           {selectedStudent.address && (
-            <div style={{ marginBottom: 16, background: '#f8fafc', padding: 12, borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ marginBottom: 16, background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: 12, borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Communication Address</div>
-              <div style={{ fontSize: 13, lineHeight: 1.5 }}>{selectedStudent.address}</div>
+              <div style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--text-primary)' }}>{selectedStudent.address}</div>
             </div>
           )}
 
@@ -541,7 +541,7 @@ export default function Students() {
             <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>
               Attendance Performance
             </h4>
-            <div style={{ display: 'flex', gap: 16, background: '#f8fafc', padding: 12, borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ display: 'flex', gap: 16, background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: 12, borderRadius: 'var(--radius-sm)' }}>
               <div>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Attendance Rate: </span>
                 <strong>{selectedStudent.attendance?.percentage || 100}%</strong>

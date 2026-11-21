@@ -472,14 +472,14 @@ export default function Parents() {
           title={`Family & Guardian Profile: ${selectedParent.student_name || selectedParent.full_name}`}
           maxWidth={640}
         >
-          <div style={{ backgroundColor: '#F8FAFC', borderRadius: '12px', padding: '16px', marginBottom: '20px', border: '1px solid #E2E8F0' }}>
+          <div style={{ backgroundColor: 'var(--bg-subtle)', borderRadius: '12px', padding: '16px', marginBottom: '20px', border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px' }}>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   {selectedParent.student_name || selectedParent.full_name}
                 </h3>
-                <p style={{ color: '#64748B', fontSize: '13px', margin: '4px 0 0 0' }}>
-                  Register No: <strong style={{ color: '#2563EB', fontFamily: 'monospace' }}>{selectedParent.admission_number}</strong> • Roll {selectedParent.roll_number || '—'}
+                <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '4px 0 0 0' }}>
+                  Register No: <strong style={{ color: 'var(--brand-l20)', fontFamily: 'monospace' }}>{selectedParent.admission_number}</strong> • Roll {selectedParent.roll_number || '—'}
                 </p>
               </div>
               <span className="badge badge-success" style={{ fontWeight: 800 }}>

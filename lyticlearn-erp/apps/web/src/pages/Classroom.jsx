@@ -593,8 +593,8 @@ export default function Classroom() {
                     style={{
                       padding: '14px 16px',
                       borderRadius: '12px',
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
+                      backgroundColor: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-color)',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                       display: 'flex',
@@ -602,30 +602,30 @@ export default function Classroom() {
                       justifyContent: 'space-between'
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = '#93C5FD';
-                      e.currentTarget.style.backgroundColor = '#EFF6FF';
+                      e.currentTarget.style.borderColor = 'var(--brand-d20)';
+                      e.currentTarget.style.backgroundColor = 'rgba(0, 106, 204, 0.15)';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = '#E2E8F0';
-                      e.currentTarget.style.backgroundColor = '#F8FAFC';
+                      e.currentTarget.style.borderColor = 'var(--border-color)';
+                      e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
                     }}
                   >
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '11px', fontWeight: '800', color: '#2563EB', backgroundColor: '#DBEAFE', padding: '2px 8px', borderRadius: '4px' }}>
+                        <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--brand-l20)', backgroundColor: 'rgba(0, 106, 204, 0.15)', padding: '2px 8px', borderRadius: '4px' }}>
                           {task.subject_code}
                         </span>
                         <span style={{ fontSize: '11.5px', color: '#DC2626', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <Clock size={12} /> {task.due_date ? `Due ${task.due_date.split(' ')[0]}` : 'Upcoming'}
                         </span>
                       </div>
-                      <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#0F172A', lineHeight: '18px' }}>
+                      <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)', lineHeight: '18px' }}>
                         {task.title}
                       </div>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#64748B', marginTop: '10px', display: 'flex', justifyContent: 'space-between' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '10px', display: 'flex', justifyContent: 'space-between' }}>
                       <span>Max: {task.max_points || 100} pts</span>
-                      <span style={{ color: '#2563EB', fontWeight: '700' }}>Open Assignment →</span>
+                      <span style={{ color: 'var(--brand-l20)', fontWeight: '700' }}>Open Assignment →</span>
                     </div>
                   </div>
                 ))}
@@ -646,15 +646,16 @@ export default function Classroom() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                   Classes
                 </h2>
                 <span
                   style={{
                     fontSize: '12px',
                     fontWeight: '800',
-                    color: '#475569',
-                    backgroundColor: '#F1F5F9',
+                    color: 'var(--text-secondary)',
+                    backgroundColor: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-color)',
                     padding: '3px 10px',
                     borderRadius: '12px'
                   }}
@@ -664,7 +665,7 @@ export default function Classroom() {
               </div>
 
               {/* Section Filter Pills */}
-              <div style={{ display: 'flex', gap: '6px', backgroundColor: '#F1F5F9', padding: '3px', borderRadius: '10px' }}>
+              <div style={{ display: 'flex', gap: '6px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: '3px', borderRadius: '10px' }}>
                 {['ALL', 'Section E', 'Section G'].map((sec) => (
                   <button
                     key={sec}
@@ -1009,14 +1010,15 @@ export default function Classroom() {
                       ) : (
                         <div
                           style={{
-                            backgroundColor: '#F8FAFC',
+                            backgroundColor: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-color)',
                             borderRadius: '8px',
                             padding: '8px 12px',
                             marginBottom: '10px',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '6px',
-                            color: '#64748B',
+                            color: 'var(--text-muted)',
                             fontSize: '12px',
                             fontWeight: '600'
                           }}
@@ -1028,10 +1030,10 @@ export default function Classroom() {
 
                       {/* Course statistics pill */}
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '11px', fontWeight: '700', color: '#2563EB', backgroundColor: '#EFF6FF', padding: '3px 8px', borderRadius: '6px' }}>
+                        <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--brand-l20)', backgroundColor: 'rgba(0, 106, 204, 0.15)', padding: '3px 8px', borderRadius: '6px' }}>
                           {c.total_materials || 0} Materials
                         </span>
-                        <span style={{ fontSize: '11px', fontWeight: '700', color: '#16A34A', backgroundColor: '#F0FDF4', padding: '3px 8px', borderRadius: '6px' }}>
+                        <span style={{ fontSize: '11px', fontWeight: '700', color: '#16A34A', backgroundColor: 'rgba(22, 163, 74, 0.15)', padding: '3px 8px', borderRadius: '6px' }}>
                           {c.total_assignments || 0} Assignments
                         </span>
                       </div>
@@ -1040,7 +1042,7 @@ export default function Classroom() {
                     {/* 3. Card Footer Quick Actions (Signature Google Classroom Icon Bar) */}
                     <div
                       style={{
-                        borderTop: '1px solid #F1F5F9',
+                        borderTop: '1px solid var(--border-color)',
                         padding: '10px 18px',
                         backgroundColor: 'var(--bg-card)',
                         display: 'flex',
@@ -1057,7 +1059,7 @@ export default function Classroom() {
                         style={{
                           background: 'transparent',
                           border: 'none',
-                          color: '#2563EB',
+                          color: 'var(--brand-l20)',
                           fontWeight: '800',
                           fontSize: '12.5px',
                           display: 'flex',
@@ -1081,11 +1083,11 @@ export default function Classroom() {
                             handleOpenCourse(c.subject_id, 'classwork', 'ASSIGNMENT');
                           }}
                           style={{
-                            background: '#F8FAFC',
-                            border: '1px solid #E2E8F0',
+                            background: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-color)',
                             borderRadius: '8px',
                             padding: '6px',
-                            color: '#475569',
+                            color: 'var(--text-secondary)',
                             cursor: 'pointer',
                             display: 'flex'
                           }}
@@ -1100,11 +1102,11 @@ export default function Classroom() {
                             handleOpenCourse(c.subject_id, 'classwork', 'MATERIAL');
                           }}
                           style={{
-                            background: '#F8FAFC',
-                            border: '1px solid #E2E8F0',
+                            background: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-color)',
                             borderRadius: '8px',
                             padding: '6px',
-                            color: '#475569',
+                            color: 'var(--text-secondary)',
                             cursor: 'pointer',
                             display: 'flex'
                           }}
@@ -1119,11 +1121,11 @@ export default function Classroom() {
                             handleOpenCourse(c.subject_id, 'people');
                           }}
                           style={{
-                            background: '#F8FAFC',
-                            border: '1px solid #E2E8F0',
+                            background: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-color)',
                             borderRadius: '8px',
                             padding: '6px',
-                            color: '#475569',
+                            color: 'var(--text-secondary)',
                             cursor: 'pointer',
                             display: 'flex'
                           }}
@@ -1408,7 +1410,7 @@ export default function Classroom() {
                       </p>
 
                       {isAssignment && (
-                        <div style={{ display: 'flex', gap: '16px', fontSize: '13px', color: '#64748B', marginBottom: '16px', background: '#F8FAFC', padding: '10px 14px', borderRadius: '8px' }}>
+                        <div style={{ display: 'flex', gap: '16px', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px', background: 'var(--bg-subtle)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <Clock size={15} color="#DC2626" />
                             <span>Due: <strong style={{ color: '#DC2626' }}>{post.due_date || 'No due date'}</strong></span>
@@ -1431,11 +1433,11 @@ export default function Classroom() {
                               alignItems: 'center',
                               gap: '10px',
                               padding: '10px 16px',
-                              backgroundColor: '#F8FAFC',
-                              border: '1px solid #E2E8F0',
+                              backgroundColor: 'var(--bg-subtle)',
+                              border: '1px solid var(--border-color)',
                               borderRadius: '10px',
                               textDecoration: 'none',
-                              color: '#2563EB',
+                              color: 'var(--brand-l20)',
                               fontSize: '13px',
                               fontWeight: '700'
                             }}
@@ -1666,24 +1668,24 @@ export default function Classroom() {
                       );
                     })
                     .map((st) => (
-                      <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid #F1F5F9' }}>
-                        <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: '#E0E7FF', color: '#3730A3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '13px', flexShrink: 0 }}>
+                      <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px', borderRadius: '12px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '13px', flexShrink: 0 }}>
                           {st.roll_number ? String(st.roll_number).padStart(2, '0') : st.full_name?.slice(0, 2).toUpperCase()}
                         </div>
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'space-between' }}>
-                            <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {st.full_name}
                             </div>
-                            <span style={{ fontSize: '11px', fontWeight: '800', color: '#2563EB', backgroundColor: '#EFF6FF', padding: '1px 6px', borderRadius: '4px', flexShrink: 0 }}>
+                            <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--brand-l20)', backgroundColor: 'rgba(0, 106, 204, 0.15)', padding: '1px 6px', borderRadius: '4px', flexShrink: 0 }}>
                               Roll {st.roll_number || '—'}
                             </span>
                           </div>
-                          <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px', fontFamily: 'monospace' }}>
+                          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px', fontFamily: 'monospace' }}>
                             {st.admission_number}
                           </div>
                           {st.email && (
-                            <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {st.email}
                             </div>
                           )}
@@ -1746,8 +1748,8 @@ export default function Classroom() {
                     style={{
                       padding: '14px 18px',
                       borderRadius: '12px',
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
+                      backgroundColor: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-color)',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -1755,8 +1757,12 @@ export default function Classroom() {
                       transition: 'all 0.15s ease'
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#EFF6FF';
-                      e.currentTarget.style.borderColor = '#93C5FD';
+                      e.currentTarget.style.backgroundColor = 'rgba(0, 106, 204, 0.15)';
+                      e.currentTarget.style.borderColor = 'var(--brand-d20)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
+                      e.currentTarget.style.borderColor = 'var(--border-color)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = '#F8FAFC';
@@ -1976,7 +1982,7 @@ export default function Classroom() {
             <div style={{ maxHeight: '480px', overflowY: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+                  <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}>
                     <th style={{ padding: '10px 14px' }}>STUDENT</th>
                     <th style={{ padding: '10px 14px' }}>SUBMITTED AT</th>
                     <th style={{ padding: '10px 14px' }}>WORK / LINK</th>
@@ -1986,7 +1992,7 @@ export default function Classroom() {
                 </thead>
                 <tbody>
                   {submissionsList.map((sub) => (
-                    <tr key={sub.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                    <tr key={sub.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '12px 14px' }}>
                         <div style={{ fontWeight: '700', color: '#0F172A' }}>{sub.full_name}</div>
                         <div style={{ fontSize: '11px', color: '#64748B' }}>Reg: {sub.admission_number}</div>

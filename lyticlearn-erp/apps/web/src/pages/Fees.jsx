@@ -254,11 +254,11 @@ export default function Fees() {
             <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
               Online Fee Payment Portal
             </h1>
-            <p style={{ color: '#64748B', fontSize: '14px', marginTop: '4px' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '4px' }}>
               Sri Krishna College of Technology • Autonomous Examination & Institutional Dues
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#F8FAFC', border: '1px solid #E2E8F0', padding: '6px 14px', borderRadius: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: '6px 14px', borderRadius: '8px' }}>
             <Lock size={15} color="#16A34A" />
             <span style={{ fontSize: '12px', fontWeight: '700', color: '#166534' }}>
               256-Bit SSL Encrypted Campus Payment Gateway
@@ -269,13 +269,13 @@ export default function Fees() {
         <ErrorMessage message={error} />
 
         {/* Pending Invoices Card */}
-        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', marginBottom: '28px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-          <div style={{ padding: '20px 24px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden', marginBottom: '28px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
                 Pending Institutional Invoices
               </h2>
-              <p style={{ color: '#64748B', fontSize: '13px', margin: '3px 0 0' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '3px 0 0' }}>
                 Pay examination fees, skill certifications, and academic fees online
               </p>
             </div>
@@ -298,13 +298,13 @@ export default function Fees() {
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>INVOICE NO</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>FEE DESCRIPTION</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>DUE DATE</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>TOTAL AMOUNT</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>STATUS</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'right' }}>ACTION</th>
+                  <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>INVOICE NO</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>FEE DESCRIPTION</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>DUE DATE</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>TOTAL AMOUNT</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>STATUS</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textAlign: 'right' }}>ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -373,13 +373,13 @@ export default function Fees() {
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>INVOICE REF</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>DESCRIPTION</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>SETTLED DATE</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>AMOUNT</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>STATUS</th>
-                    <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'right' }}>RECEIPT</th>
+                  <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>INVOICE REF</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>DESCRIPTION</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>SETTLED DATE</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>AMOUNT</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>STATUS</th>
+                    <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textAlign: 'right' }}>RECEIPT</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -440,18 +440,18 @@ export default function Fees() {
                   Your fee payment has been confirmed and recorded in SKCT Treasury accounts.
                 </p>
 
-                <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '16px', textAlign: 'left', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px' }}>
+                <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '16px', textAlign: 'left', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748B' }}>Transaction ID:</span>
-                    <strong style={{ color: '#2563EB' }}>{paymentSuccessData.transactionReference}</strong>
+                    <span style={{ color: 'var(--text-muted)' }}>Transaction ID:</span>
+                    <strong style={{ color: 'var(--brand-l20)' }}>{paymentSuccessData.transactionReference}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748B' }}>Amount Paid:</span>
+                    <span style={{ color: 'var(--text-muted)' }}>Amount Paid:</span>
                     <strong style={{ color: '#16A34A', fontSize: '15px' }}>₹{paymentSuccessData.amount.toLocaleString()}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748B' }}>Payment Mode:</span>
-                    <strong>{paymentSuccessData.method}</strong>
+                    <span style={{ color: 'var(--text-muted)' }}>Payment Mode:</span>
+                    <strong style={{ color: 'var(--text-primary)' }}>{paymentSuccessData.method}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: '#64748B' }}>Date & Timestamp:</span>
@@ -650,7 +650,7 @@ export default function Fees() {
               Recorded Payment Receipts
             </h4>
             {selectedInvoice.payments?.length === 0 ? (
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: 12, background: '#f8fafc' }}>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
                 No payments received yet.
               </p>
             ) : (
@@ -1091,7 +1091,7 @@ export default function Fees() {
             Recorded Payment Receipts
           </h4>
           {selectedInvoice.payments?.length === 0 ? (
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: 12, background: '#f8fafc' }}>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
               No payments received yet.
             </p>
           ) : (

@@ -226,12 +226,12 @@ export default function Academics() {
 
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE CODE</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>COURSE TITLE</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>FACULTY INSTRUCTOR</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700' }}>EMAIL</th>
-                <th style={{ padding: '14px 20px', fontSize: '12px', color: '#64748B', fontWeight: '700', textAlign: 'right' }}>ACTION</th>
+              <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)' }}>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>COURSE CODE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>COURSE TITLE</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>FACULTY INSTRUCTOR</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700' }}>EMAIL</th>
+                <th style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textAlign: 'right' }}>ACTION</th>
               </tr>
             </thead>
             <tbody>

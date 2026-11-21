@@ -500,7 +500,7 @@ export default function Teachers() {
           </h4>
 
           {selectedTeacher.assignments?.length === 0 ? (
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: 12, background: '#f8fafc' }}>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
               No subject allocations assigned yet.
             </p>
           ) : (

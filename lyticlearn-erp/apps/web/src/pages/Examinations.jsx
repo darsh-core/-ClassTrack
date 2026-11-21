@@ -1337,11 +1337,11 @@ export default function Examinations() {
       {!isStudent && activeTab === 'SEATING_ALLOCATION' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Workflow Sequence Banner */}
-          <div className="card" style={{ padding: '18px 24px', backgroundColor: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '16px' }}>
+          <div className="card" style={{ padding: '18px 24px', backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-color)', borderRadius: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Sparkles size={18} color="#2563EB" />
+                <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Sparkles size={18} color="var(--brand-l20)" />
                   <span>Autonomous Seating Allocation Algorithm (Round-Robin Interleaving)</span>
                 </div>
                 <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>
@@ -1582,7 +1582,7 @@ export default function Examinations() {
                     </tbody>
                   </table>
                   {filteredAllocations.length > 100 && (
-                    <div style={{ padding: '12px 20px', fontSize: 12, color: '#64748B', textAlign: 'center', backgroundColor: '#F8FAFC' }}>
+                    <div style={{ padding: '12px 20px', fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', backgroundColor: 'var(--bg-subtle)' }}>
                       Showing first 100 of {filteredAllocations.length} allocations. Filter by Hall or Subject above to narrow results.
                     </div>
                   )}
@@ -1891,7 +1891,7 @@ export default function Examinations() {
           </div>
 
           {/* Exam Day Instructions & Guidelines */}
-          <div className="card" style={{ padding: '20px 24px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '16px' }}>
+          <div className="card" style={{ padding: '20px 24px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: 'var(--text-primary)', fontWeight: 800, fontSize: 15 }}>
               <ShieldCheck size={18} color="var(--brand-l20)" />
               <span>Mandatory Autonomous Examination Regulations & Code of Conduct</span>
@@ -1955,16 +1955,16 @@ export default function Examinations() {
             ) : myTicketData ? (
               <div>
                 {/* Candidate Bio Information */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, backgroundColor: '#F8FAFC', padding: 16, borderRadius: 12, marginBottom: 20, border: '1px solid #E2E8F0' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, backgroundColor: 'var(--bg-subtle)', padding: 16, borderRadius: 12, marginBottom: 20, border: '1px solid var(--border-color)' }}>
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Register No</div>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: '#0F172A', fontFamily: 'monospace', marginTop: 2 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Candidate Register No</div>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace', marginTop: 2 }}>
                       {myTicketData.student.register_no || myTicketData.student.admission_number}
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Name</div>
-                    <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', marginTop: 2 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Candidate Name</div>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', marginTop: 2 }}>
                       {myTicketData.student.full_name}
                     </div>
                   </div>
@@ -2160,18 +2160,18 @@ export default function Examinations() {
             </div>
 
             {/* Candidate Details */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, fontSize: 13, marginBottom: 16, backgroundColor: '#F8FAFC', padding: 12, borderRadius: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, fontSize: 13, marginBottom: 16, backgroundColor: 'var(--bg-subtle)', padding: 12, borderRadius: 8, border: '1px solid var(--border-color)' }}>
               <div>
-                <span style={{ color: '#64748B', fontWeight: 600 }}>Register No: </span>
-                <strong style={{ fontFamily: 'monospace' }}>{previewTicketData.student.register_no}</strong>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Register No: </span>
+                <strong style={{ fontFamily: 'monospace', color: 'var(--text-primary)' }}>{previewTicketData.student.register_no}</strong>
               </div>
               <div>
-                <span style={{ color: '#64748B', fontWeight: 600 }}>Student Name: </span>
-                <strong>{previewTicketData.student.full_name}</strong>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Student Name: </span>
+                <strong style={{ color: 'var(--text-primary)' }}>{previewTicketData.student.full_name}</strong>
               </div>
               <div>
-                <span style={{ color: '#64748B', fontWeight: 600 }}>Department: </span>
-                <strong>{previewTicketData.student.department_name}</strong>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Department: </span>
+                <strong style={{ color: 'var(--text-primary)' }}>{previewTicketData.student.department_name}</strong>
               </div>
               <div>
                 <span style={{ color: '#64748B', fontWeight: 600 }}>Examination: </span>
