@@ -172,7 +172,7 @@ export default function HamburgerDrawer({
   }
 
   const displayName = isAdmin || isHod || isTeacher
-    ? (userName || (isHod ? 'Dr T Rajesh Kumar' : isTeacher ? 'Ms. B Narmatha' : 'Administrator'))
+    ? (userName || (isHod ? 'Dr. M Sangeetha' : isTeacher ? 'Ms. B Narmatha' : 'Administrator'))
     : studentName;
 
   const displaySubtitle = isAdmin

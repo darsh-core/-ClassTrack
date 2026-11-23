@@ -8,15 +8,19 @@ import {
   ActivityIndicator,
   ScrollView,
   Image,
+  ImageBackground,
   StatusBar,
+  Dimensions,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { colors, shadows } from '../theme/theme';
 
+const { width } = Dimensions.get('window');
+
 export default function LoginScreen() {
   const { login, loading } = useAuth();
 
-  const [email, setEmail] = useState('hod.it@skct.edu.in');
+  const [email, setEmail] = useState('sangeetha.it@skct.edu.in');
   const [password, setPassword] = useState('Admin@Lytic2026!');
   const [instituteCode, setInstituteCode] = useState('SKCT26');
   const [errorMessage, setErrorMessage] = useState('');
@@ -35,197 +39,355 @@ export default function LoginScreen() {
     }
   };
 
+  const handleSelectDemo = (demoEmail: string) => {
+    setInstituteCode('SKCT26');
+    setEmail(demoEmail);
+    setPassword('Admin@Lytic2026!');
+    setErrorMessage('');
+  };
+
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-      keyboardShouldPersistTaps="handled"
+    <ImageBackground
+      source={require('../../assets/sign-in background.jpeg')}
+      style={styles.backgroundImage}
+      resizeMode="cover"
     >
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="light-content" />
 
-      <View style={styles.card}>
-        {/* Logo Header */}
-        <View style={styles.header}>
-          <Image
-            source={require('../../assets/lyticlearn-logo.png')}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
-          <Text style={styles.portalSub}>Institutional Multi-Tenant Portal</Text>
-        </View>
-
-        {/* Quick Demo Switchers */}
-        <View style={styles.presetsRow}>
-          <TouchableOpacity
-            style={[styles.presetChip, instituteCode === 'SKCT26' && email.includes('hod') && styles.presetChipActive]}
-            onPress={() => {
-              setInstituteCode('SKCT26');
-              setEmail('hod.it@skct.edu.in');
-              setPassword('Admin@Lytic2026!');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={[styles.presetText, instituteCode === 'SKCT26' && email.includes('hod') && styles.presetTextActive]}>
-              SKCT HOD
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.presetChip, instituteCode === 'SKCT26' && email.includes('admin') && styles.presetChipActive]}
-            onPress={() => {
-              setInstituteCode('SKCT26');
-              setEmail('admin@skct.edu.in');
-              setPassword('Admin@Lytic2026!');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={[styles.presetText, instituteCode === 'SKCT26' && email.includes('admin') && styles.presetTextActive]}>
-              SKCT Admin
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.presetChip, instituteCode === 'VIVIDARSH001' && styles.presetChipActive]}
-            onPress={() => {
-              setInstituteCode('VIVIDARSH001');
-              setEmail('balatreasury@gmail.com');
-              setPassword('Admin@Lytic2026!');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={[styles.presetText, instituteCode === 'VIVIDARSH001' && styles.presetTextActive]}>
-              ViviDarsh
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {errorMessage ? (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorText}>{errorMessage}</Text>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.card}>
+          {/* Logo & Institution Header */}
+          <View style={styles.header}>
+            <View style={styles.brandRow}>
+              <View style={styles.logoBadge}>
+                <Image
+                  source={require('../../assets/skct logo.jpeg')}
+                  style={styles.logoImage}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={styles.brandTextGroup}>
+                <Text style={styles.brandTitle}>SKCT CLASSTRACK</Text>
+                <Text style={styles.brandMotto}>"Your Path to Excellence."</Text>
+              </View>
+            </View>
+            <Text style={styles.portalSub}>Institutional Multi-Tenant Portal</Text>
           </View>
-        ) : null}
 
-        {/* Input Fields */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Institute Code</Text>
-          <TextInput
-            style={styles.input}
-            value={instituteCode}
-            onChangeText={setInstituteCode}
-            autoCapitalize="characters"
-            placeholder="VIVIDARSH001"
-            placeholderTextColor="#94A3B8"
-          />
+          {/* Quick Demo Logins (SKCT Autonomous) */}
+          <View style={styles.demoSection}>
+            <Text style={styles.demoSectionTitle}>
+              Quick Demo Logins (SKCT Autonomous)
+            </Text>
+
+            <View style={styles.presetsGrid}>
+              {/* Class Tutor (Narmatha) */}
+              <TouchableOpacity
+                style={[
+                  styles.presetChip,
+                  email === 'narmadha@skct.edu.in' && styles.presetChipActive,
+                ]}
+                onPress={() => handleSelectDemo('narmadha@skct.edu.in')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.presetIcon}>👩‍🏫</Text>
+                <View style={styles.presetTextGroup}>
+                  <Text
+                    style={[
+                      styles.presetRole,
+                      email === 'narmadha@skct.edu.in' && styles.presetRoleActive,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    Class Tutor
+                  </Text>
+                  <Text style={styles.presetName} numberOfLines={1}>
+                    (Narmatha)
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              {/* Subject Faculty (Edwin) */}
+              <TouchableOpacity
+                style={[
+                  styles.presetChip,
+                  email === 'edwinpremkumar.it@skct.edu.in' && styles.presetChipActive,
+                ]}
+                onPress={() => handleSelectDemo('edwinpremkumar.it@skct.edu.in')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.presetIcon}>👨‍🏫</Text>
+                <View style={styles.presetTextGroup}>
+                  <Text
+                    style={[
+                      styles.presetRole,
+                      email === 'edwinpremkumar.it@skct.edu.in' && styles.presetRoleActive,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    Subject Faculty
+                  </Text>
+                  <Text style={styles.presetName} numberOfLines={1}>
+                    (Edwin)
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              {/* HOD (Dr. M Sangeetha) */}
+              <TouchableOpacity
+                style={[
+                  styles.presetChip,
+                  email === 'sangeetha.it@skct.edu.in' && styles.presetChipActive,
+                ]}
+                onPress={() => handleSelectDemo('sangeetha.it@skct.edu.in')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.presetIcon}>🏛️</Text>
+                <View style={styles.presetTextGroup}>
+                  <Text
+                    style={[
+                      styles.presetRole,
+                      email === 'sangeetha.it@skct.edu.in' && styles.presetRoleActive,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    HOD
+                  </Text>
+                  <Text style={styles.presetName} numberOfLines={1}>
+                    (Dr. M Sangeetha)
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              {/* Student (727824TUIT001) */}
+              <TouchableOpacity
+                style={[
+                  styles.presetChip,
+                  email === '727824tuit001@skct.edu.in' && styles.presetChipActive,
+                ]}
+                onPress={() => handleSelectDemo('727824tuit001@skct.edu.in')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.presetIcon}>🎓</Text>
+                <View style={styles.presetTextGroup}>
+                  <Text
+                    style={[
+                      styles.presetRole,
+                      email === '727824tuit001@skct.edu.in' && styles.presetRoleActive,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    Student
+                  </Text>
+                  <Text style={styles.presetName} numberOfLines={1}>
+                    (727824TUIT001)
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {errorMessage ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            </View>
+          ) : null}
+
+          {/* Input Fields */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Institute Code</Text>
+            <TextInput
+              style={styles.input}
+              value={instituteCode}
+              onChangeText={setInstituteCode}
+              autoCapitalize="characters"
+              placeholder="SKCT26"
+              placeholderTextColor="#94A3B8"
+            />
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Email Address</Text>
+            <TextInput
+              style={styles.input}
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              placeholder="name@skct.edu.in"
+              placeholderTextColor="#94A3B8"
+            />
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Password</Text>
+            <TextInput
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              placeholder="••••••••••••"
+              placeholderTextColor="#94A3B8"
+            />
+          </View>
+
+          {/* Sign In Button */}
+          <TouchableOpacity
+            style={styles.loginBtn}
+            onPress={handleLogin}
+            disabled={loading}
+            activeOpacity={0.85}
+          >
+            {loading ? (
+              <ActivityIndicator color="#ffffff" />
+            ) : (
+              <Text style={styles.loginBtnText}>Sign In to Workspace →</Text>
+            )}
+          </TouchableOpacity>
         </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Email Address</Text>
-          <TextInput
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            placeholder="name@school.edu"
-            placeholderTextColor="#94A3B8"
-          />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Password</Text>
-          <TextInput
-            style={styles.input}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            placeholder="••••••••••••"
-            placeholderTextColor="#94A3B8"
-          />
-        </View>
-
-        {/* Sign In Button */}
-        <TouchableOpacity
-          style={styles.loginBtn}
-          onPress={handleLogin}
-          disabled={loading}
-          activeOpacity={0.85}
-        >
-          {loading ? (
-            <ActivityIndicator color="#ffffff" />
-          ) : (
-            <Text style={styles.loginBtnText}>Sign In to Workspace →</Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
+  backgroundImage: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
   container: {
     flex: 1,
-    backgroundColor: colors.bgLight,
+    backgroundColor: 'rgba(15, 23, 42, 0.38)',
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 32,
+    paddingVertical: 44,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
     borderRadius: 24,
-    padding: 24,
+    padding: 22,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'rgba(255, 255, 255, 0.85)',
     ...shadows.card,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 18,
   },
-  logoImage: {
-    width: 220,
-    height: 52,
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     marginBottom: 6,
   },
-  portalSub: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    letterSpacing: 0.4,
-  },
-  presetsRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 18,
+  logoBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    padding: 3,
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    alignItems: 'center',
     justifyContent: 'center',
+    ...shadows.subtle,
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+  },
+  brandTextGroup: {
+    alignItems: 'flex-start',
+  },
+  brandTitle: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: '#0F172A',
+    letterSpacing: -0.3,
+  },
+  brandMotto: {
+    fontSize: 11,
+    fontStyle: 'italic',
+    fontWeight: '600',
+    color: '#2563EB',
+    marginTop: 1,
+  },
+  portalSub: {
+    fontSize: 11.5,
+    color: '#64748B',
+    letterSpacing: 0.3,
+    marginTop: 4,
+  },
+  demoSection: {
+    marginBottom: 16,
+  },
+  demoSectionTitle: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#1E293B',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  presetsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    justifyContent: 'space-between',
   },
   presetChip: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    backgroundColor: '#F1F5F9',
-    borderWidth: 1,
+    width: '48.5%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
     borderColor: '#CBD5E1',
   },
   presetChipActive: {
     backgroundColor: '#EFF6FF',
-    borderColor: '#3B82F6',
+    borderColor: '#2563EB',
+    ...shadows.subtle,
   },
-  presetText: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 11.5,
-    color: '#475569',
+  presetIcon: {
+    fontSize: 18,
+  },
+  presetTextGroup: {
+    flex: 1,
+  },
+  presetRole: {
+    fontSize: 11,
     fontWeight: '700',
+    color: '#334155',
   },
-  presetTextActive: {
+  presetRoleActive: {
     color: '#1D4ED8',
+    fontWeight: '800',
+  },
+  presetName: {
+    fontSize: 10,
+    color: '#64748B',
+    marginTop: 1,
   },
   errorBox: {
     backgroundColor: colors.dangerBg,
     borderRadius: 10,
-    padding: 12,
-    marginBottom: 16,
+    padding: 10,
+    marginBottom: 14,
     borderWidth: 1,
     borderColor: '#FECDD3',
   },
@@ -236,37 +398,37 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   inputGroup: {
-    marginBottom: 16,
+    marginBottom: 14,
   },
   label: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.textSecondary,
-    marginBottom: 6,
+    color: '#475569',
+    marginBottom: 5,
     letterSpacing: 0.2,
   },
   input: {
-    backgroundColor: colors.bgInput,
+    backgroundColor: '#F8FAFC',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: '#CBD5E1',
     borderRadius: 12,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: colors.textPrimary,
+    paddingVertical: 10,
+    fontSize: 13.5,
+    color: '#0F172A',
   },
   loginBtn: {
-    backgroundColor: colors.primary,
+    backgroundColor: '#2563EB',
     borderRadius: 14,
-    height: 50,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 12,
+    marginTop: 8,
     ...shadows.glowPrimary,
   },
   loginBtnText: {
     color: '#ffffff',
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '700',
     letterSpacing: 0.3,
   },

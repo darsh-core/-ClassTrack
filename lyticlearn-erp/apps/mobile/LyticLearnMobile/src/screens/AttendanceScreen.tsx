@@ -16,6 +16,7 @@ import { mobileApi } from '../services/mobileApi';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { shadows } from '../theme/theme';
+import { getBaseUrl } from '../config/apiConfig';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -268,7 +269,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
   const [exportSectionFilter, setExportSectionFilter] = useState('ALL');
 
   const getMobileExportUrl = () => {
-    return `http://localhost:5001/api/attendance/reports/export-csv?type=${exportReportType}&startDate=${exportStartDate}&endDate=${exportEndDate}&sectionId=${exportSectionFilter}`;
+    return `${getBaseUrl()}/attendance/reports/export-csv?type=${exportReportType}&startDate=${exportStartDate}&endDate=${exportEndDate}&sectionId=${exportSectionFilter}`;
   };
 
   const handleDownloadCsv = async () => {

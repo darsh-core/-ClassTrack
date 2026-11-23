@@ -295,7 +295,11 @@ export default function DashboardScreen({
 
           <View style={styles.headerCorner}>
             <View style={styles.logoBadge}>
-              <Text style={styles.logoBadgeText}>L</Text>
+              <Image
+                source={require('../../assets/skct logo.jpeg')}
+                style={styles.skctHeaderLogo}
+                resizeMode="cover"
+              />
             </View>
           </View>
         </View>
@@ -306,14 +310,14 @@ export default function DashboardScreen({
             <View style={styles.studentAvatarContainer}>
               <View style={styles.studentAvatarFallback}>
                 <Text style={styles.studentAvatarText}>
-                  {getInitials(user?.fullName || (isHod ? 'Dr T Rajesh Kumar' : isTeacher ? 'Ms. B Narmatha' : 'ABDUL SHIYAM A'))}
+                  {getInitials(user?.fullName || (isHod ? 'Dr. M Sangeetha' : isTeacher ? 'Ms. B Narmatha' : 'ABDUL SHIYAM A'))}
                 </Text>
               </View>
             </View>
             <View style={styles.welcomeTextGroup}>
               <Text style={styles.welcomeGreeting}>Welcome,</Text>
               <Text style={styles.studentName} numberOfLines={1}>
-                {user?.fullName || (isHod ? 'Dr T Rajesh Kumar' : isTeacher ? 'Ms. B Narmatha' : 'ABDUL SHIYAM A')}
+                {user?.fullName || (isHod ? 'Dr. M Sangeetha' : isTeacher ? 'Ms. B Narmatha' : 'ABDUL SHIYAM A')}
               </Text>
               <Text style={styles.studentClassSec}>
                 {isHod
@@ -819,22 +823,26 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   headerCorner: {
-    width: 36,
+    width: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },
   logoBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    padding: 2,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.7)',
   },
-  logoBadgeText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
-    fontSize: 14,
+  skctHeaderLogo: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 6,
   },
   welcomeStrip: {
     flexDirection: 'row',
