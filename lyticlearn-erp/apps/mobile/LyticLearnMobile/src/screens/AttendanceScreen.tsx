@@ -966,7 +966,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                   <Text style={[styles.dropdownText, { color: colors.textPrimary }]} numberOfLines={1}>
                     {formatDateDisplay(selectedDate)}
                   </Text>
-                  <Text style={styles.calendarIconText}>📅</Text>
+                  <Text style={[styles.calendarIconText, { fontSize: 12, fontWeight: "700" }]}>Date</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -983,7 +983,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
               onPress={() => setShowExportModal(true)}
               activeOpacity={0.7}
             >
-              <Text style={{ fontSize: 15 }}>📥</Text>
+              <Text style={{ fontSize: 13, fontWeight: "800", color: "#FFFFFF" }}>CSV</Text>
               <Text style={[styles.hodExportBtnText, { color: isDark ? '#86EFAC' : '#166534' }]}>
                 Attendance Reports & CSV Export
               </Text>
@@ -1573,8 +1573,8 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 ]}
               >
                 {(studentData?.summary?.percentage || studentData?.overall?.percentage || 90) >= 75
-                  ? '✓ Eligible for Autonomous End-Semester Examinations (Threshold: 75%)'
-                  : '⚠️ Attendance Shortage: You are below the 75% autonomous eligibility threshold'}
+                  ? 'Eligible for Autonomous End-Semester Examinations (Threshold: 75%)'
+                  : 'Attendance Shortage: You are below the 75% autonomous eligibility threshold'}
               </Text>
             </View>
 
@@ -1978,7 +1978,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 activeOpacity={0.7}
                 accessibilityLabel="Export Attendance CSV"
               >
-                <Text style={{ fontSize: 13 }}>📥</Text>
+                <Text style={{ fontSize: 12, fontWeight: "800", color: "#2563EB" }}>EXPORT</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1986,7 +1986,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 onPress={() => setIsCalendarModalOpen(true)}
                 activeOpacity={0.7}
               >
-                <Text style={styles.facultyDatePillText}>📅</Text>
+                <Text style={[styles.facultyDatePillText, { fontSize: 12, fontWeight: "700" }]}>Date</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -2185,7 +2185,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
             </View>
           )}
 
-          {/* Fixed Bottom Action Bar: [ ✓ Submit ] and [ 💬 Submit & SMS ] */}
+          {/* Fixed Bottom Action Bar: [ Submit ] and [ Submit & SMS ] */}
           {students.length > 0 && (
             <View style={[styles.facultyBottomBar, { backgroundColor: colors.bgCard, borderTopColor: colors.border }]}>
               <TouchableOpacity
@@ -2197,7 +2197,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 {facultySubmitting ? (
                   <ActivityIndicator size="small" color="#3730A3" />
                 ) : (
-                  <Text style={styles.facultySubmitBtnText}>✓ Submit</Text>
+                  <Text style={styles.facultySubmitBtnText}>Submit</Text>
                 )}
               </TouchableOpacity>
 
@@ -2210,7 +2210,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 {facultySubmittingWithSms ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text style={styles.facultySubmitSmsBtnText}>💬 Submit & SMS</Text>
+                  <Text style={styles.facultySubmitSmsBtnText}>Submit & SMS</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -2244,7 +2244,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 style={styles.profileModalCloseBtn}
                 onPress={() => setShowProfileModal(false)}
               >
-                <Text style={[styles.profileModalCloseText, { color: colors.textSecondary }]}>✕</Text>
+                <Text style={[styles.profileModalCloseText, { color: colors.textSecondary }]}>X</Text>
               </TouchableOpacity>
             </View>
 
@@ -2446,7 +2446,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
             <View style={styles.exportModalHeader}>
               <View>
                 <Text style={[styles.exportModalTitle, { color: colors.textPrimary }]}>
-                  📥 Attendance Reports & CSV
+                  Attendance Reports & CSV
                 </Text>
                 <Text style={{ fontSize: 11, color: colors.textSecondary, marginTop: 2 }}>
                   Official SKCT Autonomous Format
@@ -2456,7 +2456,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 onPress={() => setShowExportModal(false)}
                 style={styles.exportCloseBtn}
               >
-                <Text style={{ fontSize: 16, color: colors.textSecondary }}>✕</Text>
+                <Text style={{ fontSize: 16, color: colors.textSecondary }}>X</Text>
               </TouchableOpacity>
             </View>
 
@@ -2477,7 +2477,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 ]}
                 onPress={() => setExportReportType('FULL')}
               >
-                <Text style={{ fontSize: 18 }}>📊</Text>
+                <Text style={{ fontSize: 12, fontWeight: "800", color: "#2563EB" }}>[ALL]</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
                     Full Roster with Percentages
@@ -2499,7 +2499,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 ]}
                 onPress={() => setExportReportType('ABSENTEES')}
               >
-                <Text style={{ fontSize: 18 }}>❌</Text>
+                <Text style={{ fontSize: 12, fontWeight: "800", color: "#DC2626" }}>[ABSENT]</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
                     Absentees Only Report
@@ -2521,7 +2521,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 ]}
                 onPress={() => setExportReportType('SHORTAGE')}
               >
-                <Text style={{ fontSize: 18 }}>⚠️</Text>
+                <Text style={{ fontSize: 12, fontWeight: "800", color: "#D97706" }}>[SHORTAGE]</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
                     &lt; 75% Attendance Shortage
@@ -2610,14 +2610,14 @@ export default function AttendanceScreen({ navigation, route }: any) {
                   Alert.alert('Link Copied', 'Direct CSV URL copied to clipboard.');
                 }}
               >
-                <Text style={[styles.exportCopyBtnText, { color: colors.textPrimary }]}>📋 Copy Link</Text>
+                <Text style={[styles.exportCopyBtnText, { color: colors.textPrimary }]}>Copy Link</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={[styles.exportDownloadBtn, { backgroundColor: '#16A34A' }]}
                 onPress={handleDownloadCsv}
               >
-                <Text style={styles.exportDownloadBtnText}>⬇️ Download CSV</Text>
+                <Text style={styles.exportDownloadBtnText}>Download CSV</Text>
               </TouchableOpacity>
             </View>
           </View>

@@ -196,7 +196,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
         // Fallback local persistence
       }
 
-      setSuccessBanner(`✓ Marks saved successfully for ${currentSubjectObj.code} (${currentExamObj.shortLabel})!`);
+      setSuccessBanner(`Marks saved successfully for ${currentSubjectObj.code} (${currentExamObj.shortLabel})!`);
       Alert.alert(
         'Marks Recorded Successfully',
         `Evaluated marks for ${students.length} students have been locked and synchronized with SKCT Autonomous Academic ERP.`,
@@ -334,7 +334,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
           <View style={styles.headerTop}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.headerTitle, { color: themeColors.textPrimary }]}>
-                📝 Examination & Marks Entry
+                Examination & Marks Entry
               </Text>
               <Text style={[styles.headerSub, { color: themeColors.textSecondary }]}>
                 Autonomous Assessment Portal • Regulation 2023
@@ -369,7 +369,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
               >
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.dropdownTriggerVal, { color: colors.primary }]} numberOfLines={1}>
-                    🎯 {currentExamObj.label}
+                    {currentExamObj.label}
                   </Text>
                 </View>
                 <Text style={[styles.dropdownArrow, { color: colors.primary }]}>▼</Text>
@@ -388,7 +388,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
               >
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.dropdownTriggerVal, { color: themeColors.textPrimary }]} numberOfLines={1}>
-                    📚 {currentSubjectObj.code} • {currentSubjectObj.name}
+                    {currentSubjectObj.code} • {currentSubjectObj.name}
                   </Text>
                 </View>
                 <Text style={[styles.dropdownArrow, { color: themeColors.textSecondary }]}>▼</Text>
@@ -407,7 +407,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
               >
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.dropdownTriggerVal, { color: themeColors.textPrimary }]} numberOfLines={1}>
-                    🏫 {currentSectionObj.label} ({currentSectionObj.tutor})
+                    {currentSectionObj.label} ({currentSectionObj.tutor})
                   </Text>
                 </View>
                 <Text style={[styles.dropdownArrow, { color: themeColors.textSecondary }]}>▼</Text>
@@ -422,7 +422,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
               onPress={() => setIsBatchModalOpen(true)}
               activeOpacity={0.8}
             >
-              <Text style={styles.uploadBtnText}>⚡ Upload / Paste</Text>
+              <Text style={styles.uploadBtnText}>Upload / Paste</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -430,7 +430,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
               onPress={handleExportCSV}
               activeOpacity={0.8}
             >
-              <Text style={styles.exportBtnText}>⬇️ Export CSV</Text>
+              <Text style={styles.exportBtnText}>Export CSV</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -442,7 +442,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
               {saving ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveBtnText}>💾 Save All Marks</Text>
+                <Text style={styles.saveBtnText}>Save All Marks</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -452,7 +452,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
         {isMatrixView ? (
           <View style={[styles.matrixInfoCard, { backgroundColor: 'rgba(0, 106, 204, 0.12)', borderColor: colors.primary }]}>
             <Text style={[styles.matrixInfoTitle, { color: colors.primary }]}>
-              🎯 Autonomous 20-Mark Internal Scheme
+              Autonomous 20-Mark Internal Scheme
             </Text>
             <Text style={[styles.matrixInfoFormula, { color: themeColors.textPrimary }]}>
               Formula: Internal (20M) = (CIA-1 × 0.06) + (CIA-2 × 0.06) + (Model × 0.08)
@@ -698,7 +698,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Select Examination Component</Text>
                   <TouchableOpacity onPress={() => setIsExamModalOpen(false)}>
-                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>X</Text>
                   </TouchableOpacity>
                 </View>
                 <ScrollView style={{ maxHeight: 380 }}>
@@ -732,7 +732,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                             Max Marks: {opt.maxMarks} • Passing: {opt.passMarks}
                           </Text>
                         </View>
-                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                        {isSelected && <Text style={styles.modalOptionCheck}>[Selected]</Text>}
                       </TouchableOpacity>
                     );
                   })}
@@ -759,7 +759,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Select Subject</Text>
                   <TouchableOpacity onPress={() => setIsSubjectModalOpen(false)}>
-                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>X</Text>
                   </TouchableOpacity>
                 </View>
                 <ScrollView style={{ maxHeight: 360 }}>
@@ -793,7 +793,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                             {opt.name}
                           </Text>
                         </View>
-                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                        {isSelected && <Text style={styles.modalOptionCheck}>[Selected]</Text>}
                       </TouchableOpacity>
                     );
                   })}
@@ -820,7 +820,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Choose Class & Section</Text>
                   <TouchableOpacity onPress={() => setIsSectionModalOpen(false)}>
-                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>X</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={{ gap: 8 }}>
@@ -854,7 +854,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                             Class Tutor: {opt.tutor}
                           </Text>
                         </View>
-                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                        {isSelected && <Text style={styles.modalOptionCheck}>[Selected]</Text>}
                       </TouchableOpacity>
                     );
                   })}
@@ -881,7 +881,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Upload CSV / Paste Marks</Text>
                   <TouchableOpacity onPress={() => setIsBatchModalOpen(false)}>
-                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>X</Text>
                   </TouchableOpacity>
                 </View>
 

@@ -190,12 +190,12 @@ export default function TeacherProfile() {
                 transition: 'all 0.18s ease'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#F8FAFC';
-                e.currentTarget.style.borderColor = '#CBD5E1';
+                e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
+                e.currentTarget.style.borderColor = 'var(--border-input)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#FFFFFF';
-                e.currentTarget.style.borderColor = '#E2E8F0';
+                e.currentTarget.style.backgroundColor = 'var(--bg-card)';
+                e.currentTarget.style.borderColor = 'var(--border-color)';
               }}
             >
               <ChevronLeft size={18} color="#2563EB" />
@@ -958,10 +958,10 @@ export default function TeacherProfile() {
                       backgroundColor: 'var(--bg-card)'
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#F8FAFC';
+                      e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = '#FFFFFF';
+                      e.currentTarget.style.backgroundColor = 'var(--bg-card)';
                     }}
                   >
                     {/* Left: Icon & Label */}

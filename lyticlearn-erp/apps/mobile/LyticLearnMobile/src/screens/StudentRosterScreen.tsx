@@ -129,7 +129,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
 
         {/* Search Bar */}
         <View style={[styles.searchBox, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={[styles.searchIcon, { color: themeColors.textMuted }]}>Search:</Text>
           <TextInput
             style={[styles.searchInput, { color: themeColors.textPrimary }]}
             placeholder="Search by student name, roll, reg no (727824TUIT...)..."
@@ -139,7 +139,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Text style={styles.clearIcon}>✕</Text>
+              <Text style={styles.clearIcon}>X</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -160,7 +160,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
         </View>
       ) : filteredStudents.length === 0 ? (
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyIcon}>🎓</Text>
+          <Text style={[styles.emptyIcon, { fontSize: 16, fontWeight: "800", color: themeColors.primary }]}>[Students]</Text>
           <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No students found</Text>
           <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
             No student matches the search term or selected class.
@@ -222,7 +222,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Emergency Contact:</Text>
                     <TouchableOpacity onPress={() => handleCall(phone)}>
                       <Text style={[styles.detailVal, { color: colors.primary, textDecorationLine: 'underline' }]}>
-                        📞 {phone}
+                        Phone: {phone}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -247,7 +247,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Filter Roster by Class</Text>
                   <TouchableOpacity onPress={() => setClassDropdownOpen(false)}>
-                    <Text style={styles.modalClose}>✕</Text>
+                    <Text style={styles.modalClose}>X</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -269,7 +269,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                       <Text style={[styles.modalOptionText, { color: isSelected ? colors.primary : themeColors.textPrimary, fontWeight: isSelected ? '800' : '600' }]}>
                         {opt.label}
                       </Text>
-                      {isSelected ? <Text style={styles.checkIcon}>✓</Text> : null}
+                      {isSelected ? <Text style={styles.checkIcon}>[Selected]</Text> : null}
                     </TouchableOpacity>
                   );
                 })}
@@ -288,7 +288,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Student Academic Profile</Text>
                   <TouchableOpacity onPress={() => setProfileModalOpen(false)}>
-                    <Text style={styles.modalClose}>✕</Text>
+                    <Text style={styles.modalClose}>X</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -327,7 +327,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                         <Text style={[styles.profileLabel, { color: themeColors.textSecondary }]}>Emergency Contact:</Text>
                         <TouchableOpacity onPress={() => handleCall(selectedStudent.emergency_contact || '9842200001')}>
                           <Text style={[styles.profileValue, { color: colors.primary, textDecorationLine: 'underline' }]}>
-                            📞 {selectedStudent.emergency_contact || '9842200001'}
+                            Emergency Contact: {selectedStudent.emergency_contact || '9842200001'}
                           </Text>
                         </TouchableOpacity>
                       </View>

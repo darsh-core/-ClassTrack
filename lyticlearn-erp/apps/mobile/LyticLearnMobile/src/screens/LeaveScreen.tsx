@@ -166,8 +166,8 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
         setEventName('');
         setSuccessBanner(
           leaveType === 'OD'
-            ? '✓ On-Duty (OD) application submitted to Class Tutor for verification.'
-            : '✓ Leave request submitted to Class Tutor for verification.'
+            ? 'On-Duty (OD) application submitted to Class Tutor for verification.'
+            : 'Leave request submitted to Class Tutor for verification.'
         );
         setTimeout(() => setSuccessBanner(''), 5000);
         loadLeaves();
@@ -210,8 +210,8 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
 
       const message =
         isTeacher && statusToSend === 'FORWARDED_TO_HOD'
-          ? `✓ Leave application approved for ${selectedLeave.student_name} and forwarded to HOD for final sanction.`
-          : `✓ Leave request for ${selectedLeave.student_name} ${statusToSend.toLowerCase()} successfully.`;
+          ? `Leave application approved for ${selectedLeave.student_name} and forwarded to HOD for final sanction.`
+          : `Leave request for ${selectedLeave.student_name} ${statusToSend.toLowerCase()} successfully.`;
 
       Alert.alert('Status Updated', message);
 
@@ -243,8 +243,8 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
 
       const message =
         isTeacher && statusToSend === 'FORWARDED_TO_HOD'
-          ? `✓ Leave application approved for ${selectedLeave.student_name} and forwarded to HOD for final sanction.`
-          : `✓ Leave request updated successfully.`;
+          ? `Leave application approved for ${selectedLeave.student_name} and forwarded to HOD for final sanction.`
+          : `Leave request updated successfully.`;
       Alert.alert('Status Updated', message);
     } finally {
       setReviewing(false);
@@ -265,25 +265,25 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
       case 'SUBMITTED':
         return (
           <View style={[styles.statusPill, { backgroundColor: '#FEF3C7', borderColor: '#FDE68A' }]}>
-            <Text style={[styles.statusText, { color: '#92400E' }]}>🟡 Submitted (Tutor Review)</Text>
+            <Text style={[styles.statusText, { color: '#92400E' }]}>Submitted (Tutor Review)</Text>
           </View>
         );
       case 'FORWARDED_TO_HOD':
         return (
           <View style={[styles.statusPill, { backgroundColor: '#E0F2FE', borderColor: '#BAE6FD' }]}>
-            <Text style={[styles.statusText, { color: '#0284C7' }]}>🔵 Approved by Tutor • Forwarded to HOD</Text>
+            <Text style={[styles.statusText, { color: '#0284C7' }]}>Approved by Tutor • Forwarded to HOD</Text>
           </View>
         );
       case 'APPROVED':
         return (
           <View style={[styles.statusPill, { backgroundColor: '#DCFCE7', borderColor: '#BBF7D0' }]}>
-            <Text style={[styles.statusText, { color: '#16A34A' }]}>🟢 Sanctioned by HOD ✓</Text>
+            <Text style={[styles.statusText, { color: '#16A34A' }]}>Sanctioned by HOD</Text>
           </View>
         );
       case 'REJECTED':
         return (
           <View style={[styles.statusPill, { backgroundColor: '#FEE2E2', borderColor: '#FECACA' }]}>
-            <Text style={[styles.statusText, { color: '#DC2626' }]}>🔴 Rejected</Text>
+            <Text style={[styles.statusText, { color: '#DC2626' }]}>Rejected</Text>
           </View>
         );
       default:
@@ -389,7 +389,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
         <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 24 }} />
       ) : filteredLeaves.length === 0 ? (
         <View style={[styles.emptyCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <Text style={styles.emptyIcon}>📝</Text>
+          <Text style={[styles.emptyIcon, { fontSize: 16, fontWeight: "800", color: themeColors.primary }]}>[Leaves]</Text>
           <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No leave requests in this category</Text>
           <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
             Leave applications submitted by students will appear here for verification.
@@ -437,7 +437,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
             <View style={styles.infoRow}>
               <Text style={[styles.infoLabel, { color: themeColors.textSecondary }]}>Dates Duration:</Text>
               <Text style={[styles.infoVal, { color: themeColors.textPrimary }]}>
-                📅 {item.start_date} to {item.end_date}
+                {item.start_date} to {item.end_date}
               </Text>
             </View>
 
@@ -464,7 +464,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
                   onPress={() => handleReviewAction(item, 'APPROVE')}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.approveBtnText}>✓ Approve & Forward to HOD</Text>
+                  <Text style={styles.approveBtnText}>Approve & Forward to HOD</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -472,7 +472,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
                   onPress={() => handleReviewAction(item, 'REJECT')}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.rejectBtnText}>✕ Reject</Text>
+                  <Text style={styles.rejectBtnText}>Reject</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -485,7 +485,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
                   onPress={() => handleReviewAction(item, 'APPROVE')}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.approveBtnText}>✓ Sanction Application</Text>
+                  <Text style={styles.approveBtnText}>Sanction Application</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -493,7 +493,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
                   onPress={() => handleReviewAction(item, 'REJECT')}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.rejectBtnText}>✕ Reject</Text>
+                  <Text style={styles.rejectBtnText}>Reject</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -510,7 +510,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Apply for Leave / OD</Text>
                   <TouchableOpacity onPress={() => setApplyModalOpen(false)}>
-                    <Text style={styles.modalCloseText}>✕</Text>
+                    <Text style={styles.modalCloseText}>X</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -616,7 +616,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
                       : 'Reject Application'}
                   </Text>
                   <TouchableOpacity onPress={() => setReviewModalOpen(false)}>
-                    <Text style={styles.modalCloseText}>✕</Text>
+                    <Text style={styles.modalCloseText}>X</Text>
                   </TouchableOpacity>
                 </View>
 

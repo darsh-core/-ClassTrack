@@ -452,8 +452,8 @@ export default function Classroom() {
                   boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
                   transition: 'all 0.15s ease'
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#EFF6FF'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-card)'; }}
               >
                 <ChevronLeft size={16} strokeWidth={2.5} />
                 <span>All Classes</span>
@@ -675,7 +675,7 @@ export default function Classroom() {
                       padding: '5px 12px',
                       borderRadius: '8px',
                       border: 'none',
-                      backgroundColor: sectionFilter === sec ? '#FFFFFF' : 'transparent',
+                      backgroundColor: sectionFilter === sec ? 'var(--bg-card)' : 'transparent',
                       color: sectionFilter === sec ? 'var(--text-primary)' : 'var(--text-muted)',
                       fontWeight: sectionFilter === sec ? '800' : '600',
                       fontSize: '12px',
@@ -891,24 +891,24 @@ export default function Classroom() {
                               <div
                                 onClick={() => handleOpenCourse(c.subject_id, 'stream')}
                                 style={{ padding: '8px 16px', fontSize: '13px', color: 'var(--text-primary)', fontWeight: '600', cursor: 'pointer' }}
-                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
+                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-card)'; }}
                               >
                                 Go to Stream
                               </div>
                               <div
                                 onClick={() => handleOpenCourse(c.subject_id, 'classwork')}
                                 style={{ padding: '8px 16px', fontSize: '13px', color: 'var(--text-primary)', fontWeight: '600', cursor: 'pointer' }}
-                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
+                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-card)'; }}
                               >
                                 View Classwork
                               </div>
                               <div
                                 onClick={() => handleOpenCourse(c.subject_id, 'people')}
                                 style={{ padding: '8px 16px', fontSize: '13px', color: 'var(--text-primary)', fontWeight: '600', cursor: 'pointer' }}
-                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
+                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-card)'; }}
                               >
                                 People & Faculty
                               </div>
@@ -917,9 +917,9 @@ export default function Classroom() {
                                   navigator.clipboard?.writeText(c.subject_code);
                                   alert(`Course code ${c.subject_code} copied!`);
                                 }}
-                                style={{ padding: '8px 16px', fontSize: '13px', color: '#2563EB', fontWeight: '700', cursor: 'pointer', borderTop: '1px solid #F1F5F9' }}
-                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
+                                style={{ padding: '8px 16px', fontSize: '13px', color: '#2563EB', fontWeight: '700', cursor: 'pointer', borderTop: '1px solid var(--border-color)' }}
+                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-card)'; }}
                               >
                                 Copy Course Code
                               </div>
@@ -1493,8 +1493,8 @@ export default function Classroom() {
                     style={{
                       padding: '7px 16px',
                       borderRadius: '20px',
-                      border: postTypeFilter === type ? '2px solid #2563EB' : '1px solid #E2E8F0',
-                      backgroundColor: postTypeFilter === type ? '#EFF6FF' : '#FFFFFF',
+                      border: postTypeFilter === type ? '2px solid var(--brand-d20)' : '1px solid var(--border-color)',
+                      backgroundColor: postTypeFilter === type ? 'rgba(0, 106, 204, 0.15)' : 'var(--bg-card)',
                       color: postTypeFilter === type ? 'var(--brand-l20)' : 'var(--text-muted)',
                       fontSize: '13px',
                       fontWeight: '700',

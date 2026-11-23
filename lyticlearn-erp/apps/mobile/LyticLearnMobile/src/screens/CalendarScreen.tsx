@@ -123,7 +123,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
         {/* Top Banner */}
         <View style={[styles.banner, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <View style={styles.bannerHeaderRow}>
-            <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>📅 Academic Calendar</Text>
+            <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>Academic Calendar</Text>
             <View style={styles.semesterTag}>
               <Text style={styles.semesterTagText}>Even Sem 2026-27</Text>
             </View>
@@ -161,7 +161,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
         <View style={[styles.filterCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           {/* 1. Search Bar */}
           <View style={[styles.searchBox, { backgroundColor: themeColors.bgInput, borderColor: themeColors.border }]}>
-            <Text style={styles.searchIcon}>🔍</Text>
+            <Text style={[styles.searchIcon, { color: themeColors.textMuted }]}>Search:</Text>
             <TextInput
               style={[styles.searchInput, { color: themeColors.textPrimary }]}
               placeholder="Search date, activity, day order..."
@@ -172,7 +172,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
             />
             {searchTerm.length > 0 && (
               <TouchableOpacity onPress={() => setSearchTerm('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Text style={styles.clearIcon}>✕</Text>
+                <Text style={styles.clearIcon}>X</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -237,7 +237,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
           </View>
         ) : filteredDays.length === 0 ? (
           <View style={[styles.emptyCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-            <Text style={styles.emptyEmoji}>🔍</Text>
+            <Text style={[styles.emptyEmoji, { color: themeColors.primary, fontSize: 16, fontWeight: "800" }]}>[Calendar]</Text>
             <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No matching days found</Text>
             <Text style={[styles.emptyText, { color: themeColors.textSecondary }]}>
               Try adjusting your month or type filter to see more dates.
@@ -338,7 +338,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Filter by Month</Text>
                   <TouchableOpacity onPress={() => setIsMonthModalOpen(false)}>
-                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>X</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={styles.modalOptionsList}>
@@ -367,7 +367,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
                         >
                           {opt.label}
                         </Text>
-                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                        {isSelected && <Text style={styles.modalOptionCheck}>[Selected]</Text>}
                       </TouchableOpacity>
                     );
                   })}
@@ -394,7 +394,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Filter by Day Type</Text>
                   <TouchableOpacity onPress={() => setIsTypeModalOpen(false)}>
-                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>X</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={styles.modalOptionsList}>
@@ -423,7 +423,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
                         >
                           {opt.label}
                         </Text>
-                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                        {isSelected && <Text style={styles.modalOptionCheck}>[Selected]</Text>}
                       </TouchableOpacity>
                     );
                   })}

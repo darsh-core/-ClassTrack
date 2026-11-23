@@ -90,7 +90,7 @@ export default function MarksheetScreen({ onBack }: MarksheetScreenProps) {
 
       {/* Principal Signature & Verification */}
       <View style={styles.footerNote}>
-        <Text style={styles.verifiedBadge}>✓ Digitally Verified & Authenticated</Text>
+        <Text style={styles.verifiedBadge}>Digitally Verified & Authenticated</Text>
         <Text style={styles.verifiedSub}>ViviDarsh Public School • Academic Year 2026-2027</Text>
       </View>
     </ScrollView>

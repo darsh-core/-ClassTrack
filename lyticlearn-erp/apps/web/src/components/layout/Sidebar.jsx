@@ -128,7 +128,7 @@ export default function Sidebar({ isOpen, onClose }) {
   }
 
   return (
-    <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
+    <aside className={`sidebar ${isOpen ? 'open' : ''}`} style={{ backgroundColor: '#003566' }}>
       <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px 20px' }}>
         <img
           src={skctLogo}

@@ -255,7 +255,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
               <Text style={[styles.subName, { color: themeColors.textPrimary }]}>{sub.name}</Text>
               <View style={styles.subBottom}>
                 <Text style={[styles.creditText, { color: themeColors.textSecondary }]}>{sub.credits} Credits</Text>
-                <Text style={styles.passText}>✓ {sub.status}</Text>
+                <Text style={styles.passText}>{sub.status}</Text>
               </View>
             </View>
           ))}
@@ -300,7 +300,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
           onPress={handleExportCSV}
           activeOpacity={0.8}
         >
-          <Text style={styles.exportBtnText}>⬇️ Export CSV</Text>
+          <Text style={styles.exportBtnText}>Export CSV</Text>
         </TouchableOpacity>
       </View>
 
@@ -340,7 +340,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
       {/* Functional Real-Time Search Bar */}
       <View style={styles.searchWrapper}>
         <View style={[styles.searchBox, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={[styles.searchIcon, { color: themeColors.textMuted }]}>Search:</Text>
           <TextInput
             style={[styles.searchInput, { color: themeColors.textPrimary }]}
             placeholder="Search student by name, reg no (727824TUIT...), or roll..."
@@ -350,7 +350,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Text style={styles.clearIcon}>✕</Text>
+              <Text style={styles.clearIcon}>X</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -373,7 +373,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
         </View>
       ) : filteredStudents.length === 0 ? (
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyIcon}>📋</Text>
+          <Text style={[styles.emptyIcon, { fontSize: 16, fontWeight: "800", color: themeColors.primary }]}>[Results]</Text>
           <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No student results found</Text>
           <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
             Try clearing your search query or selecting a different class section.
@@ -440,7 +440,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                     <Text style={styles.distinctionText}>⭐ {scores.grade}</Text>
                   </View>
                   <View style={styles.passBadge}>
-                    <Text style={styles.passBadgeText}>✓ PASS</Text>
+                    <Text style={styles.passBadgeText}>PASS</Text>
                   </View>
                 </View>
               </View>
@@ -458,7 +458,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Choose Class / Section</Text>
                   <TouchableOpacity onPress={() => setClassDropdownOpen(false)}>
-                    <Text style={styles.modalClose}>✕</Text>
+                    <Text style={styles.modalClose}>X</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -480,7 +480,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                       <Text style={[styles.modalOptionText, { color: isSelected ? colors.primary : themeColors.textPrimary, fontWeight: isSelected ? '800' : '600' }]}>
                         {opt.label}
                       </Text>
-                      {isSelected ? <Text style={styles.checkIcon}>✓</Text> : null}
+                      {isSelected ? <Text style={styles.checkIcon}>[Selected]</Text> : null}
                     </TouchableOpacity>
                   );
                 })}
@@ -499,7 +499,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                 <View style={styles.modalHeader}>
                   <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Choose Examination Term</Text>
                   <TouchableOpacity onPress={() => setExamDropdownOpen(false)}>
-                    <Text style={styles.modalClose}>✕</Text>
+                    <Text style={styles.modalClose}>X</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -521,7 +521,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                       <Text style={[styles.modalOptionText, { color: isSelected ? colors.primary : themeColors.textPrimary, fontWeight: isSelected ? '800' : '600' }]}>
                         {opt.label}
                       </Text>
-                      {isSelected ? <Text style={styles.checkIcon}>✓</Text> : null}
+                      {isSelected ? <Text style={styles.checkIcon}>[Selected]</Text> : null}
                     </TouchableOpacity>
                   );
                 })}

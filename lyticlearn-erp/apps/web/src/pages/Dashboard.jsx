@@ -656,15 +656,15 @@ export default function Dashboard() {
                             <tr
                               key={sem.code}
                               style={{
-                                borderBottom: idx === semesterHistory.length - 1 ? 'none' : '1px solid #F1F5F9',
-                                backgroundColor: sem.isCurrent ? '#F5F3FF' : idx % 2 === 0 ? '#FFFFFF' : '#FAFAFA',
+                                borderBottom: idx === semesterHistory.length - 1 ? 'none' : '1px solid var(--border-color)',
+                                backgroundColor: sem.isCurrent ? 'rgba(124, 58, 237, 0.15)' : idx % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-subtle)',
                                 transition: 'background 0.15s ease'
                               }}
                             >
                               <td style={{ padding: '10px 10px', fontWeight: '800', color: sem.isCurrent ? 'var(--brand-l20)' : 'var(--text-primary)', whiteSpace: 'nowrap' }}>
                                 {sem.semester}
                                 {sem.isCurrent && (
-                                  <span style={{ marginLeft: 5, fontSize: '9px', backgroundColor: '#EDE9FE', color: '#6D28D9', padding: '1px 4px', borderRadius: '4px', fontWeight: '800' }}>
+                                  <span style={{ marginLeft: 5, fontSize: '9px', backgroundColor: 'rgba(124, 58, 237, 0.2)', color: '#A78BFA', padding: '1px 4px', borderRadius: '4px', fontWeight: '800' }}>
                                     CURRENT
                                   </span>
                                 )}
@@ -765,8 +765,8 @@ export default function Dashboard() {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          borderBottom: idx === data.todaySchedule.periods.length - 1 ? 'none' : '1px solid #F1F5F9',
-                          backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC'
+                          borderBottom: idx === data.todaySchedule.periods.length - 1 ? 'none' : '1px solid var(--border-color)',
+                          backgroundColor: idx % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-subtle)'
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -774,8 +774,8 @@ export default function Dashboard() {
                             width: 36,
                             height: 36,
                             borderRadius: '8px',
-                            backgroundColor: '#EFF6FF',
-                            color: '#1D4ED8',
+                            backgroundColor: 'rgba(0, 106, 204, 0.15)',
+                            color: 'var(--brand-l20)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -843,9 +843,9 @@ export default function Dashboard() {
 
                   {/* Summary Metric Pills */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: '180px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F0FDF4', border: '1px solid #DCFCE7' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#166534' }}>Attended</span>
-                      <strong style={{ fontSize: '13px', color: '#166534' }}>{metrics?.presentCount ?? 149} hrs</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(22, 163, 74, 0.15)', border: '1px solid rgba(22, 163, 74, 0.3)' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#22C55E' }}>Attended</span>
+                      <strong style={{ fontSize: '13px', color: '#22C55E' }}>{metrics?.presentCount ?? 149} hrs</strong>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)' }}>

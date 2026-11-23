@@ -168,7 +168,7 @@ export default function AnnouncementsScreen() {
       setPostModalOpen(false);
       setPostTitle('');
       setPostMessage('');
-      setSuccessBanner('✓ Announcement published successfully to ' + (targetType === 'SECTION' ? 'Section E' : 'Department & Students') + '.');
+      setSuccessBanner('Announcement published successfully to ' + (targetType === 'SECTION' ? 'Section E' : 'Department & Students') + '.');
       setTimeout(() => setSuccessBanner(''), 5000);
     } catch (err: any) {
       Alert.alert('Error', err.message || 'Failed to post announcement.');
@@ -250,9 +250,9 @@ export default function AnnouncementsScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsScroll}>
           {[
             { key: 'ALL', label: 'All Notices' },
-            { key: 'HOD', label: '📢 From HOD (Dr. M. Sangeetha)' },
-            { key: 'ADMIN', label: '🏛️ Institutional Admin' },
-            { key: 'MY_POSTS', label: '✍️ My Posted Notices' },
+            { key: 'HOD', label: 'From HOD (Dr. M. Sangeetha)' },
+            { key: 'ADMIN', label: 'Institutional Admin' },
+            { key: 'MY_POSTS', label: 'My Posted Notices' },
           ].map((tab) => {
             const isSelected = activeTab === tab.key;
             return (
@@ -288,7 +288,7 @@ export default function AnnouncementsScreen() {
       {/* Functional Real-Time Search Bar */}
       <View style={styles.searchSection}>
         <View style={[styles.searchBox, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={[styles.searchIcon, { color: themeColors.textMuted }]}>Search:</Text>
           <TextInput
             style={[styles.searchInput, { color: themeColors.textPrimary }]}
             placeholder="Search circulars by title, keyword, or sender..."
@@ -298,7 +298,7 @@ export default function AnnouncementsScreen() {
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Text style={styles.clearIcon}>✕</Text>
+              <Text style={styles.clearIcon}>X</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -319,7 +319,7 @@ export default function AnnouncementsScreen() {
         </View>
       ) : filteredAnnouncements.length === 0 ? (
         <View style={styles.centerContainer}>
-          <Text style={styles.emptyEmoji}>📢</Text>
+          <Text style={[styles.emptyEmoji, { color: themeColors.primary, fontSize: 18, fontWeight: '800' }]}>[Notice Board]</Text>
           <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No announcements found</Text>
           <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
             No notice matches the selected filter or search keyword.
@@ -379,12 +379,12 @@ export default function AnnouncementsScreen() {
                 <View style={styles.pillRow}>
                   <View style={styles.scopePill}>
                     <Text style={styles.scopePillText}>
-                      🎯 {item.target_type === 'SECTION' ? 'Section E' : item.target_type === 'DEPARTMENT' ? 'Department' : 'Campus Wide'}
+                      Target: {item.target_type === 'SECTION' ? 'Section E' : item.target_type === 'DEPARTMENT' ? 'Department' : 'Campus Wide'}
                     </Text>
                   </View>
                   {item.category && (
                     <View style={styles.categoryPill}>
-                      <Text style={styles.categoryPillText}>📁 {item.category}</Text>
+                      <Text style={styles.categoryPillText}>{item.category}</Text>
                     </View>
                   )}
                   <Text style={[styles.dateText, { color: themeColors.textMuted }]}>
@@ -418,7 +418,7 @@ export default function AnnouncementsScreen() {
                     {isHod ? 'Broadcast HOD Circular' : 'Post Faculty Announcement'}
                   </Text>
                   <TouchableOpacity onPress={() => setPostModalOpen(false)}>
-                    <Text style={styles.modalClose}>✕</Text>
+                    <Text style={styles.modalClose}>X</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -508,7 +508,7 @@ export default function AnnouncementsScreen() {
                   {submitting ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.publishBtnText}>📢 Publish Announcement</Text>
+                    <Text style={styles.publishBtnText}>Publish Announcement</Text>
                   )}
                 </TouchableOpacity>
               </View>

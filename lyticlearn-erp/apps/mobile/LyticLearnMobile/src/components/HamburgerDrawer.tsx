@@ -321,7 +321,7 @@ export default function HamburgerDrawer({
                 activeOpacity={0.7}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
-                <Text style={styles.closeBtnText}>✕</Text>
+                <Text style={styles.closeBtnText}>X</Text>
               </TouchableOpacity>
             </View>
 
@@ -367,7 +367,9 @@ export default function HamburgerDrawer({
                 onPress={toggleTheme}
                 activeOpacity={0.7}
               >
-                <Text style={styles.themeToggleIcon}>{isDark ? '☀️' : '🌙'}</Text>
+                <Text style={[styles.themeToggleText, { color: themeColors.primary, fontWeight: '800', marginRight: 6 }]}>
+                  {isDark ? '[LIGHT]' : '[DARK]'}
+                </Text>
                 <Text style={[styles.themeToggleText, { color: themeColors.textPrimary }]}>
                   {isDark ? 'Light Theme' : 'Dark Theme'}
                 </Text>

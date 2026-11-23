@@ -1000,27 +1000,27 @@ export default function Attendance() {
               <div style={{
                 padding: '12px 14px',
                 borderRadius: '12px',
-                backgroundColor: '#EEF2FF',
-                border: '1.5px solid #C7D2FE',
+                backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                border: '1.5px solid rgba(99, 102, 241, 0.3)',
                 marginBottom: '12px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center'
               }}>
                 <div>
-                  <div style={{ fontSize: '11px', color: '#3730A3', fontWeight: '800', letterSpacing: '0.4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <span>🏛️</span> TOTAL WORKING DAYS
+                  <div style={{ fontSize: '11px', color: '#A5B4FC', fontWeight: '800', letterSpacing: '0.4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    TOTAL WORKING DAYS
                   </div>
-                  <div style={{ fontSize: '11.5px', color: '#4F46E5', fontWeight: '600', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px' }}>
                     SKCT Academic Calendar
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '22px', fontWeight: '900', color: '#1E1B4B', lineHeight: 1 }}>
+                  <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--text-primary)', lineHeight: 1 }}>
                     {totalWorkingDays} Days
                   </div>
                   {monthCalDays.filter(c => c.isWorkingDay).length > 0 && (
-                    <div style={{ fontSize: '10.5px', color: '#4338CA', fontWeight: '700', marginTop: '3px' }}>
+                    <div style={{ fontSize: '10.5px', color: '#818CF8', fontWeight: '700', marginTop: '3px' }}>
                       {monthCalDays.filter(c => c.isWorkingDay)[0]?.workingDayCount} – {monthCalDays.filter(c => c.isWorkingDay).slice(-1)[0]?.workingDayCount}
                     </div>
                   )}
@@ -1028,21 +1028,21 @@ export default function Attendance() {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F0FDF4', border: '1px solid #DCFCE7' }}>
-                  <div style={{ fontSize: '11px', color: '#166534', fontWeight: '700' }}>PRESENT</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#16A34A', marginTop: '2px' }}>{mPresent} Days</div>
+                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(22, 163, 74, 0.15)', border: '1px solid rgba(22, 163, 74, 0.3)' }}>
+                  <div style={{ fontSize: '11px', color: '#22C55E', fontWeight: '700' }}>PRESENT</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#22C55E', marginTop: '2px' }}>{mPresent} Days</div>
                 </div>
-                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FEE2E2' }}>
-                  <div style={{ fontSize: '11px', color: '#991B1B', fontWeight: '700' }}>ABSENT</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#DC2626', marginTop: '2px' }}>{mAbsent} Days</div>
+                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(220, 38, 38, 0.15)', border: '1px solid rgba(220, 38, 38, 0.3)' }}>
+                  <div style={{ fontSize: '11px', color: '#F87171', fontWeight: '700' }}>ABSENT</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#EF4444', marginTop: '2px' }}>{mAbsent} Days</div>
                 </div>
-                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#FEF9C3', border: '1px solid #FEF08A' }}>
-                  <div style={{ fontSize: '11px', color: '#854D0E', fontWeight: '700' }}>HOLIDAYS</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#CA8A04', marginTop: '2px' }}>{mHolidays} Days</div>
+                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                  <div style={{ fontSize: '11px', color: '#FBBF24', fontWeight: '700' }}>HOLIDAYS</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#F59E0B', marginTop: '2px' }}>{mHolidays} Days</div>
                 </div>
-                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#F0F9FF', border: '1px solid #BAE6FD' }}>
-                  <div style={{ fontSize: '11px', color: '#0369A1', fontWeight: '700' }}>MONTH RATE</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#0284C7', marginTop: '2px' }}>{mRate}%</div>
+                <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(0, 106, 204, 0.15)', border: '1px solid rgba(0, 106, 204, 0.3)' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--brand-l20)', fontWeight: '700' }}>MONTH RATE</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--brand-l20)', marginTop: '2px' }}>{mRate}%</div>
                 </div>
               </div>
             </div>
@@ -1671,8 +1671,8 @@ export default function Attendance() {
                               onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.father_phone }))}
                               style={{
                                 border: '1px solid',
-                                borderColor: activePhone === s.father_phone ? '#3b82f6' : '#cbd5e1',
-                                background: activePhone === s.father_phone ? '#eff6ff' : '#ffffff',
+                                borderColor: activePhone === s.father_phone ? '#3b82f6' : 'var(--border-color)',
+                                background: activePhone === s.father_phone ? 'rgba(59, 130, 246, 0.15)' : 'var(--bg-card)',
                                 color: activePhone === s.father_phone ? 'var(--brand-l20)' : 'var(--text-muted)',
                                 borderRadius: 5,
                                 padding: '2px 8px',
@@ -1690,8 +1690,8 @@ export default function Attendance() {
                               onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.mother_phone }))}
                               style={{
                                 border: '1px solid',
-                                borderColor: activePhone === s.mother_phone ? '#ec4899' : '#cbd5e1',
-                                background: activePhone === s.mother_phone ? '#fdf2f8' : '#ffffff',
+                                borderColor: activePhone === s.mother_phone ? '#ec4899' : 'var(--border-color)',
+                                background: activePhone === s.mother_phone ? 'rgba(236, 72, 153, 0.15)' : 'var(--bg-card)',
                                 color: activePhone === s.mother_phone ? '#EC4899' : 'var(--text-muted)',
                                 borderRadius: 5,
                                 padding: '2px 8px',
@@ -1711,8 +1711,8 @@ export default function Attendance() {
                                 onClick={() => setTargetPhones((prev) => ({ ...prev, [s.id]: s.emergency_contact }))}
                                 style={{
                                   border: '1px solid',
-                                  borderColor: activePhone === s.emergency_contact ? '#f97316' : '#cbd5e1',
-                                  background: activePhone === s.emergency_contact ? '#fff7ed' : '#ffffff',
+                                  borderColor: activePhone === s.emergency_contact ? '#f97316' : 'var(--border-color)',
+                                  background: activePhone === s.emergency_contact ? 'rgba(249, 115, 22, 0.15)' : 'var(--bg-card)',
                                   color: activePhone === s.emergency_contact ? '#F97316' : 'var(--text-muted)',
                                   borderRadius: 5,
                                   padding: '2px 8px',

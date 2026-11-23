@@ -76,7 +76,7 @@ export default function EventsScreen({ onBack }: EventsScreenProps) {
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryText}>{ev.category}</Text>
               </View>
-              <Text style={styles.eventDate}>📅 {ev.date}</Text>
+              <Text style={styles.eventDate}>Date: {ev.date}</Text>
             </View>
 
             <Text style={styles.eventTitle}>{ev.title}</Text>
@@ -84,7 +84,7 @@ export default function EventsScreen({ onBack }: EventsScreenProps) {
 
             <View style={styles.metaRow}>
               <Text style={styles.metaItem}>⏰ {ev.time}</Text>
-              <Text style={styles.metaItem}>📍 {ev.venue}</Text>
+              <Text style={styles.metaItem}>Venue: {ev.venue}</Text>
             </View>
           </View>
         ))}

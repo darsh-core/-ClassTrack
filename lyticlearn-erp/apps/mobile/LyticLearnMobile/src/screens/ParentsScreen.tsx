@@ -252,7 +252,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
     return (
       <View style={[styles.container, styles.restrictedContainer, { backgroundColor: themeColors.bgLight }]}>
         <View style={[styles.restrictedCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <Text style={styles.restrictedIcon}>🛡️</Text>
+          <Text style={[styles.restrictedIcon, { fontSize: 16, fontWeight: "800", color: "#D97706" }]}>[TUTOR ONLY]</Text>
           <Text style={[styles.restrictedTitle, { color: themeColors.textPrimary }]}>
             Tutor-Restricted Directory Access
           </Text>
@@ -292,7 +292,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
       {/* Search Bar */}
       <View style={styles.searchSection}>
         <View style={[styles.searchBox, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={[styles.searchIcon, { color: themeColors.textMuted }]}>Search:</Text>
           <TextInput
             style={[styles.searchInput, { color: themeColors.textPrimary }]}
             placeholder="Search student, parent name, or contact number..."
@@ -302,7 +302,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Text style={styles.clearIcon}>✕</Text>
+              <Text style={styles.clearIcon}>X</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -325,7 +325,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
         </View>
       ) : filteredParents.length === 0 ? (
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyIcon}>👨‍👩‍👧</Text>
+          <Text style={[styles.emptyIcon, { fontSize: 16, fontWeight: "800", color: themeColors.primary }]}>[Directory]</Text>
           <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No parent records found</Text>
           <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
             No parent matches your search query in Section E.
@@ -372,7 +372,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
                     activeOpacity={0.7}
                   >
                     <Text style={[styles.contactPillText, { color: colors.primary }]}>
-                      📞 Father: {item.father_phone}
+                      Father: {item.father_phone}
                     </Text>
                   </TouchableOpacity>
                 ) : null}
@@ -385,7 +385,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
                     activeOpacity={0.7}
                   >
                     <Text style={[styles.contactPillText, { color: '#EC4899' }]}>
-                      📞 Mother: {item.mother_phone}
+                      Mother: {item.mother_phone}
                     </Text>
                   </TouchableOpacity>
                 ) : null}
@@ -398,7 +398,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
                     activeOpacity={0.7}
                   >
                     <Text style={[styles.emailPillText, { color: themeColors.textSecondary }]} numberOfLines={1}>
-                      ✉️ {item.father_email}
+                      {item.father_email}
                     </Text>
                   </TouchableOpacity>
                 ) : null}
@@ -407,7 +407,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
               {/* Address */}
               <View style={styles.addressRow}>
                 <Text style={[styles.addressText, { color: themeColors.textMuted }]}>
-                  📍 {item.address || 'Coimbatore, Tamil Nadu'}
+                  Address: {item.address || 'Coimbatore, Tamil Nadu'}
                 </Text>
               </View>
             </View>

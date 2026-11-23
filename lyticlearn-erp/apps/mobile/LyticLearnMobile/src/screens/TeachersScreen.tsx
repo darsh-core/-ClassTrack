@@ -99,10 +99,10 @@ export default function TeachersScreen() {
 
                   <View style={styles.contactRow}>
                     <Text style={[styles.contactItem, { color: themeColors.textSecondary }]} >
-                      ✉️ {item.email}
+                      Email: {item.email}
                     </Text>
                     {item.phone && (
-                      <Text style={[styles.contactItem, { color: themeColors.textSecondary }]}>📞 {item.phone}</Text>
+                      <Text style={[styles.contactItem, { color: themeColors.textSecondary }]}>Phone: {item.phone}</Text>
                     )}
                   </View>
                 </View>
@@ -111,7 +111,7 @@ export default function TeachersScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyEmoji}>👩‍🏫</Text>
+              <Text style={[styles.emptyEmoji, { fontSize: 16, fontWeight: "800", color: themeColors.primary }]}>[Faculty]</Text>
               <Text style={styles.emptyTitle}>No faculty members found</Text>
               <Text style={styles.emptySub}>Staff assignments will be listed here</Text>
             </View>

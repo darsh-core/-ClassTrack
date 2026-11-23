@@ -195,7 +195,7 @@ export default function TimetableScreen() {
                   { color: scheduleType === 'MY_FACULTY' ? '#FFFFFF' : themeColors.textSecondary },
                 ]}
               >
-                👤 My Faculty Schedule
+                My Faculty Schedule
               </Text>
             </TouchableOpacity>
 
@@ -213,7 +213,7 @@ export default function TimetableScreen() {
                   { color: scheduleType === 'CLASS_TIMETABLE' ? '#FFFFFF' : themeColors.textSecondary },
                 ]}
               >
-                🎓 Class Timetable ({tutoredSectionName})
+                Class Timetable ({tutoredSectionName})
               </Text>
             </TouchableOpacity>
           </View>
@@ -238,7 +238,7 @@ export default function TimetableScreen() {
               Active Day Order View
             </Text>
             <Text style={[styles.dropdownMainValue, { color: colors.primary }]}>
-              📅 Day Order {selectedDayOrder} • {currentDayOrderObj.weekday} ({selectedDate})
+              Day Order {selectedDayOrder} • {currentDayOrderObj.weekday} ({selectedDate})
             </Text>
           </View>
           <View style={styles.dropdownBadge}>
@@ -327,7 +327,7 @@ export default function TimetableScreen() {
                   </Text>
                   <Text style={[styles.metaDot, { color: themeColors.textSecondary }]}>•</Text>
                   <Text style={[styles.roomName, { color: themeColors.textSecondary }]}>
-                    📍 {item.room_name || 'IT-LH-301'}
+                    Room: {item.room_name || 'IT-LH-301'}
                   </Text>
                   {item.section_name && (
                     <>
@@ -357,7 +357,7 @@ export default function TimetableScreen() {
                 {/* Attendance Status & Action */}
                 <View style={[styles.periodCardFooter, { borderTopColor: themeColors.borderLight || themeColors.border }]}>
                   <View style={styles.attendanceStatusRow}>
-                    <Text style={styles.statusIndicatorDot}>🟢</Text>
+                    <View style={styles.statusIndicatorDot} />
                     <View>
                       <Text style={styles.statusMarkedText}>
                         Marked ({pct}%)
@@ -383,7 +383,7 @@ export default function TimetableScreen() {
           }}
           ListEmptyComponent={
             <View style={[styles.emptyBox, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-              <Text style={styles.emptyEmoji}>☕</Text>
+              <Text style={[styles.emptyEmoji, { fontSize: 16, fontWeight: "800", color: themeColors.primary }]}>[Break]</Text>
               <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>
                 {scheduleType === 'MY_FACULTY' ? 'No Teaching Periods Scheduled' : 'No Classes Scheduled'}
               </Text>
@@ -420,7 +420,7 @@ export default function TimetableScreen() {
                     </Text>
                   </View>
                   <TouchableOpacity onPress={() => setIsDayOrderModalOpen(false)}>
-                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>X</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -456,7 +456,7 @@ export default function TimetableScreen() {
                             {opt.weekday} • Working Day {opt.count} ({opt.date})
                           </Text>
                         </View>
-                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                        {isSelected && <Text style={styles.modalOptionCheck}>[Selected]</Text>}
                       </TouchableOpacity>
                     );
                   })}
@@ -778,7 +778,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   statusIndicatorDot: {
-    fontSize: 11,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#22C55E',
   },
   statusMarkedText: {
     fontFamily: 'PlusJakartaSans-Bold',

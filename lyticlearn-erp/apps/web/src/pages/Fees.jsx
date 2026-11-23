@@ -505,8 +505,8 @@ export default function Fees() {
                           style={{
                             padding: '12px 8px',
                             borderRadius: '10px',
-                            border: selected ? '2px solid #2563EB' : '1px solid #CBD5E1',
-                            backgroundColor: selected ? '#EFF6FF' : '#FFFFFF',
+                            border: selected ? '2px solid var(--brand-d20)' : '1px solid var(--border-color)',
+                            backgroundColor: selected ? 'rgba(0, 106, 204, 0.15)' : 'var(--bg-card)',
                             color: selected ? 'var(--brand-l20)' : 'var(--text-muted)',
                             cursor: 'pointer',
                             display: 'flex',

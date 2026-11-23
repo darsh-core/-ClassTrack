@@ -82,7 +82,7 @@ export default function HomeworkScreen() {
 
               <View style={styles.cardFooter}>
                 <Text style={styles.footerClass}>
-                  🏫 {item.class_name} • {item.section_name}
+                  Class: {item.class_name} • {item.section_name}
                 </Text>
                 <Text style={styles.footerTeacher}>
                   By {item.teacher_name || 'Faculty Staff'}
@@ -92,7 +92,7 @@ export default function HomeworkScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyEmoji}>🎉</Text>
+              <Text style={[styles.emptyEmoji, { fontSize: 16, fontWeight: "800", color: "#2563EB" }]}>[All Clear]</Text>
               <Text style={styles.emptyTitle}>All Caught Up!</Text>
               <Text style={styles.emptySub}>No pending assignments right now</Text>
             </View>

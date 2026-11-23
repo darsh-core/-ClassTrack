@@ -337,7 +337,7 @@ export default function DashboardScreen({
 
       {error ? (
         <View style={styles.errorBox}>
-          <Text style={styles.errorText}>⚠️ {error}</Text>
+          <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity style={styles.retryBtn} onPress={loadData}>
             <Text style={styles.retryBtnText}>Retry</Text>
           </TouchableOpacity>
@@ -496,7 +496,7 @@ export default function DashboardScreen({
           {/* Department Circulars & Announcements */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
             <View style={styles.cardHeaderWithLink}>
-              <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>📢 Announcements & Circulars</Text>
+              <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Announcements & Circulars</Text>
               <TouchableOpacity onPress={() => onNavigate && onNavigate('announcements')}>
                 <Text style={[styles.linkText, { color: colors.primary }]}>View Board ›</Text>
               </TouchableOpacity>
@@ -540,7 +540,7 @@ export default function DashboardScreen({
                 style={[styles.teacherBtnPrimary, { backgroundColor: colors.primary }]}
                 onPress={() => onNavigate && onNavigate('attendance')}
               >
-                <Text style={styles.teacherBtnPrimaryText}>✓ Mark Attendance</Text>
+                <Text style={styles.teacherBtnPrimaryText}>Mark Attendance</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -665,7 +665,7 @@ export default function DashboardScreen({
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Fee Balance</Text>
               <Text style={[styles.kpiValue, { color: '#0D9488' }]}>₹0 Due</Text>
-              <Text style={[styles.kpiSub, { color: '#16A34A', fontWeight: '700' }]}>Paid in Full ✓</Text>
+              <Text style={[styles.kpiSub, { color: '#16A34A', fontWeight: '700' }]}>Paid in Full</Text>
             </View>
           </View>
 
@@ -690,7 +690,7 @@ export default function DashboardScreen({
 
           {/* Subject-Wise Attendance Breakdown */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
-            <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>📊 Subject-Wise Attendance Status</Text>
+            <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Subject-Wise Attendance Status</Text>
             {subjectAttendance.map((sub: any) => {
               const isEligible = sub.percentage >= 75;
               return (

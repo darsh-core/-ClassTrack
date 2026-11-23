@@ -195,7 +195,7 @@ export default function StudentsScreen() {
       {/* Search Header */}
       <View style={styles.searchHeader}>
         <View style={[styles.searchBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={[styles.searchIcon, { color: colors.textSecondary }]}>Search:</Text>
           <TextInput
             style={[styles.searchInput, { color: colors.textPrimary }]}
             placeholder="Search students, roll no, or admission..."
@@ -205,7 +205,7 @@ export default function StudentsScreen() {
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Text style={styles.clearBtn}>✕</Text>
+              <Text style={styles.clearBtn}>X</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -345,7 +345,7 @@ export default function StudentsScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyEmoji}>🔍</Text>
+              <Text style={[styles.emptyEmoji, { fontSize: 16, fontWeight: "800", color: colors.primary }]}>[Students]</Text>
               <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No students found</Text>
               <Text style={[styles.emptySub, { color: colors.textSecondary }]}>
                 {selectedFilter !== 'ALL'
@@ -386,7 +386,7 @@ export default function StudentsScreen() {
                     setSelectedStudentDetail(null);
                   }}
                 >
-                  <Text style={[styles.closeBtnText, { color: colors.textSecondary }]}>✕</Text>
+                  <Text style={[styles.closeBtnText, { color: colors.textSecondary }]}>X</Text>
                 </TouchableOpacity>
               </View>
 
@@ -537,7 +537,7 @@ export default function StudentsScreen() {
                                 style={[styles.parentBtn, { borderColor: colors.border, backgroundColor: isDark ? '#334155' : '#FFFFFF' }]}
                                 onPress={() => Linking.openURL(`tel:${p.phone}`)}
                               >
-                                <Text style={[styles.parentBtnText, { color: colors.primary }]}>📞 Call ({p.phone})</Text>
+                                <Text style={[styles.parentBtnText, { color: colors.primary }]}>Call ({p.phone})</Text>
                               </TouchableOpacity>
                             ) : null}
                             {p.email ? (
@@ -545,7 +545,7 @@ export default function StudentsScreen() {
                                 style={[styles.parentBtn, { borderColor: colors.border, backgroundColor: isDark ? '#334155' : '#FFFFFF' }]}
                                 onPress={() => Linking.openURL(`mailto:${p.email}`)}
                               >
-                                <Text style={[styles.parentBtnText, { color: colors.textPrimary }]}>✉️ Email</Text>
+                                <Text style={[styles.parentBtnText, { color: colors.textPrimary }]}>Email</Text>
                               </TouchableOpacity>
                             ) : null}
                           </View>
