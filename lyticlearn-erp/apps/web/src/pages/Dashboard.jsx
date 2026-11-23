@@ -379,15 +379,15 @@ export default function Dashboard() {
                   </div>
 
                   {/* Highest SGPA */}
-                  <div style={{ padding: '16px 18px', borderRadius: '14px', backgroundColor: '#FFFBEB', border: '1.5px solid #FDE68A' }}>
-                    <div style={{ fontSize: '11px', color: '#92400E', fontWeight: '800', letterSpacing: '0.4px', textTransform: 'uppercase' }}>
+                  <div style={{ padding: '16px 18px', borderRadius: '14px', backgroundColor: 'var(--status-warning-bg)', border: '1.5px solid var(--status-warning-border)' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--status-warning-text)', fontWeight: '800', letterSpacing: '0.4px', textTransform: 'uppercase' }}>
                       PEAK PERFORMANCE
                     </div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginTop: '6px' }}>
-                      <span style={{ fontSize: '30px', fontWeight: '900', color: '#B45309', lineHeight: 1 }}>{highestSgpa.toFixed(2)}</span>
-                      <span style={{ fontSize: '13px', color: '#FBBF24', fontWeight: '700' }}>SGPA</span>
+                      <span style={{ fontSize: '30px', fontWeight: '900', color: 'var(--status-warning-text)', lineHeight: 1 }}>{highestSgpa.toFixed(2)}</span>
+                      <span style={{ fontSize: '13px', color: 'var(--status-warning-text)', fontWeight: '700' }}>SGPA</span>
                     </div>
-                    <div style={{ fontSize: '11.5px', color: '#D97706', fontWeight: '600', marginTop: '4px' }}>
+                    <div style={{ fontSize: '11.5px', color: 'var(--status-warning-text)', fontWeight: '600', marginTop: '4px' }}>
                       Semester IV (Even 2026)
                     </div>
                   </div>
@@ -848,14 +848,14 @@ export default function Dashboard() {
                       <strong style={{ fontSize: '13px', color: '#166534' }}>{metrics?.presentCount ?? 149} hrs</strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FEE2E2' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#991B1B' }}>Absent</span>
-                      <strong style={{ fontSize: '13px', color: '#991B1B' }}>{metrics?.absentCount ?? 6} hrs</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--status-danger-text)' }}>Absent</span>
+                      <strong style={{ fontSize: '13px', color: 'var(--status-danger-text)' }}>{metrics?.absentCount ?? 6} hrs</strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: '#FFFBEB', border: '1px solid #FEF3C7' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#92400E' }}>Late</span>
-                      <strong style={{ fontSize: '13px', color: '#92400E' }}>{metrics?.lateCount ?? 8} hrs</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'var(--status-warning-bg)', border: '1px solid var(--status-warning-border)' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--status-warning-text)' }}>Late</span>
+                      <strong style={{ fontSize: '13px', color: 'var(--status-warning-text)' }}>{metrics?.lateCount ?? 8} hrs</strong>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
@@ -921,7 +921,7 @@ export default function Dashboard() {
                       <tr key={idx}>
                         <td>
                           <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>{s.subject_code}</div>
-                          <div style={{ fontSize: '11px', color: '#64748B' }}>{s.subject_name?.slice(0, 26)}...</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.subject_name}</div>
                         </td>
                         <td>{s.present} / {s.total} hrs</td>
                         <td>

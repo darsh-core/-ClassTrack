@@ -1211,7 +1211,7 @@ export default function Attendance() {
                 <option value="ALL">All Subjects</option>
                 {subjectWise.map((s) => (
                   <option key={s.subject_code} value={s.subject_code}>
-                    {s.subject_code} - {s.subject_name.slice(0, 20)}
+                    {s.subject_code} - {s.subject_name}
                   </option>
                 ))}
               </select>
@@ -1518,8 +1518,8 @@ export default function Attendance() {
               <div
                 style={{
                   margin: 16,
-                  background: '#fffaf5',
-                  border: '1px solid #fed7aa',
+                  background: 'var(--status-warning-bg)',
+                  border: '1px solid var(--status-warning-border)',
                   borderRadius: 10,
                   padding: 16,
                 }}
@@ -1531,8 +1531,8 @@ export default function Attendance() {
                         width: 32,
                         height: 32,
                         borderRadius: '50%',
-                        background: '#ffedd5',
-                        color: '#ea580c',
+                        background: 'rgba(234, 88, 12, 0.2)',
+                        color: 'var(--status-warning-text)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -1541,10 +1541,10 @@ export default function Attendance() {
                       <Send size={17} />
                     </div>
                     <div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#9a3412' }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--status-warning-text)' }}>
                         Absentee Parent Message Dispatch ({absentList.length} Absent)
                       </div>
-                      <div style={{ fontSize: 12, color: '#7c2d12' }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                         General Option: Click <strong>Send Msg</strong> to instantly dispatch message to any Android or iOS phone number.
                       </div>
                     </div>

@@ -9,12 +9,14 @@ import {
   Alert,
 } from 'react-native';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 interface LeaveScreenProps {
   onBack?: () => void;
 }
 
 export default function LeaveScreen({ onBack }: LeaveScreenProps) {
+  const { isDark, colors: themeColors } = useTheme();
   const [leaveType, setLeaveType] = useState('Sick Leave');
   const [startDate, setStartDate] = useState('2026-10-25');
   const [endDate, setEndDate] = useState('2026-10-26');
@@ -57,11 +59,11 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
       {/* Student Banner */}
-      <View style={styles.headerCard}>
-        <Text style={styles.headerTitle}>Leave Intimation & Requests</Text>
-        <Text style={styles.headerSub}>Submit leave application for Darshini B (Class 10 - A)</Text>
+      <View style={[styles.headerCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+        <Text style={[styles.headerTitle, { color: themeColors.textPrimary }]}>Leave Intimation & Requests</Text>
+        <Text style={[styles.headerSub, { color: themeColors.textSecondary }]}>Submit leave application for Darshini B (Class 10 - A)</Text>
       </View>
 
       {submitted && (
@@ -71,10 +73,10 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
       )}
 
       {/* New Application Form */}
-      <View style={styles.formCard}>
-        <Text style={styles.sectionTitle}>Apply for Leave</Text>
+      <View style={[styles.formCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+        <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Apply for Leave</Text>
 
-        <Text style={styles.label}>Leave Type</Text>
+        <Text style={[styles.label, { color: themeColors.textSecondary }]}>Leave Type</Text>
         <View style={styles.chipRow}>
           {['Sick Leave', 'Casual Leave', 'Family Event', 'Emergency'].map((type) => (
             <TouchableOpacity
@@ -91,7 +93,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
 
         <View style={styles.dateRow}>
           <View style={styles.dateField}>
-            <Text style={styles.label}>From Date</Text>
+            <Text style={[styles.label, { color: themeColors.textSecondary }]}>From Date</Text>
             <TextInput
               style={styles.input}
               value={startDate}
@@ -101,7 +103,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
             />
           </View>
           <View style={styles.dateField}>
-            <Text style={styles.label}>To Date</Text>
+            <Text style={[styles.label, { color: themeColors.textSecondary }]}>To Date</Text>
             <TextInput
               style={styles.input}
               value={endDate}
@@ -112,9 +114,9 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
           </View>
         </View>
 
-        <Text style={styles.label}>Reason for Absence</Text>
+        <Text style={[styles.label, { color: themeColors.textSecondary }]}>Reason for Absence</Text>
         <TextInput
-          style={[styles.input, styles.textArea]}
+          style={[styles.input, styles.textArea, { backgroundColor: themeColors.bgInput, borderColor: themeColors.border, color: themeColors.textPrimary }]}
           value={reason}
           onChangeText={setReason}
           placeholder="Explain the reason for absence..."
@@ -129,11 +131,11 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
       </View>
 
       {/* Previous Requests */}
-      <Text style={styles.historyTitle}>Application History</Text>
+      <Text style={[styles.historyTitle, { color: themeColors.textPrimary }]}>Application History</Text>
       {history.map((item) => (
-        <View key={item.id} style={styles.historyCard}>
+        <View key={item.id} style={[styles.historyCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <View style={styles.historyTop}>
-            <Text style={styles.historyType}>{item.type}</Text>
+            <Text style={[styles.historyType, { color: themeColors.textPrimary }]}>{item.type}</Text>
             <View
               style={[
                 styles.statusBadge,
@@ -150,8 +152,8 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
               </Text>
             </View>
           </View>
-          <Text style={styles.historyDates}>📅 {item.dates}</Text>
-          <Text style={styles.historyReason}>{item.reason}</Text>
+          <Text style={[styles.historyDates, { color: themeColors.textSecondary }]}>📅 {item.dates}</Text>
+          <Text style={[styles.historyReason, { color: themeColors.textPrimary }]}>{item.reason}</Text>
         </View>
       ))}
     </ScrollView>
@@ -168,7 +170,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   headerCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     marginBottom: 14,
@@ -200,7 +202,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   formCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
@@ -287,7 +289,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   historyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,

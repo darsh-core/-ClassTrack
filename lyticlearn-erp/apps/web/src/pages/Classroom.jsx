@@ -2006,7 +2006,7 @@ export default function Classroom() {
                             View Solution ↗
                           </a>
                         ) : (
-                          <span style={{ color: '#64748B' }}>{sub.submission_text?.slice(0, 30)}...</span>
+                          <span style={{ color: 'var(--text-muted)' }}>{sub.submission_text || '—'}</span>
                         )}
                       </td>
                       <td style={{ padding: '12px 14px' }}>

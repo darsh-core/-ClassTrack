@@ -1878,7 +1878,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
 
             {/* Session Logs List */}
             <View style={styles.hodStudentList}>
-              {filteredStudentRecords.slice(0, 50).map((r: any, idx: number) => {
+              {filteredStudentRecords.map((r: any, idx: number) => {
                 const isAbs = r.status === 'ABSENT';
                 const isLt = r.status === 'LATE';
                 return (
@@ -1964,7 +1964,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 </Text>
               </TouchableOpacity>
 
-              <Text style={[styles.facultyHeaderSubtitle, { color: colors.textSecondary }]} numberOfLines={1}>
+              <Text style={[styles.facultyHeaderSubtitle, { color: colors.textSecondary }]}>
                 {hodMarkingSection
                   ? `Mark Attendance (${students.length} Students)`
                   : `${activeFacultySlot?.subject_name || 'Applied Cryptography'} • Mark Attendance (${students.length} Students)`}
@@ -2088,7 +2088,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                       onPress={() => openStudentProfile(st)}
                       activeOpacity={0.7}
                     >
-                      <Text style={[styles.facultyStudentName, { color: colors.textPrimary }]} numberOfLines={1}>
+                      <Text style={[styles.facultyStudentName, { color: colors.textPrimary }]}>
                         {st.full_name?.toUpperCase() || 'STUDENT'}
                       </Text>
                       <Text style={[styles.facultyStudentAdm, { color: colors.textSecondary }]}>

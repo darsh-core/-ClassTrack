@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import Svg, { Path, Circle, Rect, Line, Polyline } from 'react-native-svg';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { mobileApi } from '../services/mobileApi';
 import { colors } from '../theme/theme';
 
@@ -179,26 +180,29 @@ interface DetailRowProps {
 
 const DetailRow: React.FC<DetailRowProps> = ({
   icon,
-  iconBgColor = '#F8FAFC',
+  iconBgColor,
   label,
   value,
   isLast = false,
-}) => (
-  <View>
-    <View style={styles.detailRow}>
-      <View style={styles.rowLeft}>
-        <View style={[styles.iconBadge, { backgroundColor: iconBgColor }]}>
-          {icon}
+}) => {
+  const { isDark, colors: themeColors } = useTheme();
+  return (
+    <View>
+      <View style={styles.detailRow}>
+        <View style={styles.rowLeft}>
+          <View style={[styles.iconBadge, { backgroundColor: iconBgColor || (isDark ? '#1E293B' : '#F8FAFC') }]}>
+            {icon}
+          </View>
+          <Text style={[styles.rowLabel, { color: themeColors.textPrimary }]}>{label}</Text>
         </View>
-        <Text style={styles.rowLabel}>{label}</Text>
+        <Text style={[styles.rowValue, { color: themeColors.textPrimary }]}>
+          {value || '—'}
+        </Text>
       </View>
-      <Text style={styles.rowValue} numberOfLines={2}>
-        {value || '—'}
-      </Text>
+      {!isLast && <View style={[styles.rowDivider, { backgroundColor: themeColors.borderLight }]} />}
     </View>
-    {!isLast && <View style={styles.rowDivider} />}
-  </View>
-);
+  );
+};
 
 // ----------------------------------------------------
 // Main Profile Screen
@@ -206,6 +210,7 @@ const DetailRow: React.FC<DetailRowProps> = ({
 
 export default function ProfileScreen() {
   const { user, logout, apiUrl, updateApiUrl } = useAuth();
+  const { isDark, toggleTheme, colors: themeColors } = useTheme();
 
   const [student, setStudent] = useState<any>(null);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
@@ -360,7 +365,7 @@ export default function ProfileScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.scrollContent}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom: 110 }]}
       showsVerticalScrollIndicator={false}
     >
       <StatusBar barStyle="dark-content" />
@@ -376,14 +381,14 @@ export default function ProfileScreen() {
             </View>
           )}
         </View>
-        <Text style={styles.heroName}>{studentName}</Text>
-        <Text style={styles.heroSubtitle}>{parentEmail}</Text>
+        <Text style={[styles.heroName, { color: themeColors.textPrimary }]}>{studentName}</Text>
+        <Text style={[styles.heroSubtitle, { color: themeColors.textSecondary }]}>{parentEmail}</Text>
       </View>
 
       {/* 1. Student Section */}
       <View style={styles.sectionContainer}>
-        <Text style={styles.sectionTitle}>Student</Text>
-        <View style={styles.card}>
+        <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Student</Text>
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <DetailRow
             icon={<UserIcon color={colors.primary} />}
             iconBgColor={colors.primarySubtle}
@@ -438,8 +443,8 @@ export default function ProfileScreen() {
 
       {/* 2. Parent Section */}
       <View style={styles.sectionContainer}>
-        <Text style={styles.sectionTitle}>Parent</Text>
-        <View style={styles.card}>
+        <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Parent</Text>
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <DetailRow
             icon={<UserIcon color={colors.primary} />}
             iconBgColor={colors.primarySubtle}
@@ -476,8 +481,8 @@ export default function ProfileScreen() {
 
       {/* 3. Settings Section */}
       <View style={styles.sectionContainer}>
-        <Text style={styles.sectionTitle}>Settings</Text>
-        <View style={styles.card}>
+        <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Settings</Text>
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           {/* Change Password */}
           <TouchableOpacity
             style={styles.detailRow}
@@ -514,23 +519,15 @@ export default function ProfileScreen() {
           {/* Dark / Light mode */}
           <View style={styles.detailRow}>
             <View style={styles.rowLeft}>
-              <View style={[styles.iconBadge, { backgroundColor: '#EDE9FE' }]}>
+              <View style={[styles.iconBadge, { backgroundColor: isDark ? 'rgba(124, 58, 237, 0.25)' : '#EDE9FE' }]}>
                 <MoonIcon color="#7C3AED" />
               </View>
-              <Text style={styles.rowLabel}>Dark/Light mode</Text>
+              <Text style={[styles.rowLabel, { color: themeColors.textPrimary }]}>Dark/Light mode</Text>
             </View>
             <Switch
-              value={darkModeEnabled}
-              onValueChange={(val) => {
-                setDarkModeEnabled(val);
-                Alert.alert(
-                  'Theme Mode',
-                  val
-                    ? 'Dark theme enabled.'
-                    : 'Light theme enabled.'
-                );
-              }}
-              trackColor={{ false: '#E2E8F0', true: '#7C3AED' }}
+              value={isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: '#CBD5E1', true: themeColors.primary }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -596,14 +593,14 @@ export default function ProfileScreen() {
         onRequestClose={() => setPasswordModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Change Password</Text>
-            <Text style={styles.modalSubtitle}>
+          <View style={[styles.modalCard, { backgroundColor: themeColors.bgCard }]}>
+            <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Change Password</Text>
+            <Text style={[styles.modalSubtitle, { color: themeColors.textSecondary }]}>
               Enter your current password and your new secure password.
             </Text>
 
             <TextInput
-              style={styles.modalInput}
+              style={[styles.modalInput, { backgroundColor: themeColors.bgInput, borderColor: themeColors.border, color: themeColors.textPrimary }]}
               placeholder="Current Password"
               placeholderTextColor="#94A3B8"
               secureTextEntry
@@ -611,7 +608,7 @@ export default function ProfileScreen() {
               onChangeText={setCurrentPassword}
             />
             <TextInput
-              style={styles.modalInput}
+              style={[styles.modalInput, { backgroundColor: themeColors.bgInput, borderColor: themeColors.border, color: themeColors.textPrimary }]}
               placeholder="New Password"
               placeholderTextColor="#94A3B8"
               secureTextEntry
@@ -619,7 +616,7 @@ export default function ProfileScreen() {
               onChangeText={setNewPassword}
             />
             <TextInput
-              style={styles.modalInput}
+              style={[styles.modalInput, { backgroundColor: themeColors.bgInput, borderColor: themeColors.border, color: themeColors.textPrimary }]}
               placeholder="Confirm New Password"
               placeholderTextColor="#94A3B8"
               secureTextEntry
@@ -703,7 +700,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 22,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
     letterSpacing: -0.4,
   },
   heroSubtitle: {
@@ -720,7 +717,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 15.5,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginBottom: 10,
     marginLeft: 4,
     letterSpacing: -0.2,
@@ -762,14 +759,14 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-SemiBold',
     fontSize: 14.5,
     fontWeight: '600',
-    color: '#1E293B',
+    color: colors.textPrimary,
     letterSpacing: -0.2,
   },
   rowValue: {
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
     textAlign: 'right',
     maxWidth: '55%',
     letterSpacing: -0.2,
@@ -815,7 +812,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 18,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginBottom: 6,
   },
   modalSubtitle: {
@@ -834,7 +831,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14,
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginBottom: 12,
   },
   modalButtonRow: {

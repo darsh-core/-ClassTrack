@@ -269,7 +269,7 @@ export default function ClassroomScreen({ onBack }: { onBack?: () => void }) {
                 >
                   <View style={[styles.courseCardHeader, { backgroundColor: colors.primaryDeep }]}>
                     <Text style={styles.courseCodeBadge}>{c.subject_code}</Text>
-                    <Text style={styles.courseCardName} numberOfLines={2}>
+                    <Text style={styles.courseCardName}>
                       {c.subject_name}
                     </Text>
                     <Text style={styles.courseCardSec}>

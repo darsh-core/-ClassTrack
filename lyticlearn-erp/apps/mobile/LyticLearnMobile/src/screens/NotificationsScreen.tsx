@@ -8,8 +8,10 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function NotificationsScreen() {
+  const { isDark, colors: themeColors } = useTheme();
   const { user } = useAuth();
   const [notifications, setNotifications] = useState([
     {
@@ -47,20 +49,20 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
       <View style={styles.banner}>
         <View>
-          <Text style={styles.bannerTitle}>System Notifications</Text>
+          <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>System Notifications</Text>
           <Text style={styles.bannerSub}>
             {user?.institute?.name || 'Sri Krishna College of Technology'} • Department Circulars
           </Text>
         </View>
-        <TouchableOpacity style={styles.markBtn} onPress={markAllAsRead}>
+        <TouchableOpacity style={[styles.markBtn, { backgroundColor: themeColors.primary }]} onPress={markAllAsRead}>
           <Text style={styles.markBtnText}>Read All</Text>
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.sectionHeader}>Recent Alerts</Text>
+      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Recent Alerts</Text>
       <View style={styles.list}>
         {notifications.map((n) => (
           <View
@@ -68,10 +70,10 @@ export default function NotificationsScreen() {
             style={[styles.card, !n.read && styles.cardUnread]}
           >
             <View style={styles.topRow}>
-              <Text style={styles.titleText}>{n.title}</Text>
+              <Text style={[styles.titleText, { color: themeColors.textPrimary }]}>{n.title}</Text>
               <Text style={styles.timeText}>{n.time}</Text>
             </View>
-            <Text style={styles.bodyText}>{n.body}</Text>
+            <Text style={[styles.bodyText, { color: themeColors.textSecondary }]}>{n.body}</Text>
           </View>
         ))}
       </View>
@@ -98,7 +100,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 20,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
   bannerSub: {
     fontFamily: 'PlusJakartaSans-Medium',
@@ -107,7 +109,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   markBtn: {
-    backgroundColor: '#0F172A',
+    backgroundColor: colors.primary,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -121,14 +123,14 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginBottom: 12,
   },
   list: {
     gap: 12,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -151,7 +153,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
   timeText: {
     fontFamily: 'PlusJakartaSans-Medium',
@@ -161,7 +163,7 @@ const styles = StyleSheet.create({
   bodyText: {
     fontFamily: 'PlusJakartaSans-Regular',
     fontSize: 12.5,
-    color: '#475569',
+    color: colors.textSecondary,
     lineHeight: 18,
   },
 });

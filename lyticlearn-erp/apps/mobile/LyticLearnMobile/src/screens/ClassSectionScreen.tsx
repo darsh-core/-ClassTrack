@@ -8,8 +8,10 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function ClassSectionScreen() {
+  const { isDark, colors: themeColors } = useTheme();
   const { user } = useAuth();
 
   const sections = [
@@ -43,21 +45,21 @@ export default function ClassSectionScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
       <View style={styles.banner}>
-        <Text style={styles.bannerTitle}>Class & Section Directory</Text>
+        <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>Class & Section Directory</Text>
         <Text style={styles.bannerSub}>
           {user?.institute?.name || 'Sri Krishna College of Technology'} • Department of IT
         </Text>
       </View>
 
-      <Text style={styles.sectionHeader}>Active Classes & Sections</Text>
+      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Active Classes & Sections</Text>
       <View style={styles.list}>
         {sections.map((sec, idx) => (
-          <View key={idx} style={styles.card}>
+          <View key={idx} style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
             <View style={styles.cardTop}>
               <View>
-                <Text style={styles.className}>{sec.className}</Text>
+                <Text style={[styles.className, { color: themeColors.textPrimary }]}>{sec.className}</Text>
                 <Text style={styles.sectionName}>{sec.sectionName}</Text>
               </View>
               <View style={styles.badge}>
@@ -68,25 +70,25 @@ export default function ClassSectionScreen() {
             <View style={styles.divider} />
 
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Class Advisor:</Text>
-              <Text style={styles.metaVal}>{sec.classTeacher}</Text>
+              <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Class Advisor:</Text>
+              <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>{sec.classTeacher}</Text>
             </View>
 
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>HOD In-Charge:</Text>
-              <Text style={styles.metaVal}>{sec.hod}</Text>
+              <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>HOD In-Charge:</Text>
+              <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>{sec.hod}</Text>
             </View>
 
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Student Strength:</Text>
+              <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Student Strength:</Text>
               <Text style={[styles.metaVal, { color: '#16A34A', fontWeight: '800' }]}>
                 {sec.strength} Enrolled Students
               </Text>
             </View>
 
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Lecture Hall:</Text>
-              <Text style={styles.metaVal}>{sec.room}</Text>
+              <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Lecture Hall:</Text>
+              <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>{sec.room}</Text>
             </View>
           </View>
         ))}
@@ -98,7 +100,7 @@ export default function ClassSectionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.bgLight,
   },
   content: {
     padding: 16,
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 20,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
   bannerSub: {
     fontFamily: 'PlusJakartaSans-Medium',
@@ -123,14 +125,14 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginBottom: 12,
   },
   list: {
     gap: 14,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
@@ -146,7 +148,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 17,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
   sectionName: {
     fontFamily: 'PlusJakartaSans-SemiBold',
@@ -185,6 +187,6 @@ const styles = StyleSheet.create({
   metaVal: {
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 12.5,
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
 });

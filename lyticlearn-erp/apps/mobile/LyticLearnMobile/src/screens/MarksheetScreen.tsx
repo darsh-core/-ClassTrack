@@ -8,12 +8,14 @@ import {
   Image,
 } from 'react-native';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 interface MarksheetScreenProps {
   onBack?: () => void;
 }
 
 export default function MarksheetScreen({ onBack }: MarksheetScreenProps) {
+  const { isDark, colors: themeColors } = useTheme();
   const marksData = [
     { subject: 'Tamil', maxMarks: 100, marksObtained: 98, grade: 'A+', remarks: 'Outstanding' },
     { subject: 'English', maxMarks: 100, marksObtained: 92, grade: 'A+', remarks: 'Excellent' },
@@ -27,9 +29,9 @@ export default function MarksheetScreen({ onBack }: MarksheetScreenProps) {
   const percentage = ((totalObtained / totalMax) * 100).toFixed(1);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
       {/* Student Banner */}
-      <View style={styles.headerCard}>
+      <View style={[styles.headerCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
         <View style={styles.headerLeft}>
           <Image
             source={require('../../assets/marksheet logo.jpg')}
@@ -37,8 +39,8 @@ export default function MarksheetScreen({ onBack }: MarksheetScreenProps) {
             resizeMode="contain"
           />
           <View>
-            <Text style={styles.studentName}>Darshini B</Text>
-            <Text style={styles.studentMeta}>Class 10 • Section A • Roll #103</Text>
+            <Text style={[styles.studentName, { color: themeColors.textPrimary }]}>Darshini B</Text>
+            <Text style={[styles.studentMeta, { color: themeColors.textSecondary }]}>Class 10 • Section A • Roll #103</Text>
             <Text style={styles.examTitle}>Term 1 Summative Assessment</Text>
           </View>
         </View>
@@ -71,7 +73,7 @@ export default function MarksheetScreen({ onBack }: MarksheetScreenProps) {
         {marksData.map((item, idx) => (
           <View key={idx} style={styles.subjectRow}>
             <View style={styles.subjectInfo}>
-              <Text style={styles.subjectName}>{item.subject}</Text>
+              <Text style={[styles.subjectName, { color: themeColors.textPrimary }]}>{item.subject}</Text>
               <Text style={styles.subjectRemarks}>{item.remarks}</Text>
             </View>
 
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
   headerCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 20,
     padding: 16,
     flexDirection: 'row',
@@ -173,7 +175,7 @@ const styles = StyleSheet.create({
   },
   kpiCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 8,
@@ -201,7 +203,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   marksList: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,

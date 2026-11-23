@@ -31,6 +31,7 @@ function MobileAttendancePieChart({
   size?: number;
   strokeWidth?: number;
 }) {
+  const { colors: themeColors } = useTheme();
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
@@ -126,7 +127,7 @@ function MobileAttendancePieChart({
           justifyContent: 'center',
         }}
       >
-        <Text style={{ fontFamily: 'PlusJakartaSans-Bold', fontSize: 22, fontWeight: '800', color: '#0F172A' }}>
+        <Text style={{ fontFamily: 'PlusJakartaSans-Bold', fontSize: 22, fontWeight: '800', color: themeColors.textPrimary }}>
           {Math.round((present / total) * 100)}%
         </Text>
         <Text style={{ fontFamily: 'PlusJakartaSans-Bold', fontSize: 11, fontWeight: '700', color: '#16A34A', marginTop: 1 }}>
@@ -504,7 +505,7 @@ export default function DashboardScreen({
             {data.recentAnnouncements?.map((a: any) => (
               <View key={a.id} style={[styles.announcementCard, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
                 <Text style={[styles.announcementTitle, { color: colors.textPrimary }]}>{a.title}</Text>
-                <Text style={[styles.announcementMessage, { color: colors.textSecondary }]} numberOfLines={2}>{a.message}</Text>
+                <Text style={[styles.announcementMessage, { color: colors.textSecondary }]}>{a.message}</Text>
               </View>
             ))}
           </View>

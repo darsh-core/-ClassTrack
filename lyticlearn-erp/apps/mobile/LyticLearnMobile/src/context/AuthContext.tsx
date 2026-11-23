@@ -18,7 +18,11 @@ interface AuthUser {
     id: string;
     employee_number: string;
     department: string;
+    isClassTutor?: boolean;
+    tutoredSection?: any;
+    tutoredSectionId?: string;
   };
+  isClassTutor?: boolean;
   parent?: any;
   children?: any[];
 }

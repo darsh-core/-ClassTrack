@@ -10,8 +10,10 @@ import {
 } from 'react-native';
 import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function AnnouncementsScreen() {
+  const { isDark, colors: themeColors } = useTheme();
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -40,7 +42,7 @@ export default function AnnouncementsScreen() {
   };
 
   const renderItem = ({ item }: { item: any }) => (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
       <View style={styles.cardHeader}>
         <View style={styles.badge}>
           <Text style={styles.badgeText}>📢 {item.target_type || 'CAMPUS'}</Text>
@@ -74,10 +76,10 @@ export default function AnnouncementsScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: themeColors.bgLight }]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Campus Announcements</Text>
-        <Text style={styles.headerSubtitle}>Official institutional broadcasts & notices</Text>
+        <Text style={[styles.headerTitle, { color: themeColors.textPrimary }]}>Campus Announcements</Text>
+        <Text style={[styles.headerSubtitle, { color: themeColors.textSecondary }]}>Official institutional broadcasts & notices</Text>
       </View>
 
       {loading ? (
@@ -103,7 +105,7 @@ export default function AnnouncementsScreen() {
           data={announcements}
           keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
           renderItem={renderItem}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, { paddingBottom: 110 }]}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,

@@ -7,12 +7,14 @@ import {
   Image,
 } from 'react-native';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 interface EventsScreenProps {
   onBack?: () => void;
 }
 
 export default function EventsScreen({ onBack }: EventsScreenProps) {
+  const { isDark, colors: themeColors } = useTheme();
   const events = [
     {
       id: '1',
@@ -53,7 +55,7 @@ export default function EventsScreen({ onBack }: EventsScreenProps) {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
       <View style={styles.banner}>
         <Image
           source={require('../../assets/events.png')}
@@ -69,7 +71,7 @@ export default function EventsScreen({ onBack }: EventsScreenProps) {
       <Text style={styles.sectionHeader}>Upcoming School Events</Text>
       <View style={styles.list}>
         {events.map((ev) => (
-          <View key={ev.id} style={styles.eventCard}>
+          <View key={ev.id} style={[styles.eventCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
             <View style={styles.eventHeader}>
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryText}>{ev.category}</Text>
@@ -101,7 +103,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   banner: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 20,
     padding: 16,
     flexDirection: 'row',
@@ -140,7 +142,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   eventCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,

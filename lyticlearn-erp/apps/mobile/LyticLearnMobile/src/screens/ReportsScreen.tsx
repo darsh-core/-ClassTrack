@@ -8,8 +8,10 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function ReportsScreen() {
+  const { isDark, colors: themeColors } = useTheme();
   const { user } = useAuth();
 
   const reportItems = [
@@ -44,24 +46,24 @@ export default function ReportsScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
       <View style={styles.banner}>
-        <Text style={styles.bannerTitle}>Executive & Academic Reports</Text>
+        <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>Executive & Academic Reports</Text>
         <Text style={styles.bannerSub}>
           {user?.institute?.name || 'Sri Krishna College of Technology'} • Official Audits
         </Text>
       </View>
 
-      <Text style={styles.sectionHeader}>Generated Reports</Text>
+      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Generated Reports</Text>
       <View style={styles.list}>
         {reportItems.map((r, idx) => (
-          <View key={idx} style={styles.card}>
+          <View key={idx} style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
             <View style={styles.topRow}>
-              <Text style={styles.reportTitle}>{r.title}</Text>
+              <Text style={[styles.reportTitle, { color: themeColors.textPrimary }]}>{r.title}</Text>
               <Text style={[styles.metricText, { color: r.highlight }]}>{r.metric}</Text>
             </View>
             <Text style={styles.periodText}>{r.period}</Text>
-            <Text style={styles.descText}>{r.desc}</Text>
+            <Text style={[styles.descText, { color: themeColors.textSecondary }]}>{r.desc}</Text>
           </View>
         ))}
       </View>
@@ -85,7 +87,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 20,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
   bannerSub: {
     fontFamily: 'PlusJakartaSans-Medium',
@@ -97,14 +99,14 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginBottom: 12,
   },
   list: {
     gap: 14,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
@@ -122,7 +124,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 14.5,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
   metricText: {
     fontFamily: 'PlusJakartaSans-Bold',

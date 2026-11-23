@@ -9,8 +9,10 @@ import {
 } from 'react-native';
 import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function HomeworkScreen() {
+  const { isDark, colors: themeColors } = useTheme();
   const [homeworkList, setHomeworkList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -34,7 +36,7 @@ export default function HomeworkScreen() {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: themeColors.bgLight }]}>
       <View style={styles.headerStrip}>
         <Text style={styles.headerTitle}>Assignments & Homework</Text>
         <Text style={styles.headerSub}>{homeworkList.length} active tasks</Text>
@@ -60,7 +62,7 @@ export default function HomeworkScreen() {
             />
           }
           renderItem={({ item }) => (
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
               <View style={styles.cardTop}>
                 <View style={styles.subjectPill}>
                   <Text style={styles.subjectText}>{item.subject_name}</Text>
@@ -95,7 +97,7 @@ export default function HomeworkScreen() {
               <Text style={styles.emptySub}>No pending assignments right now</Text>
             </View>
           }
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: 110 }]}
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -142,7 +144,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,

@@ -60,7 +60,7 @@ export default function Examinations() {
   const [isQuickBatchModalOpen, setIsQuickBatchModalOpen] = useState(false);
   const [batchPasteText, setBatchPasteText] = useState('');
   const [batchTargetCol, setBatchTargetCol] = useState('CURRENT');
-  const [ciaScale, setCiaScale] = useState(50); // 50 or 40
+  const [ciaScale, setCiaScale] = useState(20); // 20 (Anna University & Autonomous), 40 or 50
   const [ciaGridScores, setCiaGridScores] = useState({}); // { studentId: { cia1, cia2, cia3, model, assignment } }
 
   const [marksData, setMarksData] = useState([]);
@@ -179,7 +179,11 @@ export default function Examinations() {
     try {
       const res = await api.examinations.getExamSubjects(exam.id);
       if (res.success) {
-        setExamSubjects(res.examSubjects || []);
+        const subs = res.examSubjects || [];
+        setExamSubjects(subs);
+        if (subs.length > 0) {
+          handleOpenMarksEntry(subs[0], selectedComponent);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -1569,7 +1573,7 @@ export default function Examinations() {
                             </td>
                             <td>
                               <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{a.subject_code}</div>
-                              <div style={{ fontSize: 11, color: '#64748B' }}>{(a.subject_name || '').slice(0, 22)}</div>
+                              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{a.subject_name || ''}</div>
                             </td>
                             <td>
                               <span className="badge badge-success" style={{ fontWeight: 800 }}>

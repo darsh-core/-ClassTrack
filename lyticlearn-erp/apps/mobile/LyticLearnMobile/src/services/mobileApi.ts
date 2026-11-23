@@ -131,6 +131,7 @@ export const mobileApi = {
   },
   timetable: {
     get: (params = '') => request(`/timetable${params ? `?${params}` : ''}`),
+    getFacultySchedule: (params = '') => request(`/timetable/faculty-schedule${params ? `?${params}` : ''}`),
     markPeriod: (data: any) => request('/timetable/mark-period', { method: 'POST', body: JSON.stringify(data) }),
   },
   homework: {

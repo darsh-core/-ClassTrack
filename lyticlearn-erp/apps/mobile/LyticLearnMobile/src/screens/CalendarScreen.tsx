@@ -8,24 +8,34 @@ import {
   TextInput,
   ActivityIndicator,
   RefreshControl,
+  Modal,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 interface CalendarScreenProps {
   onBack?: () => void;
 }
 
 export default function CalendarScreen({ onBack }: CalendarScreenProps) {
+  const { isDark, colors: themeColors } = useTheme();
   const { user } = useAuth();
   const [calendarDays, setCalendarDays] = useState<any[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Filters
   const [selectedMonth, setSelectedMonth] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'WORKING' | 'HOLIDAY' | 'EXAM'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Dropdown Modal States
+  const [isMonthModalOpen, setIsMonthModalOpen] = useState(false);
+  const [isTypeModalOpen, setIsTypeModalOpen] = useState(false);
 
   const loadData = async () => {
     try {
@@ -51,14 +61,26 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
     loadData();
   };
 
-  const months = [
-    { label: 'All', value: 'ALL' },
-    { label: 'Dec', value: '2026-12' },
-    { label: 'Jan', value: '2027-01' },
-    { label: 'Feb', value: '2027-02' },
-    { label: 'Mar', value: '2027-03' },
-    { label: 'Apr', value: '2027-04' },
+  // Dropdown 1: Month Options
+  const monthOptions = [
+    { label: 'All Months', shortLabel: 'All', value: 'ALL' },
+    { label: 'Jan (2027)', shortLabel: 'Jan', value: '2027-01' },
+    { label: 'Feb (2027)', shortLabel: 'Feb', value: '2027-02' },
+    { label: 'Mar (2027)', shortLabel: 'Mar', value: '2027-03' },
+    { label: 'Apr (2027)', shortLabel: 'Apr', value: '2027-04' },
+    { label: 'Dec (2026)', shortLabel: 'Dec', value: '2026-12' },
   ];
+
+  // Dropdown 2: Type Options
+  const typeOptions: { label: string; shortLabel: string; value: 'ALL' | 'WORKING' | 'HOLIDAY' | 'EXAM' }[] = [
+    { label: 'All Days', shortLabel: 'All', value: 'ALL' },
+    { label: 'Working Days', shortLabel: 'Working', value: 'WORKING' },
+    { label: 'Holidays & Sundays', shortLabel: 'Holidays', value: 'HOLIDAY' },
+    { label: 'Examination Days', shortLabel: 'Exams', value: 'EXAM' },
+  ];
+
+  const currentMonthObj = monthOptions.find((m) => m.value === selectedMonth) || monthOptions[0];
+  const currentTypeObj = typeOptions.find((t) => t.value === typeFilter) || typeOptions[0];
 
   const filteredDays = calendarDays.filter((day) => {
     if (selectedMonth !== 'ALL' && !day.calendar_date.startsWith(selectedMonth)) {
@@ -71,7 +93,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
       const matchDate = day.calendar_date.toLowerCase().includes(q);
-      const matchDay = day.day_name.toLowerCase().includes(q);
+      const matchDay = (day.day_name || '').toLowerCase().includes(q);
       const matchWd = (day.working_day_count || '').toLowerCase().includes(q);
       const matchOrder = (day.day_order || '').toLowerCase().includes(q);
       const matchAct = (day.activity || '').toLowerCase().includes(q);
@@ -82,176 +104,336 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
     return true;
   });
 
+  const isFiltered = selectedMonth !== 'ALL' || typeFilter !== 'ALL' || searchTerm.trim().length > 0;
+
+  const handleResetFilters = () => {
+    setSelectedMonth('ALL');
+    setTypeFilter('ALL');
+    setSearchTerm('');
+  };
+
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Top Banner */}
-      <View style={styles.banner}>
-        <View style={styles.bannerHeaderRow}>
-          <Text style={styles.bannerTitle}>📅 Academic Calendar</Text>
-          <View style={styles.semesterTag}>
-            <Text style={styles.semesterTagText}>Even Sem 2026-27</Text>
+    <View style={{ flex: 1, backgroundColor: themeColors.bgLight }}>
+      <ScrollView
+        style={[styles.container, { backgroundColor: themeColors.bgLight }]}
+        contentContainerStyle={[styles.content, { paddingBottom: 110 }]}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Top Banner */}
+        <View style={[styles.banner, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+          <View style={styles.bannerHeaderRow}>
+            <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>📅 Academic Calendar</Text>
+            <View style={styles.semesterTag}>
+              <Text style={styles.semesterTagText}>Even Sem 2026-27</Text>
+            </View>
+          </View>
+          <Text style={[styles.bannerSub, { color: themeColors.textPrimary }]}>
+            {user?.institute?.name || 'Sri Krishna College of Technology'}
+          </Text>
+          <Text style={[styles.bannerRange, { color: themeColors.textSecondary }]}>01-Dec-2026 to 30-Apr-2027</Text>
+        </View>
+
+        {/* KPI Metrics */}
+        <View style={styles.metricsRow}>
+          <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+            <Text style={[styles.metricLabel, { color: themeColors.textSecondary }]}>Total Days</Text>
+            <Text style={[styles.metricVal, { color: themeColors.textPrimary }]}>{summary?.total_days || calendarDays.length || 151}</Text>
+          </View>
+
+          <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+            <Text style={[styles.metricLabel, { color: '#16A34A' }]}>Working</Text>
+            <Text style={[styles.metricVal, { color: '#16A34A' }]}>{summary?.working_days || 84}</Text>
+          </View>
+
+          <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+            <Text style={[styles.metricLabel, { color: '#D97706' }]}>Holidays</Text>
+            <Text style={[styles.metricVal, { color: '#D97706' }]}>{summary?.holidays || 67}</Text>
+          </View>
+
+          <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+            <Text style={[styles.metricLabel, { color: '#9333EA' }]}>Exams</Text>
+            <Text style={[styles.metricVal, { color: '#9333EA' }]}>{summary?.exam_days || 4}</Text>
           </View>
         </View>
-        <Text style={styles.bannerSub}>
-          {user?.institute?.name || 'Sri Krishna College of Technology'}
-        </Text>
-        <Text style={styles.bannerRange}>01-Dec-2026 to 30-Apr-2027</Text>
-      </View>
 
-      {/* KPI Metrics */}
-      <View style={styles.metricsRow}>
-        <View style={styles.metricCard}>
-          <Text style={styles.metricLabel}>Total Days</Text>
-          <Text style={styles.metricVal}>{summary?.total_days || calendarDays.length || 151}</Text>
-        </View>
+        {/* Filter & Search Section */}
+        <View style={[styles.filterCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+          {/* 1. Search Bar */}
+          <View style={[styles.searchBox, { backgroundColor: themeColors.bgInput, borderColor: themeColors.border }]}>
+            <Text style={styles.searchIcon}>🔍</Text>
+            <TextInput
+              style={[styles.searchInput, { color: themeColors.textPrimary }]}
+              placeholder="Search date, activity, day order..."
+              placeholderTextColor="#94A3B8"
+              value={searchTerm}
+              onChangeText={setSearchTerm}
+              returnKeyType="search"
+            />
+            {searchTerm.length > 0 && (
+              <TouchableOpacity onPress={() => setSearchTerm('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Text style={styles.clearIcon}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
-        <View style={styles.metricCard}>
-          <Text style={[styles.metricLabel, { color: '#16A34A' }]}>Working</Text>
-          <Text style={[styles.metricVal, { color: '#16A34A' }]}>{summary?.working_days || 84}</Text>
-        </View>
-
-        <View style={styles.metricCard}>
-          <Text style={[styles.metricLabel, { color: '#D97706' }]}>Holidays</Text>
-          <Text style={[styles.metricVal, { color: '#D97706' }]}>{summary?.holidays || 67}</Text>
-        </View>
-
-        <View style={styles.metricCard}>
-          <Text style={[styles.metricLabel, { color: '#9333EA' }]}>Exams</Text>
-          <Text style={[styles.metricVal, { color: '#9333EA' }]}>{summary?.exam_days || 4}</Text>
-        </View>
-      </View>
-
-      {/* Month Filter Chips */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.monthScroll}>
-        {months.map((m) => (
-          <TouchableOpacity
-            key={m.value}
-            style={[styles.monthChip, selectedMonth === m.value && styles.monthChipActive]}
-            onPress={() => setSelectedMonth(m.value)}
-            activeOpacity={0.7}
-          >
-            <Text style={[styles.monthChipText, selectedMonth === m.value && styles.monthChipTextActive]}>
-              {m.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-
-      {/* Filter Tabs & Search Box */}
-      <View style={styles.filterSection}>
-        <View style={styles.typeTabsRow}>
-          {(['ALL', 'WORKING', 'HOLIDAY', 'EXAM'] as const).map((tab) => (
+          {/* 2. Two Filter Dropdown Menus */}
+          <View style={styles.dropdownsRow}>
+            {/* Dropdown 1: Month Menu */}
             <TouchableOpacity
-              key={tab}
-              style={[styles.typeTab, typeFilter === tab && styles.typeTabActive]}
-              onPress={() => setTypeFilter(tab)}
+              style={[
+                styles.dropdownTrigger,
+                { backgroundColor: selectedMonth !== 'ALL' ? 'rgba(0, 106, 204, 0.12)' : themeColors.bgInput, borderColor: selectedMonth !== 'ALL' ? colors.primary : themeColors.border },
+              ]}
+              onPress={() => setIsMonthModalOpen(true)}
               activeOpacity={0.7}
             >
-              <Text style={[styles.typeTabText, typeFilter === tab && styles.typeTabTextActive]}>
-                {tab === 'ALL' ? 'All' : tab === 'WORKING' ? 'Working' : tab === 'HOLIDAY' ? 'Holidays' : 'Exams'}
-              </Text>
+              <View style={styles.dropdownTriggerInner}>
+                <Text style={[styles.dropdownLabel, { color: themeColors.textSecondary }]}>Month</Text>
+                <Text style={[styles.dropdownValue, { color: selectedMonth !== 'ALL' ? colors.primary : themeColors.textPrimary }]} numberOfLines={1}>
+                  {currentMonthObj.shortLabel}
+                </Text>
+              </View>
+              <Text style={[styles.dropdownArrow, { color: selectedMonth !== 'ALL' ? colors.primary : themeColors.textSecondary }]}>▼</Text>
             </TouchableOpacity>
-          ))}
+
+            {/* Dropdown 2: Type Menu */}
+            <TouchableOpacity
+              style={[
+                styles.dropdownTrigger,
+                { backgroundColor: typeFilter !== 'ALL' ? 'rgba(0, 106, 204, 0.12)' : themeColors.bgInput, borderColor: typeFilter !== 'ALL' ? colors.primary : themeColors.border },
+              ]}
+              onPress={() => setIsTypeModalOpen(true)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.dropdownTriggerInner}>
+                <Text style={[styles.dropdownLabel, { color: themeColors.textSecondary }]}>Type</Text>
+                <Text style={[styles.dropdownValue, { color: typeFilter !== 'ALL' ? colors.primary : themeColors.textPrimary }]} numberOfLines={1}>
+                  {currentTypeObj.shortLabel}
+                </Text>
+              </View>
+              <Text style={[styles.dropdownArrow, { color: typeFilter !== 'ALL' ? colors.primary : themeColors.textSecondary }]}>▼</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Filter Status Strip */}
+          <View style={styles.filterMetaRow}>
+            <Text style={[styles.filterMetaText, { color: themeColors.textSecondary }]}>
+              Showing <Text style={{ fontWeight: '800', color: themeColors.textPrimary }}>{filteredDays.length}</Text> of {calendarDays.length} days
+            </Text>
+            {isFiltered && (
+              <TouchableOpacity onPress={handleResetFilters} activeOpacity={0.7}>
+                <Text style={styles.resetFilterText}>Reset Filters ↺</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
 
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search date, activity, day order..."
-          placeholderTextColor="#94A3B8"
-          value={searchTerm}
-          onChangeText={setSearchTerm}
-        />
-      </View>
+        {/* Day Cards List */}
+        {loading ? (
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={[styles.loadingText, { color: themeColors.textSecondary }]}>Syncing academic calendar...</Text>
+          </View>
+        ) : filteredDays.length === 0 ? (
+          <View style={[styles.emptyCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+            <Text style={styles.emptyEmoji}>🔍</Text>
+            <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No matching days found</Text>
+            <Text style={[styles.emptyText, { color: themeColors.textSecondary }]}>
+              Try adjusting your month or type filter to see more dates.
+            </Text>
+            <TouchableOpacity style={styles.resetBtn} onPress={handleResetFilters}>
+              <Text style={styles.resetBtnText}>Clear All Filters</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.list}>
+            {filteredDays.map((item) => {
+              const isExam = item.is_exam_day;
+              const isHoliday = item.is_holiday;
+              const isSunday = item.day_name === 'Sun';
 
-      {/* Day Cards List */}
-      {loading ? (
-        <View style={styles.loadingBox}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Syncing academic calendar...</Text>
-        </View>
-      ) : filteredDays.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyText}>No calendar days match your filter.</Text>
-        </View>
-      ) : (
-        <View style={styles.list}>
-          {filteredDays.map((item) => {
-            const isExam = item.is_exam_day;
-            const isHoliday = item.is_holiday;
-            const isSunday = item.day_name === 'Sun';
-
-            return (
-              <View
-                key={item.calendar_date}
-                style={[
-                  styles.card,
-                  isExam && styles.cardExam,
-                  isHoliday && !isExam && !isSunday && styles.cardHoliday,
-                ]}
-              >
-                {/* Date Left Box */}
-                <View style={[styles.dateBox, isSunday && styles.dateBoxSunday]}>
-                  <Text style={[styles.dateText, isSunday && styles.dateTextSunday]}>
-                    {item.calendar_date.split('-').slice(1).join('/')}
-                  </Text>
-                  <Text style={[styles.dayText, isSunday && styles.dayTextSunday]}>
-                    {item.day_name}
-                  </Text>
-                </View>
-
-                {/* Info Center */}
-                <View style={styles.infoBox}>
-                  <View style={styles.tagsRow}>
-                    {item.working_day_count && (
-                      <View style={styles.workingDayTag}>
-                        <Text style={styles.workingDayTagText}>{item.working_day_count}</Text>
-                      </View>
-                    )}
-                    {item.day_order && (
-                      <View style={styles.dayOrderTag}>
-                        <Text style={styles.dayOrderTagText}>Order {item.day_order}</Text>
-                      </View>
-                    )}
-                    {isExam && (
-                      <View style={styles.examBadge}>
-                        <Text style={styles.examBadgeText}>EXAM</Text>
-                      </View>
-                    )}
-                    {isHoliday && !isSunday && !isExam && (
-                      <View style={styles.holidayBadge}>
-                        <Text style={styles.holidayBadgeText}>HOLIDAY</Text>
-                      </View>
-                    )}
+              return (
+                <View
+                  key={item.calendar_date}
+                  style={[
+                    styles.card,
+                    { backgroundColor: themeColors.bgCard, borderColor: themeColors.border },
+                    isExam && (isDark ? styles.cardExamDark : styles.cardExam),
+                    isHoliday && !isExam && !isSunday && (isDark ? styles.cardHolidayDark : styles.cardHoliday),
+                  ]}
+                >
+                  {/* Date Left Box */}
+                  <View style={[styles.dateBox, isSunday && styles.dateBoxSunday]}>
+                    <Text style={[styles.dateText, isSunday && styles.dateTextSunday]}>
+                      {item.calendar_date.split('-').slice(1).join('/')}
+                    </Text>
+                    <Text style={[styles.dayText, isSunday && styles.dayTextSunday]}>
+                      {item.day_name}
+                    </Text>
                   </View>
 
-                  <Text
-                    style={[
-                      styles.eventTitle,
-                      isExam && { color: '#7E22CE', fontWeight: '800' },
-                      isHoliday && !isSunday && { color: '#B45309', fontWeight: '700' },
-                    ]}
-                    numberOfLines={2}
-                  >
-                    {item.activity
-                      ? item.activity === 'Holiday' && isSunday
-                        ? 'Sunday Holiday'
-                        : item.activity
-                      : item.is_working_day
-                      ? `Regular Instructional Day`
-                      : 'Non-Instructional Day'}
-                  </Text>
+                  {/* Info Center */}
+                  <View style={styles.infoBox}>
+                    <View style={styles.tagsRow}>
+                      {item.working_day_count && (
+                        <View style={styles.workingDayTag}>
+                          <Text style={styles.workingDayTagText}>{item.working_day_count}</Text>
+                        </View>
+                      )}
+                      {item.day_order && (
+                        <View style={styles.dayOrderTag}>
+                          <Text style={styles.dayOrderTagText}>Order {item.day_order}</Text>
+                        </View>
+                      )}
+                      {isExam && (
+                        <View style={styles.examBadge}>
+                          <Text style={styles.examBadgeText}>EXAM</Text>
+                        </View>
+                      )}
+                      {isHoliday && !isSunday && !isExam && (
+                        <View style={styles.holidayBadge}>
+                          <Text style={styles.holidayBadgeText}>HOLIDAY</Text>
+                        </View>
+                      )}
+                    </View>
+
+                    <Text
+                      style={[
+                        styles.eventTitle,
+                        { color: themeColors.textPrimary },
+                        isExam && { color: '#A855F7', fontWeight: '800' },
+                        isHoliday && !isSunday && { color: '#F59E0B', fontWeight: '700' },
+                      ]}
+                    >
+                      {item.activity
+                        ? item.activity === 'Holiday' && isSunday
+                          ? 'Sunday Holiday'
+                          : item.activity
+                        : item.is_working_day
+                        ? `Regular Instructional Day`
+                        : 'Non-Instructional Day'}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </ScrollView>
+
+      {/* ========================================================================= */}
+      {/* DROPDOWN 1 MODAL: MONTH FILTER (All, Jan, Feb, Mar, Apr, Dec)            */}
+      {/* ========================================================================= */}
+      <Modal
+        visible={isMonthModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsMonthModalOpen(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setIsMonthModalOpen(false)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={[styles.modalCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                <View style={styles.modalHeader}>
+                  <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Filter by Month</Text>
+                  <TouchableOpacity onPress={() => setIsMonthModalOpen(false)}>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.modalOptionsList}>
+                  {monthOptions.map((opt) => {
+                    const isSelected = selectedMonth === opt.value;
+                    return (
+                      <TouchableOpacity
+                        key={opt.value}
+                        style={[
+                          styles.modalOptionItem,
+                          { borderColor: themeColors.border },
+                          isSelected && { backgroundColor: 'rgba(0, 106, 204, 0.12)' },
+                        ]}
+                        onPress={() => {
+                          setSelectedMonth(opt.value);
+                          setIsMonthModalOpen(false);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <Text
+                          style={[
+                            styles.modalOptionText,
+                            { color: isSelected ? colors.primary : themeColors.textPrimary },
+                            isSelected && { fontWeight: '800' },
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               </View>
-            );
-          })}
-        </View>
-      )}
-    </ScrollView>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+
+      {/* ========================================================================= */}
+      {/* DROPDOWN 2 MODAL: TYPE FILTER (All, Working, Holidays, Exams)             */}
+      {/* ========================================================================= */}
+      <Modal
+        visible={isTypeModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsTypeModalOpen(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setIsTypeModalOpen(false)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={[styles.modalCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                <View style={styles.modalHeader}>
+                  <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Filter by Day Type</Text>
+                  <TouchableOpacity onPress={() => setIsTypeModalOpen(false)}>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.modalOptionsList}>
+                  {typeOptions.map((opt) => {
+                    const isSelected = typeFilter === opt.value;
+                    return (
+                      <TouchableOpacity
+                        key={opt.value}
+                        style={[
+                          styles.modalOptionItem,
+                          { borderColor: themeColors.border },
+                          isSelected && { backgroundColor: 'rgba(0, 106, 204, 0.12)' },
+                        ]}
+                        onPress={() => {
+                          setTypeFilter(opt.value);
+                          setIsTypeModalOpen(false);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <Text
+                          style={[
+                            styles.modalOptionText,
+                            { color: isSelected ? colors.primary : themeColors.textPrimary },
+                            isSelected && { fontWeight: '800' },
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+    </View>
   );
 }
 
@@ -262,7 +444,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   banner: {
     backgroundColor: '#FFFFFF',
@@ -333,75 +515,94 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 16,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginTop: 2,
   },
-  monthScroll: {
-    gap: 8,
-    paddingBottom: 12,
-  },
-  monthChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 10,
-    backgroundColor: '#E2E8F0',
-  },
-  monthChipActive: {
-    backgroundColor: '#2563EB',
-  },
-  monthChipText: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 12,
-    color: '#475569',
-    fontWeight: '700',
-  },
-  monthChipTextActive: {
-    color: '#FFFFFF',
-  },
-  filterSection: {
+  filterCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 12,
-    marginBottom: 14,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: colors.border,
+    ...shadows.card,
   },
-  typeTabsRow: {
+  searchBox: {
     flexDirection: 'row',
-    gap: 6,
-    marginBottom: 10,
-  },
-  typeTab: {
-    flex: 1,
-    paddingVertical: 6,
-    borderRadius: 8,
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
-  },
-  typeTabActive: {
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#3B82F6',
-  },
-  typeTabText: {
-    fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 11.5,
-    color: '#64748B',
-    fontWeight: '700',
-  },
-  typeTabTextActive: {
-    color: '#1D4ED8',
-  },
-  searchInput: {
     backgroundColor: '#F8FAFC',
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#CBD5E1',
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    fontSize: 12.5,
-    fontFamily: 'PlusJakartaSans-Regular',
-    color: '#0F172A',
+    marginBottom: 12,
+  },
+  searchIcon: {
+    fontSize: 14,
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    height: 40,
+    fontSize: 13,
+    fontFamily: 'PlusJakartaSans-Medium',
+  },
+  clearIcon: {
+    fontSize: 14,
+    color: '#94A3B8',
+    padding: 4,
+  },
+  dropdownsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 10,
+  },
+  dropdownTrigger: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    backgroundColor: '#F8FAFC',
+  },
+  dropdownTriggerInner: {
+    flex: 1,
+  },
+  dropdownLabel: {
+    fontSize: 10,
+    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  dropdownValue: {
+    fontSize: 13,
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontWeight: '700',
+    marginTop: 1,
+  },
+  dropdownArrow: {
+    fontSize: 10,
+    marginLeft: 6,
+  },
+  filterMetaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 4,
+  },
+  filterMetaText: {
+    fontSize: 11.5,
+    fontFamily: 'PlusJakartaSans-Medium',
+  },
+  resetFilterText: {
+    fontSize: 11.5,
+    fontFamily: 'PlusJakartaSans-Bold',
+    color: colors.primary,
+    fontWeight: '700',
   },
   loadingBox: {
     paddingVertical: 40,
@@ -410,19 +611,41 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: 'PlusJakartaSans-SemiBold',
     fontSize: 13,
-    color: colors.textSecondary,
     marginTop: 8,
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 24,
+    borderRadius: 16,
+    padding: 28,
     alignItems: 'center',
+    borderWidth: 1,
+  },
+  emptyEmoji: {
+    fontSize: 32,
+    marginBottom: 8,
+  },
+  emptyTitle: {
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: 4,
   },
   emptyText: {
     fontFamily: 'PlusJakartaSans-Medium',
-    fontSize: 13,
-    color: colors.textSecondary,
+    fontSize: 12.5,
+    textAlign: 'center',
+    marginBottom: 14,
+  },
+  resetBtn: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  resetBtnText: {
+    color: '#FFFFFF',
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 12,
+    fontWeight: '700',
   },
   list: {
     gap: 10,
@@ -441,9 +664,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAF5FF',
     borderColor: '#D8B4FE',
   },
+  cardExamDark: {
+    backgroundColor: 'rgba(147, 51, 234, 0.15)',
+    borderColor: 'rgba(147, 51, 234, 0.4)',
+  },
   cardHoliday: {
     backgroundColor: '#FFFBEB',
     borderColor: '#FDE68A',
+  },
+  cardHolidayDark: {
+    backgroundColor: 'rgba(217, 119, 6, 0.15)',
+    borderColor: 'rgba(217, 119, 6, 0.4)',
   },
   dateBox: {
     width: 64,
@@ -537,6 +768,61 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-SemiBold',
     fontSize: 13,
     fontWeight: '600',
-    color: '#1E293B',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 340,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 18,
+    ...shadows.card,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+    paddingBottom: 10,
+  },
+  modalTitle: {
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  modalClose: {
+    fontSize: 18,
+    fontWeight: '600',
+    padding: 4,
+  },
+  modalOptionsList: {
+    gap: 8,
+  },
+  modalOptionItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  modalOptionText: {
+    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  modalOptionCheck: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: colors.primary,
   },
 });

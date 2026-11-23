@@ -8,11 +8,13 @@ import {
   Image,
 } from 'react-native';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 const schoolIcon = require('../../assets/school icon.png');
 const vanIcon = require('../../assets/schoolvan icon.png');
 
 export default function FeesScreen() {
+  const { isDark, colors: themeColors } = useTheme();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = () => {
@@ -22,8 +24,8 @@ export default function FeesScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
+      style={[styles.container, { backgroundColor: themeColors.bgLight }]}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom: 110 }]}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -49,13 +51,13 @@ export default function FeesScreen() {
         <Text style={styles.sectionTitle}>Invoice History</Text>
 
         {/* Invoice 1: School Tuition Fees */}
-        <View style={styles.invoiceCard}>
+        <View style={[styles.invoiceCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <View style={styles.invoiceTopRow}>
             <View style={styles.invoiceInfoLeft}>
               <Image source={schoolIcon} style={styles.invoiceIconImage} resizeMode="contain" />
               <View style={styles.invoiceTextGroup}>
-                <Text style={styles.invoiceTitle}>School Tuition Fees</Text>
-                <Text style={styles.invoicePeriod}>Jun - Dec 2026-27</Text>
+                <Text style={[styles.invoiceTitle, { color: themeColors.textPrimary }]}>School Tuition Fees</Text>
+                <Text style={[styles.invoicePeriod, { color: themeColors.textSecondary }]}>Jun - Dec 2026-27</Text>
               </View>
             </View>
 
@@ -67,19 +69,19 @@ export default function FeesScreen() {
           <View style={styles.invoiceDivider} />
 
           <View style={styles.invoiceBottomRow}>
-            <Text style={styles.invoiceAmount}>₹56,000</Text>
-            <Text style={styles.invoicePaidOn}>Paid on 10 Jun 2026</Text>
+            <Text style={[styles.invoiceAmount, { color: themeColors.textPrimary }]}>₹56,000</Text>
+            <Text style={[styles.invoicePaidOn, { color: themeColors.textSecondary }]}>Paid on 10 Jun 2026</Text>
           </View>
         </View>
 
         {/* Invoice 2: Van Fees */}
-        <View style={styles.invoiceCard}>
+        <View style={[styles.invoiceCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <View style={styles.invoiceTopRow}>
             <View style={styles.invoiceInfoLeft}>
               <Image source={vanIcon} style={styles.invoiceIconImage} resizeMode="contain" />
               <View style={styles.invoiceTextGroup}>
-                <Text style={styles.invoiceTitle}>Van Fees</Text>
-                <Text style={styles.invoicePeriod}>Jun - Dec 2026-27</Text>
+                <Text style={[styles.invoiceTitle, { color: themeColors.textPrimary }]}>Van Fees</Text>
+                <Text style={[styles.invoicePeriod, { color: themeColors.textSecondary }]}>Jun - Dec 2026-27</Text>
               </View>
             </View>
 
@@ -91,8 +93,8 @@ export default function FeesScreen() {
           <View style={styles.invoiceDivider} />
 
           <View style={styles.invoiceBottomRow}>
-            <Text style={styles.invoiceAmount}>₹12,000</Text>
-            <Text style={styles.invoicePaidOn}>Paid on 10 Jun 2026</Text>
+            <Text style={[styles.invoiceAmount, { color: themeColors.textPrimary }]}>₹12,000</Text>
+            <Text style={[styles.invoicePaidOn, { color: themeColors.textSecondary }]}>Paid on 10 Jun 2026</Text>
           </View>
         </View>
       </View>
@@ -100,7 +102,7 @@ export default function FeesScreen() {
       {/* 2. TWO CARDS IN A ROW: SCHOOL FEES & VAN FEES */}
       <View style={styles.cardsRow}>
         {/* Left Card: School Fees */}
-        <View style={styles.feeCard}>
+        <View style={[styles.feeCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <View style={styles.cardHeaderRow}>
             <Image source={schoolIcon} style={styles.cardIconImage} resizeMode="contain" />
             <View style={styles.cardPaidBadge}>
@@ -108,20 +110,20 @@ export default function FeesScreen() {
             </View>
           </View>
 
-          <Text style={styles.cardTitle}>School Fees</Text>
-          <Text style={styles.cardPeriod}>Jun - Dec 2026-27</Text>
+          <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>School Fees</Text>
+          <Text style={[styles.cardPeriod, { color: themeColors.textSecondary }]}>Jun - Dec 2026-27</Text>
 
           <View style={styles.cardDivider} />
 
           <View style={styles.cardDetailsBox}>
             <Text style={styles.cardDetailLabel}>Fees Detail</Text>
-            <Text style={styles.cardAmount}>₹56,000</Text>
-            <Text style={styles.cardTermText}>Term 1 & 2 Period</Text>
+            <Text style={[styles.cardAmount, { color: themeColors.textPrimary }]}>₹56,000</Text>
+            <Text style={[styles.cardTermText, { color: themeColors.textSecondary }]}>Term 1 & 2 Period</Text>
           </View>
         </View>
 
         {/* Right Card: Van Fees */}
-        <View style={styles.feeCard}>
+        <View style={[styles.feeCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <View style={styles.cardHeaderRow}>
             <Image source={vanIcon} style={styles.cardIconImage} resizeMode="contain" />
             <View style={styles.cardPaidBadge}>
@@ -129,15 +131,15 @@ export default function FeesScreen() {
             </View>
           </View>
 
-          <Text style={styles.cardTitle}>Van Fees</Text>
-          <Text style={styles.cardPeriod}>Jun - Dec 2026-27</Text>
+          <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Van Fees</Text>
+          <Text style={[styles.cardPeriod, { color: themeColors.textSecondary }]}>Jun - Dec 2026-27</Text>
 
           <View style={styles.cardDivider} />
 
           <View style={styles.cardDetailsBox}>
             <Text style={styles.cardDetailLabel}>Fees Detail</Text>
-            <Text style={styles.cardAmount}>₹12,000</Text>
-            <Text style={styles.cardTermText}>Term 1 & 2 Period</Text>
+            <Text style={[styles.cardAmount, { color: themeColors.textPrimary }]}>₹12,000</Text>
+            <Text style={[styles.cardTermText, { color: themeColors.textSecondary }]}>Term 1 & 2 Period</Text>
           </View>
         </View>
       </View>
@@ -208,7 +210,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   invoiceCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
@@ -291,7 +293,7 @@ const styles = StyleSheet.create({
   },
   feeCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,

@@ -12,8 +12,10 @@ import Svg, { Path, Circle } from 'react-native-svg';
 import { mobileApi } from '../services/mobileApi';
 import { useAuth } from '../context/AuthContext';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function FacultyAttendanceScreen() {
+  const { isDark, colors: themeColors } = useTheme();
   const { user } = useAuth();
   const [teachers, setTeachers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,42 +56,42 @@ export default function FacultyAttendanceScreen() {
   const leaveCount = Object.values(attendance).filter((s) => s === 'LEAVE').length;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
       {/* Header Info */}
       <View style={styles.headerBanner}>
         <View>
-          <Text style={styles.bannerTitle}>Faculty Attendance</Text>
-          <Text style={styles.bannerSubtitle}>
+          <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>Faculty Attendance</Text>
+          <Text style={[styles.bannerSubtitle, { color: themeColors.textSecondary }]}>
             {user?.institute?.name || 'Sri Krishna College of Technology'} • Department Roster
           </Text>
         </View>
-        <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.8}>
+        <TouchableOpacity style={[styles.saveBtn, { backgroundColor: themeColors.primary }]} onPress={handleSave} activeOpacity={0.8}>
           <Text style={styles.saveBtnText}>Save</Text>
         </TouchableOpacity>
       </View>
 
       {/* Metrics Row */}
       <View style={styles.metricsRow}>
-        <View style={styles.metricCard}>
-          <Text style={styles.metricLabel}>Total Staff</Text>
-          <Text style={styles.metricVal}>{teachers.length}</Text>
+        <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+          <Text style={[styles.metricLabel, { color: themeColors.textSecondary }]}>Total Staff</Text>
+          <Text style={[styles.metricVal, { color: themeColors.textPrimary }]}>{teachers.length}</Text>
         </View>
-        <View style={styles.metricCard}>
+        <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <Text style={[styles.metricLabel, { color: '#16A34A' }]}>Present</Text>
           <Text style={[styles.metricVal, { color: '#16A34A' }]}>{presentCount}</Text>
         </View>
-        <View style={styles.metricCard}>
+        <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <Text style={[styles.metricLabel, { color: '#0284C7' }]}>On Duty</Text>
           <Text style={[styles.metricVal, { color: '#0284C7' }]}>{odCount}</Text>
         </View>
-        <View style={styles.metricCard}>
+        <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <Text style={[styles.metricLabel, { color: '#DC2626' }]}>Leave</Text>
           <Text style={[styles.metricVal, { color: '#DC2626' }]}>{leaveCount}</Text>
         </View>
       </View>
 
       {/* Faculty List */}
-      <Text style={styles.sectionTitle}>Faculty Roster</Text>
+      <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Faculty Roster</Text>
       {loading ? (
         <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 24 }} />
       ) : (
@@ -97,7 +99,7 @@ export default function FacultyAttendanceScreen() {
           {teachers.map((t) => {
             const cur = attendance[t.id] || 'PRESENT';
             return (
-              <View key={t.id} style={styles.facultyCard}>
+              <View key={t.id} style={[styles.facultyCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
                 <View style={styles.cardHeader}>
                   <View style={styles.avatar}>
                     <Text style={styles.avatarText}>
@@ -105,7 +107,7 @@ export default function FacultyAttendanceScreen() {
                     </Text>
                   </View>
                   <View style={styles.cardInfo}>
-                    <Text style={styles.facultyName}>{t.full_name || t.employee_number}</Text>
+                    <Text style={[styles.facultyName, { color: themeColors.textPrimary }]}>{t.full_name || t.employee_number}</Text>
                     <Text style={styles.facultyDept}>{t.department || 'Information Technology'}</Text>
                     <Text style={styles.facultyEmp}>ID: {t.employee_number}</Text>
                   </View>
@@ -192,7 +194,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 20,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
   bannerSubtitle: {
     fontFamily: 'PlusJakartaSans-Medium',
@@ -201,7 +203,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   saveBtn: {
-    backgroundColor: '#0F172A',
+    backgroundColor: colors.primary,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 10,
@@ -218,7 +220,7 @@ const styles = StyleSheet.create({
   },
   metricCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 12,
     padding: 10,
     alignItems: 'center',
@@ -234,21 +236,21 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 16,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginTop: 2,
   },
   sectionTitle: {
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
     marginBottom: 12,
   },
   list: {
     gap: 12,
   },
   facultyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
@@ -284,7 +286,7 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans-Bold',
     fontSize: 14.5,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.textPrimary,
   },
   facultyDept: {
     fontFamily: 'PlusJakartaSans-Medium',

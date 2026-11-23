@@ -9,8 +9,10 @@ import {
 } from 'react-native';
 import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function TeachersScreen() {
+  const { isDark, colors: themeColors } = useTheme();
   const [teachers, setTeachers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -44,9 +46,9 @@ export default function TeachersScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: themeColors.bgLight }]}>
       <View style={styles.headerStrip}>
-        <Text style={styles.headerTitle}>Faculty & Staff Directory</Text>
+        <Text style={[styles.headerTitle, { color: themeColors.textPrimary }]}>Faculty & Staff Directory</Text>
         <Text style={styles.headerCount}>{teachers.length} members</Text>
       </View>
 
@@ -70,7 +72,7 @@ export default function TeachersScreen() {
             />
           }
           renderItem={({ item }) => (
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
               <View style={styles.cardRow}>
                 <View style={styles.avatar}>
                   <Text style={styles.avatarText}>{getInitials(item.full_name)}</Text>
@@ -78,7 +80,7 @@ export default function TeachersScreen() {
 
                 <View style={styles.cardBody}>
                   <View style={styles.topRow}>
-                    <Text style={styles.name}>{item.full_name}</Text>
+                    <Text style={[styles.name, { color: themeColors.textPrimary }]}>{item.full_name}</Text>
                     <View style={styles.statusBadge}>
                       <Text style={styles.statusText}>{item.status}</Text>
                     </View>
@@ -96,11 +98,11 @@ export default function TeachersScreen() {
                   </View>
 
                   <View style={styles.contactRow}>
-                    <Text style={styles.contactItem} numberOfLines={1}>
+                    <Text style={[styles.contactItem, { color: themeColors.textSecondary }]} >
                       ✉️ {item.email}
                     </Text>
                     {item.phone && (
-                      <Text style={styles.contactItem}>📞 {item.phone}</Text>
+                      <Text style={[styles.contactItem, { color: themeColors.textSecondary }]}>📞 {item.phone}</Text>
                     )}
                   </View>
                 </View>
@@ -114,7 +116,7 @@ export default function TeachersScreen() {
               <Text style={styles.emptySub}>Staff assignments will be listed here</Text>
             </View>
           }
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: 110 }]}
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -161,7 +163,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
