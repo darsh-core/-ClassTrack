@@ -8,7 +8,7 @@ import { Plus, Bell, Megaphone, Users, Calendar } from 'lucide-react';
 
 export default function Announcements() {
   const { hasRole } = useAuth();
-  const canPublish = hasRole(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER']);
+  const canPublish = hasRole(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'HOD']);
 
   const [announcements, setAnnouncements] = useState([]);
   const [sections, setSections] = useState([]);

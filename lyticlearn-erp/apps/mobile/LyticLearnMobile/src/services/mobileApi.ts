@@ -142,7 +142,12 @@ export const mobileApi = {
     getSummary: () => request('/fees/summary'),
   },
   announcements: {
-    getAll: () => request('/announcements'),
+    getAll: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/announcements${q ? `?${q}` : ''}`);
+    },
+    create: (data: { title: string; message: string; targetType?: string; sectionId?: string }) =>
+      request('/announcements', { method: 'POST', body: JSON.stringify(data) }),
   },
   calendar: {
     get: (params = '') => request(`/academics/calendar${params ? `?${params}` : ''}`),

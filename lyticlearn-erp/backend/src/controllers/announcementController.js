@@ -8,9 +8,12 @@ async function getAnnouncements(req, res, next) {
 
     let query = `
       SELECT a.*, u.full_name AS created_by_name,
+             r.role_code AS creator_role_code, r.role_name AS creator_role_name,
              s.section_name, c.class_name
       FROM announcements a
       JOIN users u ON a.created_by = u.id
+      LEFT JOIN user_roles ur ON u.id = ur.user_id
+      LEFT JOIN roles r ON ur.role_id = r.id
       LEFT JOIN sections s ON a.section_id = s.id
       LEFT JOIN classes c ON s.class_id = c.id
       WHERE 1=1

@@ -14,7 +14,7 @@ const router = express.Router();
 router.use(authenticate, enforceTenantIsolation);
 
 router.get('/', getAnnouncements);
-router.post('/', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER']), createAnnouncement);
+router.post('/', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'HOD']), createAnnouncement);
 
 router.get('/notifications', getNotifications);
 router.put('/notifications/:id/read', markNotificationAsRead);
