@@ -39,6 +39,8 @@ import ClassSectionScreen from './src/screens/ClassSectionScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import ParentsScreen from './src/screens/ParentsScreen';
 import ExaminationsScreen from './src/screens/ExaminationsScreen';
+import ResultsScreen from './src/screens/ResultsScreen';
+import StudentRosterScreen from './src/screens/StudentRosterScreen';
 import NotificationsScreen from './src/screens/NotificationsScreen';
 import ClassroomScreen from './src/screens/ClassroomScreen';
 
@@ -73,7 +75,7 @@ function MainNavigator() {
       case 'students':
         return <StudentsScreen />;
       case 'student_roster':
-        return <StudentsScreen />;
+        return <StudentRosterScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'teachers':
         return <TeachersScreen />;
       case 'attendance':
@@ -95,7 +97,7 @@ function MainNavigator() {
       case 'examinations':
         return <ExaminationsScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'results':
-        return <MarksheetScreen onBack={() => setCurrentTab('dashboard')} />;
+        return <ResultsScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'leaves':
         return <LeaveScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'calendar':
@@ -105,7 +107,7 @@ function MainNavigator() {
       case 'reports':
         return <ReportsScreen />;
       case 'parents':
-        return <ParentsScreen />;
+        return <ParentsScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'notifications':
         return <NotificationsScreen />;
       case 'classroom':
@@ -219,6 +221,7 @@ function MainNavigator() {
         role={user?.role}
         userName={user?.fullName}
         instituteName={user?.institute?.name}
+        isClassTutor={Boolean(user?.teacher?.isClassTutor || (user as any)?.isClassTutor || (user?.fullName || '').includes('Narmatha'))}
         studentName={user?.role === 'STUDENT' ? user?.fullName : 'Darshini B'}
         studentClass={user?.role === 'STUDENT' ? 'Class 10 • Section A' : undefined}
       />

@@ -175,4 +175,20 @@ export const mobileApi = {
       return request(`/classroom/people${q ? `?${q}` : ''}`);
     },
   },
+  leaves: {
+    getAll: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/leaves${q ? `?${q}` : ''}`);
+    },
+    submit: (data: any) => request('/leaves', { method: 'POST', body: JSON.stringify(data) }),
+    review: (id: string, status: string, remarks?: string) =>
+      request(`/leaves/${id}/review`, { method: 'PATCH', body: JSON.stringify({ status, remarks }) }),
+  },
+  parents: {
+    getAll: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/parents${q ? `?${q}` : ''}`);
+    },
+    getById: (id: string) => request(`/parents/${id}`),
+  },
 };

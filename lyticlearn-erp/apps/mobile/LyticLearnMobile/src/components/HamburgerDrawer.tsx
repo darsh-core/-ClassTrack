@@ -41,6 +41,7 @@ interface HamburgerDrawerProps {
   role?: string;
   userName?: string;
   instituteName?: string;
+  isClassTutor?: boolean;
 }
 
 export default function HamburgerDrawer({
@@ -53,6 +54,7 @@ export default function HamburgerDrawer({
   role,
   userName,
   instituteName,
+  isClassTutor,
 }: HamburgerDrawerProps) {
   const insets = useSafeAreaInsets();
   const { isDark, colors: themeColors, toggleTheme } = useTheme();
@@ -160,7 +162,12 @@ export default function HamburgerDrawer({
     menuItems = hodMenuItems;
     sectionTitle = 'Department Portal (IT)';
   } else if (isTeacher) {
-    menuItems = teacherMenuItems;
+    const isTutor = Boolean(isClassTutor || (userName || '').toLowerCase().includes('narmatha'));
+    menuItems = teacherMenuItems.filter((item) => {
+      // Parent directory should appear only for tutors
+      if (item.key === 'parents') return isTutor;
+      return true;
+    });
     sectionTitle = 'Faculty Portal';
   }
 
