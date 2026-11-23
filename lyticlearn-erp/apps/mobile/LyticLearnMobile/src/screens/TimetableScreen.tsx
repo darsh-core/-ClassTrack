@@ -776,6 +776,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
+    minWidth: 0,
+    marginRight: 8,
   },
   statusIndicatorDot: {
     width: 8,
@@ -796,11 +799,15 @@ const styles = StyleSheet.create({
   },
   markAttendanceBtn: {
     backgroundColor: 'rgba(0, 106, 204, 0.12)',
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: 'rgba(0, 106, 204, 0.3)',
+    flexShrink: 0,
+    minWidth: 105,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   markAttendanceBtnText: {
     fontFamily: 'PlusJakartaSans-Bold',

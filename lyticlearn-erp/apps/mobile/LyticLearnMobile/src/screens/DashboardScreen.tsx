@@ -534,7 +534,7 @@ export default function DashboardScreen({
                 style={[styles.teacherBtn, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9', borderColor: colors.border }]}
                 onPress={() => onNavigate && onNavigate('timetable')}
               >
-                <Text style={[styles.teacherBtnText, { color: colors.textPrimary }]}>⏰ Master Timetable</Text>
+                <Text style={[styles.teacherBtnText, { color: colors.textPrimary }]}>Master Timetable</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.teacherBtnPrimary, { backgroundColor: colors.primary }]}
@@ -574,7 +574,7 @@ export default function DashboardScreen({
 
           {/* Today's Teaching Schedule */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
-            <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>⏰ Today's Teaching Schedule</Text>
+            <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Today's Teaching Schedule</Text>
             {(data.todayTimetable?.length > 0 ? data.todayTimetable : studentPeriods).map((tt: any, idx: number) => (
               <View key={tt.id || idx} style={[styles.timetableRow, { borderBottomColor: colors.border }]}>
                 <View style={styles.periodCol}>
@@ -671,7 +671,7 @@ export default function DashboardScreen({
 
           {/* Today's Schedule Periods */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
-            <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>⏰ Today's Class Timetable</Text>
+            <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Today's Class Timetable</Text>
             {studentPeriods.map((p: any) => (
               <View key={p.period_number} style={[styles.timetableRow, { borderBottomColor: colors.border }]}>
                 <View style={styles.periodCol}>
@@ -890,12 +890,14 @@ const styles = StyleSheet.create({
   },
   dateRight: {
     marginLeft: 8,
+    flexShrink: 0,
   },
   datePill: {
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
+    flexShrink: 0,
   },
   dateText: {
     color: '#FFFFFF',
@@ -1190,25 +1192,31 @@ const styles = StyleSheet.create({
   },
   teacherBtn: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 4,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   teacherBtnText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
+    textAlign: 'center',
   },
   teacherBtnPrimary: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 4,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   teacherBtnPrimaryText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
+    textAlign: 'center',
   },
   timetableRow: {
     flexDirection: 'row',
@@ -1236,14 +1244,19 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   smallActionBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    flexShrink: 0,
+    minWidth: 84,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   smallActionBtnText: {
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700',
+    textAlign: 'center',
   },
   studentProfileCard: {
     borderRadius: 16,

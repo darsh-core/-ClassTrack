@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorMessage from '../components/common/ErrorMessage';
 import Modal from '../components/common/Modal';
-import { Plus, UserCheck, Search, Link2, ShieldCheck } from 'lucide-react';
+import { Plus, UserCheck, Search, Link2, ShieldCheck, Phone, Mail } from 'lucide-react';
 
 export default function Parents() {
   const { user, hasRole } = useAuth();
@@ -306,8 +306,8 @@ export default function Parents() {
                       </td>
                       <td style={{ fontSize: '12.5px', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>
                         {p.father_phone ? (
-                          <a href={`tel:${p.father_phone}`} style={{ color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600 }}>
-                            📞 {p.father_phone}
+                          <a href={`tel:${p.father_phone}`} style={{ color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <Phone size={12} color="var(--brand-l20)" /> {p.father_phone}
                           </a>
                         ) : (
                           <span style={{ color: 'var(--text-muted)' }}>—</span>
@@ -315,8 +315,8 @@ export default function Parents() {
                       </td>
                       <td style={{ fontSize: '12.5px', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>
                         {p.mother_phone ? (
-                          <a href={`tel:${p.mother_phone}`} style={{ color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600 }}>
-                            📞 {p.mother_phone}
+                          <a href={`tel:${p.mother_phone}`} style={{ color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <Phone size={12} color="var(--brand-l20)" /> {p.mother_phone}
                           </a>
                         ) : (
                           <span style={{ color: 'var(--text-muted)' }}>—</span>
@@ -510,11 +510,11 @@ export default function Parents() {
               <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '8px' }}>
                 {selectedParent.parent_name || selectedParent.full_name || '—'}
               </div>
-              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-                📞 <strong>Phone:</strong> {selectedParent.father_phone || selectedParent.phone || 'N/A'}
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Phone size={13} color="var(--brand-l20)" /> <strong>Phone:</strong> {selectedParent.father_phone || selectedParent.phone || 'N/A'}
               </div>
-              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                ✉️ <strong>Email:</strong> {selectedParent.father_email || selectedParent.email || 'N/A'}
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Mail size={13} color="var(--brand-l20)" /> <strong>Email:</strong> {selectedParent.father_email || selectedParent.email || 'N/A'}
               </div>
             </div>
 
@@ -529,11 +529,11 @@ export default function Parents() {
               <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '8px' }}>
                 Mother of {selectedParent.student_name || 'Student'}
               </div>
-              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-                📞 <strong>Phone:</strong> {selectedParent.mother_phone || 'N/A'}
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Phone size={13} color="#A78BFA" /> <strong>Phone:</strong> {selectedParent.mother_phone || 'N/A'}
               </div>
-              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                ✉️ <strong>Email:</strong> {selectedParent.mother_email || 'N/A'}
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Mail size={13} color="#A78BFA" /> <strong>Email:</strong> {selectedParent.mother_email || 'N/A'}
               </div>
             </div>
           </div>

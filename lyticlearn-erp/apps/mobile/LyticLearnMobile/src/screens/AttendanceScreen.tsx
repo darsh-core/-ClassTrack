@@ -2088,7 +2088,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                       onPress={() => openStudentProfile(st)}
                       activeOpacity={0.7}
                     >
-                      <Text style={[styles.facultyStudentName, { color: colors.textPrimary }]}>
+                      <Text style={[styles.facultyStudentName, { color: colors.textPrimary }]} numberOfLines={1} ellipsizeMode="tail">
                         {st.full_name?.toUpperCase() || 'STUDENT'}
                       </Text>
                       <Text style={[styles.facultyStudentAdm, { color: colors.textSecondary }]}>
@@ -2942,7 +2942,9 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0,
+    paddingHorizontal: 2,
+    textAlign: 'center',
   },
   facultyStatVal: {
     fontSize: 22,
@@ -2954,8 +2956,8 @@ const styles = StyleSheet.create({
   },
   facultyStudentCard: {
     borderRadius: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -2964,12 +2966,12 @@ const styles = StyleSheet.create({
   },
   facultyStudentInfo: {
     flex: 1,
-    paddingRight: 10,
+    paddingRight: 8,
+    minWidth: 0,
   },
   facultyStudentName: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '800',
-    letterSpacing: -0.2,
   },
   facultyStudentAdm: {
     fontSize: 11,
@@ -2978,14 +2980,15 @@ const styles = StyleSheet.create({
   },
   facultyPillsRow: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 4,
     alignItems: 'center',
+    flexShrink: 0,
   },
   facultyPillBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 18,
-    minWidth: 54,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 14,
+    minWidth: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -3002,8 +3005,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   facultyPillText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '700',
+    paddingHorizontal: 1,
+    textAlign: 'center',
   },
   facultyBottomBar: {
     flexDirection: 'row',

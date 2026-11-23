@@ -850,29 +850,34 @@ const styles = StyleSheet.create({
     borderTopColor: '#E2E8F0',
   },
   actionBtn: {
-    flex: 1,
     paddingVertical: 9,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   approveBtn: {
+    flex: 3,
     backgroundColor: '#16A34A',
+    paddingHorizontal: 8,
   },
   approveBtnText: {
     color: '#FFFFFF',
     fontWeight: '800',
-    fontSize: 12,
+    fontSize: 11.5,
+    textAlign: 'center',
   },
   rejectBtn: {
+    flex: 1,
     backgroundColor: 'rgba(220, 38, 38, 0.1)',
     borderWidth: 1.5,
     borderColor: '#DC2626',
+    paddingHorizontal: 8,
   },
   rejectBtnText: {
     color: '#DC2626',
     fontWeight: '800',
-    fontSize: 12,
+    fontSize: 11.5,
+    textAlign: 'center',
   },
   emptyCard: {
     padding: 40,

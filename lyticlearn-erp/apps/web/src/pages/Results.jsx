@@ -454,6 +454,7 @@ export default function Results() {
           </button>
 
           <select
+            className="form-control"
             value={adminExam}
             onChange={(e) => setAdminExam(e.target.value)}
             style={{
@@ -473,9 +474,10 @@ export default function Results() {
           </select>
 
           <div style={{ position: 'relative' }}>
-            <Search size={16} color="#94A3B8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+            <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '12px', top: '12px' }} />
             <input
               type="text"
+              className="form-control"
               placeholder="Search student or register no..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -484,6 +486,8 @@ export default function Results() {
                 borderRadius: '10px',
                 border: '1px solid var(--border-color)',
                 fontSize: '13.5px',
+                backgroundColor: 'var(--bg-card)',
+                color: 'var(--text-primary)',
                 outline: 'none',
                 width: '260px'
               }}

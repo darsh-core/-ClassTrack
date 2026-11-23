@@ -678,23 +678,30 @@ const styles = StyleSheet.create({
   tabItem: {
     flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 10,
+    paddingHorizontal: 4,
   },
   tabItemText: {
     fontSize: 13,
+    paddingHorizontal: 4,
+    textAlign: 'center',
   },
   teacherActionRow: {
     marginBottom: 14,
   },
   createPostBtn: {
     paddingVertical: 10,
+    paddingHorizontal: 12,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   createPostBtnText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
+    textAlign: 'center',
   },
   postList: {
     gap: 12,

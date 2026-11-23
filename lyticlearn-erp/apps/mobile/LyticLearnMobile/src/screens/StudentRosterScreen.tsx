@@ -190,11 +190,11 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                     <Text style={styles.rollText}>#{roll}</Text>
                   </View>
 
-                  <View style={{ flex: 1, marginHorizontal: 8 }}>
-                    <Text style={[styles.studentName, { color: themeColors.textPrimary }]} numberOfLines={1}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.studentName, { color: themeColors.textPrimary }]} numberOfLines={1} ellipsizeMode="tail">
                       {item.full_name}
                     </Text>
-                    <Text style={styles.regText}>{reg}</Text>
+                    <Text style={styles.regText} numberOfLines={1}>{reg}</Text>
                   </View>
 
                   <View style={styles.activeBadge}>
@@ -206,22 +206,22 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                 <View style={[styles.detailsBox, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC' }]}>
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Class & Section:</Text>
-                    <Text style={[styles.detailVal, { color: themeColors.textPrimary }]}>
+                    <Text style={[styles.detailVal, { color: themeColors.textPrimary }]} numberOfLines={1} ellipsizeMode="tail">
                       {item.class_name || 'III Year IT'} • {item.section_name || 'Section E'}
                     </Text>
                   </View>
 
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Gender / Blood:</Text>
-                    <Text style={[styles.detailVal, { color: themeColors.textPrimary }]}>
+                    <Text style={[styles.detailVal, { color: themeColors.textPrimary }]} numberOfLines={1} ellipsizeMode="tail">
                       {gender} • <Text style={{ color: colors.primary, fontWeight: '700' }}>{blood}</Text>
                     </Text>
                   </View>
 
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Emergency Contact:</Text>
-                    <TouchableOpacity onPress={() => handleCall(phone)}>
-                      <Text style={[styles.detailVal, { color: colors.primary, textDecorationLine: 'underline' }]}>
+                    <TouchableOpacity onPress={() => handleCall(phone)} style={{ flex: 1, alignItems: 'flex-end' }}>
+                      <Text style={[styles.detailVal, { color: colors.primary, textDecorationLine: 'underline' }]} numberOfLines={1}>
                         Phone: {phone}
                       </Text>
                     </TouchableOpacity>
@@ -442,21 +442,24 @@ const styles = StyleSheet.create({
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginBottom: 10,
   },
   rollBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    minWidth: 40,
+    height: 32,
+    paddingHorizontal: 6,
+    borderRadius: 8,
     backgroundColor: 'rgba(0, 133, 255, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
+    marginRight: 10,
   },
   rollText: {
     color: colors.primary,
     fontWeight: '800',
-    fontSize: 13.5,
+    fontSize: 12,
+    textAlign: 'center',
   },
   studentName: {
     fontSize: 14.5,
@@ -471,13 +474,16 @@ const styles = StyleSheet.create({
   activeBadge: {
     backgroundColor: 'rgba(22, 163, 74, 0.12)',
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 6,
+    flexShrink: 0,
+    marginLeft: 8,
   },
   activeBadgeText: {
     color: '#16A34A',
     fontWeight: '800',
     fontSize: 10,
+    paddingHorizontal: 2,
   },
   detailsBox: {
     borderRadius: 10,
@@ -488,14 +494,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
   detailLabel: {
     fontSize: 11.5,
     fontWeight: '600',
+    flexShrink: 0,
   },
   detailVal: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
+    textAlign: 'right',
+    flex: 1,
   },
   cardFooter: {
     marginTop: 8,
