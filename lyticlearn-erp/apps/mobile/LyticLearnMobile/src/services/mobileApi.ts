@@ -148,6 +148,15 @@ export const mobileApi = {
     get: (params = '') => request(`/academics/calendar${params ? `?${params}` : ''}`),
     getEvents: () => request('/academics/calendar-events'),
   },
+  examinations: {
+    getExams: () => request('/examinations'),
+    getExamSubjects: (examId: string) => request(`/examinations/${examId}/subjects`),
+    getSubjectMarks: (examSubjectId: string, component?: string) =>
+      request(`/examinations/subjects/${examSubjectId}/marks${component ? `?component=${component}` : ''}`),
+    saveMarks: (data: any) => request('/examinations/marks', { method: 'POST', body: JSON.stringify(data) }),
+    getMyResults: () => request('/examinations/my-results'),
+    getHallTicket: (studentId: string, examId: string) => request(`/examinations/halltickets/${studentId}?examId=${examId}`),
+  },
   classroom: {
     getCourses: (params: Record<string, any> = {}) => {
       const q = new URLSearchParams(params).toString();

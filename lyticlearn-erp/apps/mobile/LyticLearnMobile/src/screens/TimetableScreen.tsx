@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  Modal,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { mobileApi } from '../services/mobileApi';
@@ -38,39 +40,61 @@ export default function TimetableScreen() {
   // 'CLASS_TIMETABLE': Respective class timetable (for class tutor)
   const [scheduleType, setScheduleType] = useState<'MY_FACULTY' | 'CLASS_TIMETABLE'>('MY_FACULTY');
 
-  // Dated Class Calendar States (Day Order synchronized with Academic Calendar)
-  const [selectedDate, setSelectedDate] = useState('2026-12-01'); // Default to semester start W2
+  // Day Order Filter Dropdown Options (Day I through Day V)
+  const dayOrderOptions = [
+    { order: 'I', label: 'Day Order I', date: '2026-12-02', weekday: 'Wed', count: 'W3', fullLabel: 'Day Order I (Wed • Working Day W3)' },
+    { order: 'II', label: 'Day Order II', date: '2026-12-03', weekday: 'Thu', count: 'W4', fullLabel: 'Day Order II (Thu • Working Day W4)' },
+    { order: 'III', label: 'Day Order III', date: '2026-12-04', weekday: 'Fri', count: 'W5', fullLabel: 'Day Order III (Fri • Working Day W5)' },
+    { order: 'IV', label: 'Day Order IV', date: '2026-12-05', weekday: 'Sat', count: 'W6', fullLabel: 'Day Order IV (Sat • Working Day W6)' },
+    { order: 'V', label: 'Day Order V', date: '2026-12-01', weekday: 'Tue', count: 'W2', fullLabel: 'Day Order V (Tue • Working Day W2)' },
+  ];
+
+  // Selected Day Order & Date State (Default synced to Day Order V / W2)
+  const [selectedDayOrder, setSelectedDayOrder] = useState('V');
+  const [selectedDate, setSelectedDate] = useState('2026-12-01');
+  const [isDayOrderModalOpen, setIsDayOrderModalOpen] = useState(false);
+
   const [calendarInfo, setCalendarInfo] = useState<any>(null);
   const [timetable, setTimetable] = useState<any[]>([]);
   const [facultySchedule, setFacultySchedule] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Quick Calendar Dates matching SKCT Academic Calendar
-  const quickDates = [
-    { label: '01-Dec (W2 • Day V)', date: '2026-12-01', dayOrder: 'V', weekday: 'Tue', count: 'W2' },
-    { label: '02-Dec (W3 • Day I)', date: '2026-12-02', dayOrder: 'I', weekday: 'Wed', count: 'W3' },
-    { label: '03-Dec (W4 • Day II)', date: '2026-12-03', dayOrder: 'II', weekday: 'Thu', count: 'W4' },
-    { label: '04-Dec (W5 • Day III)', date: '2026-12-04', dayOrder: 'III', weekday: 'Fri', count: 'W5' },
-    { label: '05-Dec (W6 • Day IV)', date: '2026-12-05', dayOrder: 'IV', weekday: 'Sat', count: 'W6' },
-    { label: 'Today (16-Nov • Day V)', date: '2026-11-16', dayOrder: 'V', weekday: 'Mon', count: 'W1' },
-  ];
+  // Sync to Current Date on Mount
+  useEffect(() => {
+    // Detect today's date or active semester day order
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    const match = dayOrderOptions.find((d) => d.date === todayStr);
+    if (match) {
+      setSelectedDayOrder(match.order);
+      setSelectedDate(match.date);
+    } else {
+      // Synchronized to active Academic Calendar instructional day (Day Order V)
+      setSelectedDayOrder('V');
+      setSelectedDate('2026-12-01');
+    }
+  }, []);
 
-  const currentDateObj = quickDates.find((d) => d.date === selectedDate) || quickDates[0];
+  const currentDayOrderObj = dayOrderOptions.find((d) => d.order === selectedDayOrder) || dayOrderOptions[4];
 
-  // Load Timetable data
+  // Load Timetable Data for selected Day Order & Date
   const loadTimetableData = async () => {
     try {
       setLoading(true);
 
-      // 1. Fetch Class Timetable for dated calendar
-      const classRes = await mobileApi.timetable.get(`sectionId=${tutoredSectionId}&date=${selectedDate}`);
+      // 1. Fetch Class Timetable for selected day order and section
+      const classRes = await mobileApi.timetable.get(
+        `sectionId=${tutoredSectionId}&date=${selectedDate}&dayOrder=${selectedDayOrder}`
+      );
       if (classRes && classRes.success) {
         setTimetable(classRes.timetable || []);
         setCalendarInfo(classRes.calendarInfo || null);
       }
 
-      // 2. Fetch Individual Faculty Schedule
-      const facRes = await (mobileApi.timetable as any).getFacultySchedule(`date=${selectedDate}`);
+      // 2. Fetch Individual Faculty Schedule for selected date/day order
+      const facRes = await (mobileApi.timetable as any).getFacultySchedule(
+        `date=${selectedDate}&dayOrder=${selectedDayOrder}`
+      );
       if (facRes && facRes.success && facRes.schedules) {
         setFacultySchedule(facRes.schedules);
       }
@@ -83,13 +107,13 @@ export default function TimetableScreen() {
 
   useEffect(() => {
     loadTimetableData();
-  }, [selectedDate, scheduleType]);
+  }, [selectedDate, selectedDayOrder, scheduleType]);
 
   // Quick Mark Attendance Handler
   const handleQuickMark = (item: any) => {
     Alert.alert(
       `Mark Attendance: Period ${item.period_number}`,
-      `${item.subject_name} (${item.subject_code})\nDate: ${selectedDate}\nClass: III Year IT • ${tutoredSectionName}\n\nMark all enrolled students as Present?`,
+      `${item.subject_name} (${item.subject_code})\nDate: ${selectedDate} • Day Order ${selectedDayOrder}\nClass: III Year IT • ${tutoredSectionName}\n\nMark all enrolled students as Present?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -118,8 +142,7 @@ export default function TimetableScreen() {
     );
   };
 
-  // Determine which list to display
-  // If scheduleType === 'MY_FACULTY', filter or prioritize the faculty's periods
+  // Determine periods list
   const currentFacultyPeriods = facultySchedule.length > 0
     ? facultySchedule
     : timetable.filter((t) => {
@@ -197,31 +220,31 @@ export default function TimetableScreen() {
         )}
       </View>
 
-      {/* 2. Dated Class Calendar: Quick Dates Selector */}
-      <View style={styles.quickDatesSection}>
-        <Text style={[styles.quickDatesHeader, { color: themeColors.textSecondary }]}>
-          CHOOSE CALENDAR DATE (DAY ORDER I – V):
+      {/* 2. Choose Calendar Date / Day Order Filter Dropdown */}
+      <View style={styles.dropdownSection}>
+        <Text style={[styles.dropdownSectionLabel, { color: themeColors.textSecondary }]}>
+          CHOOSE CALENDAR DATE & DAY ORDER:
         </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickDatesContent}>
-          {quickDates.map((qd) => {
-            const isSelected = selectedDate === qd.date;
-            return (
-              <TouchableOpacity
-                key={qd.date}
-                style={[
-                  styles.dateChip,
-                  { backgroundColor: isSelected ? colors.primary : themeColors.bgCard, borderColor: isSelected ? colors.primary : themeColors.border },
-                ]}
-                onPress={() => setSelectedDate(qd.date)}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.dateChipText, { color: isSelected ? '#FFFFFF' : themeColors.textPrimary }]}>
-                  {qd.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <TouchableOpacity
+          style={[
+            styles.dayOrderDropdownTrigger,
+            { backgroundColor: themeColors.bgCard, borderColor: colors.primary },
+          ]}
+          onPress={() => setIsDayOrderModalOpen(true)}
+          activeOpacity={0.8}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.dropdownSubText, { color: themeColors.textSecondary }]}>
+              Active Day Order View
+            </Text>
+            <Text style={[styles.dropdownMainValue, { color: colors.primary }]}>
+              📅 Day Order {selectedDayOrder} • {currentDayOrderObj.weekday} ({selectedDate})
+            </Text>
+          </View>
+          <View style={styles.dropdownBadge}>
+            <Text style={styles.dropdownBadgeText}>▼ Change</Text>
+          </View>
+        </TouchableOpacity>
       </View>
 
       {/* 3. Day Order Banner (Synchronized with Academic Calendar) */}
@@ -230,14 +253,14 @@ export default function TimetableScreen() {
           <View style={styles.bannerRow}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.bannerDateTitle, { color: themeColors.textPrimary }]}>
-                {selectedDate} ({currentDateObj.weekday}) • Working Day {currentDateObj.count}
+                {selectedDate} ({currentDayOrderObj.weekday}) • Working Day {currentDayOrderObj.count}
               </Text>
               <Text style={[styles.bannerDateSub, { color: themeColors.textSecondary }]}>
-                Assigned Day Order: <Text style={{ fontWeight: '800', color: colors.primary }}>{calendarInfo?.day_order || currentDateObj.dayOrder}</Text> • Even Semester 2026–2027
+                Assigned Day Order: <Text style={{ fontWeight: '800', color: colors.primary }}>Day Order {selectedDayOrder}</Text> • Even Semester 2026–2027
               </Text>
             </View>
             <View style={styles.dayOrderBadge}>
-              <Text style={styles.dayOrderBadgeText}>Day Order {calendarInfo?.day_order || currentDateObj.dayOrder}</Text>
+              <Text style={styles.dayOrderBadgeText}>Day Order {selectedDayOrder}</Text>
             </View>
           </View>
         </View>
@@ -246,7 +269,7 @@ export default function TimetableScreen() {
       {/* 4. List Subheading */}
       <View style={styles.listHeaderRow}>
         <Text style={[styles.listHeaderTitle, { color: themeColors.textPrimary }]}>
-          {scheduleType === 'MY_FACULTY' ? 'Your Scheduled Teaching Periods' : `Scheduled Periods for Day Order ${calendarInfo?.day_order || currentDateObj.dayOrder}`}
+          {scheduleType === 'MY_FACULTY' ? 'Your Scheduled Teaching Periods' : `Scheduled Periods for Day Order ${selectedDayOrder}`}
         </Text>
         <Text style={[styles.listHeaderCount, { color: themeColors.textSecondary }]}>
           {displayList.length} periods
@@ -258,7 +281,7 @@ export default function TimetableScreen() {
         <View style={styles.centerBox}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={[styles.loadingText, { color: themeColors.textSecondary }]}>
-            Loading Day Order {calendarInfo?.day_order || currentDateObj.dayOrder} timetable...
+            Loading Day Order {selectedDayOrder} timetable...
           </Text>
         </View>
       ) : (
@@ -366,7 +389,7 @@ export default function TimetableScreen() {
               </Text>
               <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
                 {scheduleType === 'MY_FACULTY'
-                  ? `You have no scheduled lectures on Day Order ${calendarInfo?.day_order || currentDateObj.dayOrder}. Free instructional hour.`
+                  ? `You have no scheduled lectures on Day Order ${selectedDayOrder}. Free instructional hour.`
                   : 'No scheduled periods found for this date order.'}
               </Text>
             </View>
@@ -375,6 +398,74 @@ export default function TimetableScreen() {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      {/* ========================================================================= */}
+      {/* DAY ORDER FILTER DROPDOWN MODAL (Day I through Day V)                     */}
+      {/* ========================================================================= */}
+      <Modal
+        visible={isDayOrderModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsDayOrderModalOpen(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setIsDayOrderModalOpen(false)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={[styles.modalCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                <View style={styles.modalHeader}>
+                  <View>
+                    <Text style={[styles.modalTitle, { color: themeColors.textPrimary }]}>Select Day Order</Text>
+                    <Text style={[styles.modalSub, { color: themeColors.textSecondary }]}>
+                      Synchronized with Academic Calendar (Day I – V)
+                    </Text>
+                  </View>
+                  <TouchableOpacity onPress={() => setIsDayOrderModalOpen(false)}>
+                    <Text style={[styles.modalClose, { color: themeColors.textSecondary }]}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.modalOptionsList}>
+                  {dayOrderOptions.map((opt) => {
+                    const isSelected = selectedDayOrder === opt.order;
+                    return (
+                      <TouchableOpacity
+                        key={opt.order}
+                        style={[
+                          styles.modalOptionItem,
+                          { borderColor: isSelected ? colors.primary : themeColors.border },
+                          isSelected && { backgroundColor: 'rgba(0, 106, 204, 0.12)' },
+                        ]}
+                        onPress={() => {
+                          setSelectedDayOrder(opt.order);
+                          setSelectedDate(opt.date);
+                          setIsDayOrderModalOpen(false);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={[
+                              styles.modalOptionOrder,
+                              { color: isSelected ? colors.primary : themeColors.textPrimary },
+                              isSelected && { fontWeight: '800' },
+                            ]}
+                          >
+                            {opt.label}
+                          </Text>
+                          <Text style={[styles.modalOptionSub, { color: themeColors.textSecondary }]}>
+                            {opt.weekday} • Working Day {opt.count} ({opt.date})
+                          </Text>
+                        </View>
+                        {isSelected && <Text style={styles.modalOptionCheck}>✓</Text>}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </View>
   );
 }
@@ -461,32 +552,51 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
   },
-  quickDatesSection: {
+  dropdownSection: {
     paddingHorizontal: 16,
-    marginTop: 6,
+    marginTop: 4,
     marginBottom: 6,
   },
-  quickDatesHeader: {
+  dropdownSectionLabel: {
     fontSize: 10.5,
     fontFamily: 'PlusJakartaSans-Bold',
     fontWeight: '800',
     letterSpacing: 0.5,
-    marginBottom: 8,
+    marginBottom: 6,
   },
-  quickDatesContent: {
-    gap: 8,
-    paddingRight: 16,
-  },
-  dateChip: {
+  dayOrderDropdownTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    ...shadows.subtle,
   },
-  dateChipText: {
+  dropdownSubText: {
+    fontSize: 10,
+    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  dropdownMainValue: {
+    fontSize: 14,
     fontFamily: 'PlusJakartaSans-Bold',
-    fontSize: 12,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  dropdownBadge: {
+    backgroundColor: 'rgba(0, 106, 204, 0.12)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  dropdownBadgeText: {
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 11.5,
     fontWeight: '700',
+    color: colors.primary,
   },
   bannerWrapper: {
     paddingHorizontal: 16,
@@ -718,5 +828,71 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 260,
     lineHeight: 18,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 340,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 18,
+    ...shadows.card,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+    paddingBottom: 10,
+  },
+  modalTitle: {
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  modalSub: {
+    fontFamily: 'PlusJakartaSans-Medium',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  modalClose: {
+    fontSize: 18,
+    fontWeight: '600',
+    padding: 4,
+  },
+  modalOptionsList: {
+    gap: 8,
+  },
+  modalOptionItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  modalOptionOrder: {
+    fontFamily: 'PlusJakartaSans-Bold',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  modalOptionSub: {
+    fontFamily: 'PlusJakartaSans-Medium',
+    fontSize: 11.5,
+    marginTop: 2,
+  },
+  modalOptionCheck: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: colors.primary,
   },
 });

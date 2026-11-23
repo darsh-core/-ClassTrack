@@ -38,6 +38,7 @@ import FacultyAttendanceScreen from './src/screens/FacultyAttendanceScreen';
 import ClassSectionScreen from './src/screens/ClassSectionScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import ParentsScreen from './src/screens/ParentsScreen';
+import ExaminationsScreen from './src/screens/ExaminationsScreen';
 import NotificationsScreen from './src/screens/NotificationsScreen';
 import ClassroomScreen from './src/screens/ClassroomScreen';
 
@@ -92,7 +93,7 @@ function MainNavigator() {
       case 'marksheet':
         return <MarksheetScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'examinations':
-        return <MarksheetScreen onBack={() => setCurrentTab('dashboard')} />;
+        return <ExaminationsScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'results':
         return <MarksheetScreen onBack={() => setCurrentTab('dashboard')} />;
       case 'leaves':
