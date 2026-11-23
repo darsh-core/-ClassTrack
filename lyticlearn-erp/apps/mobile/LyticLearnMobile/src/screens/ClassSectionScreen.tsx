@@ -110,19 +110,19 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   bannerTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 20,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   bannerSub: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12.5,
     color: '#64748B',
     marginTop: 2,
   },
   sectionHeader: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 15,
     fontWeight: '700',
     color: colors.textPrimary,
@@ -145,13 +145,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   className: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 17,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   sectionName: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 13,
     color: '#0284C7',
     marginTop: 2,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     borderColor: '#BAE6FD',
   },
   badgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     color: '#0369A1',
   },
@@ -180,12 +180,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   metaLabel: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12.5,
     color: '#64748B',
   },
   metaVal: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 12.5,
     color: colors.textPrimary,
   },

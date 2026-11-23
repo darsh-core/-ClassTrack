@@ -148,17 +148,17 @@ const styles = StyleSheet.create({
     height: 24,
   },
   tabLabel: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 10,
     marginTop: 3,
     letterSpacing: -0.2,
   },
   activeTabLabel: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontWeight: '700',
   },
   inactiveTabLabel: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontWeight: '500',
   },
 });

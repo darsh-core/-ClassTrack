@@ -127,13 +127,13 @@ function MobileAttendancePieChart({
           justifyContent: 'center',
         }}
       >
-        <Text style={{ fontFamily: 'PlusJakartaSans-Bold', fontSize: 22, fontWeight: '800', color: themeColors.textPrimary }}>
+        <Text style={{ fontFamily: 'Roboto', fontSize: 22, fontWeight: '800', color: themeColors.textPrimary }}>
           {Math.round((present / total) * 100)}%
         </Text>
-        <Text style={{ fontFamily: 'PlusJakartaSans-Bold', fontSize: 11, fontWeight: '700', color: '#16A34A', marginTop: 1 }}>
+        <Text style={{ fontFamily: 'Roboto', fontSize: 11, fontWeight: '700', color: '#16A34A', marginTop: 1 }}>
           Present
         </Text>
-        <Text style={{ fontFamily: 'PlusJakartaSans-Medium', fontSize: 10, color: '#64748B', marginTop: 1 }}>
+        <Text style={{ fontFamily: 'Roboto', fontSize: 10, color: '#64748B', marginTop: 1 }}>
           {total} Total
         </Text>
       </View>

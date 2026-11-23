@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   studentNameText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 18,
     fontWeight: '700',
     color: colors.textPrimary,
@@ -186,13 +186,13 @@ const styles = StyleSheet.create({
     borderColor: '#C7D2FE',
   },
   rollBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: '700',
     color: colors.primary,
   },
   studentSubText: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12.5,
     color: colors.textSecondary,
   },
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: '700',
     color: colors.textPrimary,
@@ -238,13 +238,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   invoiceTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 14.5,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   invoicePeriod: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12,
     color: colors.textSecondary,
     marginTop: 2,
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   paidBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: '700',
     color: '#059669',
@@ -274,14 +274,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   invoiceAmount: {
-    fontFamily: 'PlusJakartaSans-ExtraBold',
+    fontFamily: 'Roboto',
     fontSize: 18,
     fontWeight: '800',
     color: colors.textPrimary,
     letterSpacing: -0.3,
   },
   invoicePaidOn: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12,
     color: colors.textSecondary,
   },
@@ -319,19 +319,19 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   cardPaidText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 10.5,
     fontWeight: '700',
     color: '#059669',
   },
   cardTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 15,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   cardPeriod: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     color: colors.textSecondary,
     marginTop: 2,
@@ -345,12 +345,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   cardDetailLabel: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 11,
     color: colors.textSecondary,
   },
   cardAmount: {
-    fontFamily: 'PlusJakartaSans-ExtraBold',
+    fontFamily: 'Roboto',
     fontSize: 19,
     fontWeight: '800',
     color: colors.textPrimary,
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   cardTermText: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 11,
     color: colors.primary,
     marginTop: 3,

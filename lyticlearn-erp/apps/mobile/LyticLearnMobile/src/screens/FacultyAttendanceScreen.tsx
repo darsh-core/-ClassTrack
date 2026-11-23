@@ -191,13 +191,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   bannerTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 20,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   bannerSubtitle: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12,
     color: '#64748B',
     marginTop: 2,
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   saveBtnText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 13,
     color: '#FFFFFF',
   },
@@ -228,19 +228,19 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   metricLabel: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 10.5,
     color: '#64748B',
   },
   metricVal: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: '800',
     color: colors.textPrimary,
     marginTop: 2,
   },
   sectionTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 15,
     fontWeight: '700',
     color: colors.textPrimary,
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   avatarText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 18,
     color: '#2563EB',
     fontWeight: '800',
@@ -283,19 +283,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   facultyName: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 14.5,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   facultyDept: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12,
     color: '#0284C7',
     marginTop: 1,
   },
   facultyEmp: {
-    fontFamily: 'PlusJakartaSans-Regular',
+    fontFamily: 'Roboto',
     fontSize: 11,
     color: '#94A3B8',
     marginTop: 1,
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   chipText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     color: '#64748B',
   },

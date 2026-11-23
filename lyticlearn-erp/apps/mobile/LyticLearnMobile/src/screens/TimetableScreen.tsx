@@ -499,18 +499,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   facultyAvatarText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 18,
     color: '#FFFFFF',
     fontWeight: '800',
   },
   facultyName: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: '800',
   },
   facultyMeta: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     marginTop: 2,
   },
@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   tutorBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: '800',
     color: '#92400E',
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     ...shadows.subtle,
   },
   switcherTabText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -559,7 +559,7 @@ const styles = StyleSheet.create({
   },
   dropdownSectionLabel: {
     fontSize: 10.5,
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontWeight: '800',
     letterSpacing: 0.5,
     marginBottom: 6,
@@ -576,13 +576,13 @@ const styles = StyleSheet.create({
   },
   dropdownSubText: {
     fontSize: 10,
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   dropdownMainValue: {
     fontSize: 14,
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontWeight: '800',
     marginTop: 2,
   },
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   dropdownBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     fontWeight: '700',
     color: colors.primary,
@@ -614,12 +614,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   bannerDateTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 13.5,
     fontWeight: '800',
   },
   bannerDateSub: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     marginTop: 2,
   },
@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   dayOrderBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     fontWeight: '800',
     color: '#1E40AF',
@@ -644,12 +644,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   listHeaderTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: '800',
   },
   listHeaderCount: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 13,
     marginTop: 10,
   },
@@ -686,7 +686,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   periodNumberText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.3,
@@ -698,12 +698,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   timeBadgeText: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: '600',
   },
   subjectName: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 15,
     fontWeight: '800',
     lineHeight: 20,
@@ -716,7 +716,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   subjectCode: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -724,11 +724,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   roomName: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12,
   },
   sectionName: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -749,19 +749,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   facultyInitialText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '800',
     color: '#0284C7',
   },
   facultyRoleLabel: {
-    fontFamily: 'PlusJakartaSans-Regular',
+    fontFamily: 'Roboto',
     fontSize: 10,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   facultyInchargeName: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -787,13 +787,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#22C55E',
   },
   statusMarkedText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '800',
     color: '#15803D',
   },
   statusCountsText: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 10.5,
     marginTop: 1,
   },
@@ -810,7 +810,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   markAttendanceBtnText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     color: colors.primary,
     fontWeight: '700',
@@ -827,13 +827,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   emptyTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: '800',
     marginBottom: 4,
   },
   emptySub: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12.5,
     textAlign: 'center',
     maxWidth: 260,
@@ -864,12 +864,12 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   modalTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: '800',
   },
   modalSub: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 11,
     marginTop: 2,
   },
@@ -891,12 +891,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   modalOptionOrder: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: '700',
   },
   modalOptionSub: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     marginTop: 2,
   },

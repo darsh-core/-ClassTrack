@@ -341,7 +341,7 @@ export default function ProfileScreen() {
   const handleLogout = () => {
     Alert.alert(
       'Sign Out',
-      'Are you sure you want to sign out of LyticLearn ERP?',
+      'Are you sure you want to sign out of SKCT Classtrack?',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Sign Out', style: 'destructive', onPress: () => logout() },
@@ -374,8 +374,8 @@ export default function ProfileScreen() {
 
   const handleAboutApp = () => {
     Alert.alert(
-      'SKCT CLASSTRACK Mobile',
-      'LyticLearn ERP • Autonomous Academic & Attendance Management System v2.6.4'
+      'SKCT Classtrack Mobile',
+      'SKCT Classtrack • Autonomous Academic & Attendance Management System v2.6.4'
     );
   };
 

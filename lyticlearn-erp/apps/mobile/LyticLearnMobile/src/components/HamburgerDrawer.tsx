@@ -456,14 +456,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   userName: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '800',
     letterSpacing: -0.2,
   },
   userClass: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     color: '#93C5FD',
     fontSize: 12,
     fontWeight: '600',
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   menuSectionHeader: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: '800',
     color: colors.textMuted,
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     flex: 1,
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: '600',
     color: colors.textPrimary,
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
   },
   themeToggleText: {
     flex: 1,
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   modeBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     color: '#FFFFFF',
     fontWeight: '800',
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
     tintColor: '#DC2626',
   },
   signOutText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     color: '#DC2626',
     fontSize: 14,
     fontWeight: '700',

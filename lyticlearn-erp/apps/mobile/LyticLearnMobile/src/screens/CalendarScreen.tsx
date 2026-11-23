@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bannerTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 18,
     fontWeight: '800',
     color: colors.textPrimary,
@@ -473,20 +473,20 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   semesterTagText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 11,
     color: '#1E40AF',
     fontWeight: '800',
   },
   bannerSub: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 13,
     color: colors.textPrimary,
     marginTop: 6,
     fontWeight: '600',
   },
   bannerRange: {
-    fontFamily: 'PlusJakartaSans-Regular',
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     color: colors.textSecondary,
     marginTop: 2,
@@ -506,13 +506,13 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   metricLabel: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 10.5,
     color: '#64748B',
     fontWeight: '600',
   },
   metricVal: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: '800',
     color: colors.textPrimary,
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     fontSize: 13,
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
   },
   clearIcon: {
     fontSize: 14,
@@ -574,13 +574,13 @@ const styles = StyleSheet.create({
   },
   dropdownLabel: {
     fontSize: 10,
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   dropdownValue: {
     fontSize: 13,
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontWeight: '700',
     marginTop: 1,
   },
@@ -596,11 +596,11 @@ const styles = StyleSheet.create({
   },
   filterMetaText: {
     fontSize: 11.5,
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
   },
   resetFilterText: {
     fontSize: 11.5,
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     color: colors.primary,
     fontWeight: '700',
   },
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 13,
     marginTop: 8,
   },
@@ -624,13 +624,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   emptyTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 15,
     fontWeight: '700',
     marginBottom: 4,
   },
   emptyText: {
-    fontFamily: 'PlusJakartaSans-Medium',
+    fontFamily: 'Roboto',
     fontSize: 12.5,
     textAlign: 'center',
     marginBottom: 14,
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   },
   resetBtnText: {
     color: '#FFFFFF',
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEE2E2',
   },
   dateText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 13,
     fontWeight: '800',
     color: '#1E40AF',
@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
     color: '#DC2626',
   },
   dayText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 10,
     fontWeight: '700',
     color: '#64748B',
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   workingDayTagText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 10,
     fontWeight: '800',
     color: '#1E40AF',
@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   dayOrderTagText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 10,
     fontWeight: '800',
     color: '#15803D',
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   examBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 10,
     fontWeight: '800',
     color: '#7E22CE',
@@ -759,13 +759,13 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   holidayBadgeText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 10,
     fontWeight: '800',
     color: '#92400E',
   },
   eventTitle: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   modalTitle: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: '800',
   },
@@ -816,7 +816,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   modalOptionText: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: '600',
   },

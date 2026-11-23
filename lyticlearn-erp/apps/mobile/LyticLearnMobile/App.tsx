@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   StatusBar,
   StyleSheet,
   TouchableOpacity,
@@ -183,14 +184,18 @@ function MainNavigator() {
                       {getScreenTitle()}
                     </Text>
                     <Text style={styles.topBarSubTitleText} numberOfLines={1}>
-                      {user.institute?.name || 'ViviDarsh Public School'}
+                      {user.institute?.name || 'Sri Krishna College of Technology'}
                     </Text>
                   </View>
 
                   {/* Right: School icon badge */}
                   <View style={styles.headerCorner}>
-                    <View style={[styles.logoBadge, { backgroundColor: themeColors.primary }]}>
-                      <Text style={styles.logoBadgeText}>L</Text>
+                    <View style={styles.logoBadge}>
+                      <Image
+                        source={require('./assets/skct logo.jpeg')}
+                        style={styles.logoBadgeImage}
+                        resizeMode="contain"
+                      />
                     </View>
                   </View>
                 </View>
@@ -302,7 +307,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   topBarTitleText: {
-    fontFamily: 'PlusJakartaSans-Bold',
+    fontFamily: 'Roboto',
     fontSize: 20,
     fontWeight: '800',
     color: '#FFFFFF',
@@ -310,7 +315,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   topBarSubTitleText: {
-    fontFamily: 'PlusJakartaSans-SemiBold',
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '600',
     color: 'rgba(255, 255, 255, 0.75)',
@@ -324,20 +329,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: colors.primary,
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-    ...shadows.glowPrimary,
+    overflow: 'hidden',
+    padding: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.7)',
+    ...shadows.subtle,
   },
-  logoBadgeText: {
-    color: colors.textWhite,
-    fontSize: 20,
-    fontWeight: '900',
+  logoBadgeImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 6,
   },
   screenContainer: {
     flex: 1,

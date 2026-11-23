@@ -192,15 +192,15 @@ export const shadows = {
 };
 
 export const fonts = {
-  regular: 'PlusJakartaSans-Regular',
-  medium: 'PlusJakartaSans-Medium',
-  semiBold: 'PlusJakartaSans-SemiBold',
-  bold: 'PlusJakartaSans-Bold',
-  extraBold: 'PlusJakartaSans-ExtraBold',
-  light: 'PlusJakartaSans-Light',
-  italic: 'PlusJakartaSans-Italic',
-  boldItalic: 'PlusJakartaSans-BoldItalic',
-  family: 'PlusJakartaSans-Regular',
+  regular: 'Roboto',
+  medium: 'Roboto',
+  semiBold: 'Roboto',
+  bold: 'Roboto',
+  extraBold: 'Roboto',
+  light: 'Roboto',
+  italic: 'Roboto',
+  boldItalic: 'Roboto',
+  family: 'Roboto',
 };
 
 export const typography = {

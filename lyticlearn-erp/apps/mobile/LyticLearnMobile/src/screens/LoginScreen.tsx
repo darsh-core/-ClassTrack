@@ -72,7 +72,7 @@ export default function LoginScreen() {
                 />
               </View>
               <View style={styles.brandTextGroup}>
-                <Text style={styles.brandTitle}>SKCT CLASSTRACK</Text>
+                <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit>SKCT Classtrack</Text>
                 <Text style={styles.brandMotto}>"Your Path to Excellence."</Text>
               </View>
             </View>
@@ -307,15 +307,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   brandTextGroup: {
+    flex: 1,
     alignItems: 'flex-start',
+    justifyContent: 'center',
   },
   brandTitle: {
+    fontFamily: 'Roboto',
     fontSize: 18,
-    fontWeight: '900',
+    fontWeight: '800',
     color: '#0F172A',
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   },
   brandMotto: {
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontStyle: 'italic',
     fontWeight: '600',
@@ -323,6 +327,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   portalSub: {
+    fontFamily: 'Roboto',
     fontSize: 11.5,
     color: '#64748B',
     letterSpacing: 0.3,
@@ -332,6 +337,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   demoSectionTitle: {
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: '800',
     color: '#1E293B',
@@ -370,15 +376,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   presetRole: {
+    fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: '700',
     color: '#334155',
   },
   presetRoleActive: {
+    fontFamily: 'Roboto',
     color: '#1D4ED8',
     fontWeight: '800',
   },
   presetName: {
+    fontFamily: 'Roboto',
     fontSize: 10,
     color: '#64748B',
     marginTop: 1,
@@ -392,6 +401,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECDD3',
   },
   errorText: {
+    fontFamily: 'Roboto',
     color: colors.dangerText,
     fontSize: 12,
     lineHeight: 16,
@@ -401,6 +411,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   label: {
+    fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: '600',
     color: '#475569',
@@ -408,6 +419,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   input: {
+    fontFamily: 'Roboto',
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderColor: '#CBD5E1',
@@ -427,6 +439,7 @@ const styles = StyleSheet.create({
     ...shadows.glowPrimary,
   },
   loginBtnText: {
+    fontFamily: 'Roboto',
     color: '#ffffff',
     fontSize: 14.5,
     fontWeight: '700',
