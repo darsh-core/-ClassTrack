@@ -499,8 +499,8 @@ export default function AttendanceScreen({ navigation, route }: any) {
       Alert.alert('No Students', 'No students loaded to share.');
       return;
     }
-    const clsName = classes.find((c) => c.id === selectedClassId)?.class_name || 'III IT';
-    const secName = sections.find((s) => s.id === selectedSectionId)?.section_name || '';
+    const clsName = classes.find((c) => c.id === selectedClass)?.class_name || 'III IT';
+    const secName = sections.find((s) => s.id === selectedSection)?.section_name || '';
     const dateDisplay = formatDateDisplay(selectedDate);
     const periodNum = Number(selectedPeriod || 1);
     const timeDisplay = formatPeriodTime(periodNum);
