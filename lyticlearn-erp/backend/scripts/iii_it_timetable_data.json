@@ -1,0 +1,2254 @@
+{
+  "faculty": [
+    {
+      "initials": "GE",
+      "name": "Dr. G. Edwin Prem Kumar",
+      "expected_dated_rows": 22,
+      "classes_handled": "III IT G"
+    },
+    {
+      "initials": "BG",
+      "name": "Dr. Geetha B",
+      "expected_dated_rows": 44,
+      "classes_handled": "III IT F"
+    },
+    {
+      "initials": "JIP",
+      "name": "Dr. J. Indirapriyadarshini",
+      "expected_dated_rows": 126,
+      "classes_handled": "III IT E, III IT F"
+    },
+    {
+      "initials": "BK",
+      "name": "Dr. Kogilavani B",
+      "expected_dated_rows": 42,
+      "classes_handled": "III IT G"
+    },
+    {
+      "initials": "MD",
+      "name": "Dr. M. Diwakaran",
+      "expected_dated_rows": 66,
+      "classes_handled": "III IT E, III IT F, III IT G"
+    },
+    {
+      "initials": "MK",
+      "name": "Dr. M. Karpagam",
+      "expected_dated_rows": 85,
+      "classes_handled": "III IT G"
+    },
+    {
+      "initials": "NM",
+      "name": "Dr. N. Mithran",
+      "expected_dated_rows": 42,
+      "classes_handled": "III IT E"
+    },
+    {
+      "initials": "VA",
+      "name": "Dr. V. Anandkumar",
+      "expected_dated_rows": 42,
+      "classes_handled": "III IT G"
+    },
+    {
+      "initials": "NV",
+      "name": "Dr. Venugopal N",
+      "expected_dated_rows": 42,
+      "classes_handled": "III IT E"
+    },
+    {
+      "initials": "EH",
+      "name": "Mr. A. Ratheesh Kumar",
+      "expected_dated_rows": 63,
+      "classes_handled": "III IT E, III IT F, III IT G"
+    },
+    {
+      "initials": "BL",
+      "name": "Mr. B. Lal Prakash",
+      "expected_dated_rows": 42,
+      "classes_handled": "III IT E"
+    },
+    {
+      "initials": "AR",
+      "name": "Ms. A. Raihana",
+      "expected_dated_rows": 212,
+      "classes_handled": "III IT E, III IT F, III IT G"
+    },
+    {
+      "initials": "BN",
+      "name": "Ms. B. Narmatha",
+      "expected_dated_rows": 129,
+      "classes_handled": "III IT E"
+    },
+    {
+      "initials": "DG",
+      "name": "Ms. Dhanya Girish",
+      "expected_dated_rows": 63,
+      "classes_handled": "III IT E, III IT F, III IT G"
+    },
+    {
+      "initials": "GV",
+      "name": "Ms. G. Vidyasree",
+      "expected_dated_rows": 256,
+      "classes_handled": "III IT E, III IT G"
+    },
+    {
+      "initials": "KM",
+      "name": "Ms. K. Mythili",
+      "expected_dated_rows": 212,
+      "classes_handled": "III IT F, III IT G"
+    },
+    {
+      "initials": "PD",
+      "name": "Ms. P. Dhivya",
+      "expected_dated_rows": 44,
+      "classes_handled": "III IT E"
+    },
+    {
+      "initials": "RJ",
+      "name": "Ms. R. Janani",
+      "expected_dated_rows": 63,
+      "classes_handled": "III IT E, III IT F, III IT G"
+    },
+    {
+      "initials": "SM",
+      "name": "Ms. S. Madhumidha",
+      "expected_dated_rows": 191,
+      "classes_handled": "III IT E, III IT F, III IT G"
+    },
+    {
+      "initials": "SN",
+      "name": "Ms. S. Nithyapriya",
+      "expected_dated_rows": 85,
+      "classes_handled": "III IT F"
+    },
+    {
+      "initials": "SR",
+      "name": "Ms. S. Revathi",
+      "expected_dated_rows": 44,
+      "classes_handled": "III IT E"
+    },
+    {
+      "initials": "SSA",
+      "name": "Ms. S. Saranya",
+      "expected_dated_rows": 231,
+      "classes_handled": "III IT F, III IT G"
+    },
+    {
+      "initials": "TS",
+      "name": "Ms. T. Sangeetha",
+      "expected_dated_rows": 63,
+      "classes_handled": "III IT E, III IT F, III IT G"
+    },
+    {
+      "initials": "UMR",
+      "name": "Ms. U. M. Ramya",
+      "expected_dated_rows": 84,
+      "classes_handled": "III IT E, III IT F"
+    },
+    {
+      "initials": "PTT",
+      "name": "Placement Trainer",
+      "expected_dated_rows": 378,
+      "classes_handled": "III IT E, III IT F, III IT G"
+    },
+    {
+      "initials": "RP",
+      "name": "Ms. R. Priyadarshini",
+      "expected_dated_rows": 42,
+      "classes_handled": "III IT G"
+    }
+  ],
+  "subjects": [
+    {
+      "subject_code": "IoT",
+      "subject_name": "Internet of Things"
+    },
+    {
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques"
+    },
+    {
+      "subject_code": "PI LAB",
+      "subject_name": "Product Innovation Lab"
+    },
+    {
+      "subject_code": "SS",
+      "subject_name": "Soft Skills"
+    },
+    {
+      "subject_code": "EH",
+      "subject_name": "Ethical Hacking"
+    },
+    {
+      "subject_code": "PT",
+      "subject_name": "Placement Training"
+    },
+    {
+      "subject_code": "ADS/CV",
+      "subject_name": "Advanced Distributed Systems / Computer Vision"
+    },
+    {
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development"
+    },
+    {
+      "subject_code": "TWM",
+      "subject_name": "Tutor Ward Meeting"
+    },
+    {
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design"
+    },
+    {
+      "subject_code": "NLP",
+      "subject_name": "Natural Language Processing"
+    },
+    {
+      "subject_code": "MAD LAB",
+      "subject_name": "Mobile Application Development Lab"
+    },
+    {
+      "subject_code": "PCD LAB",
+      "subject_name": "Principles of Compiler Design Lab"
+    },
+    {
+      "subject_code": "RL",
+      "subject_name": "Reinforcement Learning"
+    },
+    {
+      "subject_code": "IoT LAB",
+      "subject_name": "Internet of Things Lab"
+    },
+    {
+      "subject_code": "AAAI",
+      "subject_name": "Applied Accelerated Artificial Intelligence"
+    }
+  ],
+  "working_days": [
+    {
+      "date": "2026-11-30",
+      "weekday": "Mon",
+      "working_day_code": "W1",
+      "day_order": "IV"
+    },
+    {
+      "date": "2026-12-01",
+      "weekday": "Tue",
+      "working_day_code": "W2",
+      "day_order": "V"
+    },
+    {
+      "date": "2026-12-02",
+      "weekday": "Wed",
+      "working_day_code": "W3",
+      "day_order": "I"
+    },
+    {
+      "date": "2026-12-03",
+      "weekday": "Thu",
+      "working_day_code": "W4",
+      "day_order": "II"
+    },
+    {
+      "date": "2026-12-04",
+      "weekday": "Fri",
+      "working_day_code": "W5",
+      "day_order": "III"
+    },
+    {
+      "date": "2026-12-05",
+      "weekday": "Sat",
+      "working_day_code": "W6",
+      "day_order": "IV"
+    },
+    {
+      "date": "2026-12-07",
+      "weekday": "Mon",
+      "working_day_code": "W7",
+      "day_order": "V"
+    },
+    {
+      "date": "2026-12-08",
+      "weekday": "Tue",
+      "working_day_code": "W8",
+      "day_order": "I"
+    },
+    {
+      "date": "2026-12-09",
+      "weekday": "Wed",
+      "working_day_code": "W9",
+      "day_order": "II"
+    },
+    {
+      "date": "2026-12-10",
+      "weekday": "Thu",
+      "working_day_code": "W10",
+      "day_order": "III"
+    },
+    {
+      "date": "2026-12-11",
+      "weekday": "Fri",
+      "working_day_code": "W11",
+      "day_order": "IV"
+    },
+    {
+      "date": "2026-12-12",
+      "weekday": "Sat",
+      "working_day_code": "W12",
+      "day_order": "V"
+    },
+    {
+      "date": "2026-12-14",
+      "weekday": "Mon",
+      "working_day_code": "W13",
+      "day_order": "I"
+    },
+    {
+      "date": "2026-12-15",
+      "weekday": "Tue",
+      "working_day_code": "W14",
+      "day_order": "II"
+    },
+    {
+      "date": "2026-12-16",
+      "weekday": "Wed",
+      "working_day_code": "W15",
+      "day_order": "III"
+    },
+    {
+      "date": "2026-12-17",
+      "weekday": "Thu",
+      "working_day_code": "W16",
+      "day_order": "IV"
+    },
+    {
+      "date": "2026-12-18",
+      "weekday": "Fri",
+      "working_day_code": "W17",
+      "day_order": "V"
+    },
+    {
+      "date": "2026-12-19",
+      "weekday": "Sat",
+      "working_day_code": "W18",
+      "day_order": "I"
+    },
+    {
+      "date": "2026-12-21",
+      "weekday": "Mon",
+      "working_day_code": "W19",
+      "day_order": "II"
+    },
+    {
+      "date": "2026-12-22",
+      "weekday": "Tue",
+      "working_day_code": "W20",
+      "day_order": "III"
+    },
+    {
+      "date": "2026-12-23",
+      "weekday": "Wed",
+      "working_day_code": "W21",
+      "day_order": "IV"
+    },
+    {
+      "date": "2026-12-24",
+      "weekday": "Thu",
+      "working_day_code": "W22",
+      "day_order": "V"
+    },
+    {
+      "date": "2026-12-26",
+      "weekday": "Sat",
+      "working_day_code": "W23",
+      "day_order": "I"
+    },
+    {
+      "date": "2026-12-28",
+      "weekday": "Mon",
+      "working_day_code": "W24",
+      "day_order": "II"
+    },
+    {
+      "date": "2026-12-29",
+      "weekday": "Tue",
+      "working_day_code": "W25",
+      "day_order": "III"
+    },
+    {
+      "date": "2026-12-30",
+      "weekday": "Wed",
+      "working_day_code": "W26",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-01-18",
+      "weekday": "Mon",
+      "working_day_code": "W27",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-01-19",
+      "weekday": "Tue",
+      "working_day_code": "W28",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-01-20",
+      "weekday": "Wed",
+      "working_day_code": "W29",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-01-21",
+      "weekday": "Thu",
+      "working_day_code": "W30",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-01-23",
+      "weekday": "Sat",
+      "working_day_code": "W31",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-01-25",
+      "weekday": "Mon",
+      "working_day_code": "W32",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-01-27",
+      "weekday": "Wed",
+      "working_day_code": "W33",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-01-28",
+      "weekday": "Thu",
+      "working_day_code": "W34",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-01-29",
+      "weekday": "Fri",
+      "working_day_code": "W35",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-01-30",
+      "weekday": "Sat",
+      "working_day_code": "W36",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-02-01",
+      "weekday": "Mon",
+      "working_day_code": "W37",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-02-02",
+      "weekday": "Tue",
+      "working_day_code": "W38",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-02-03",
+      "weekday": "Wed",
+      "working_day_code": "W39",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-02-04",
+      "weekday": "Thu",
+      "working_day_code": "W40",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-02-05",
+      "weekday": "Fri",
+      "working_day_code": "W41",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-02-06",
+      "weekday": "Sat",
+      "working_day_code": "W42",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-02-08",
+      "weekday": "Mon",
+      "working_day_code": "W43",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-02-09",
+      "weekday": "Tue",
+      "working_day_code": "W44",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-02-10",
+      "weekday": "Wed",
+      "working_day_code": "W45",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-02-11",
+      "weekday": "Thu",
+      "working_day_code": "W46",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-02-12",
+      "weekday": "Fri",
+      "working_day_code": "W47",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-02-13",
+      "weekday": "Sat",
+      "working_day_code": "W48",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-02-15",
+      "weekday": "Mon",
+      "working_day_code": "W49",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-02-16",
+      "weekday": "Tue",
+      "working_day_code": "W50",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-02-17",
+      "weekday": "Wed",
+      "working_day_code": "W51",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-02-18",
+      "weekday": "Thu",
+      "working_day_code": "W52",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-02-19",
+      "weekday": "Fri",
+      "working_day_code": "W53",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-02-20",
+      "weekday": "Sat",
+      "working_day_code": "W54",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-02-22",
+      "weekday": "Mon",
+      "working_day_code": "W55",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-02-23",
+      "weekday": "Tue",
+      "working_day_code": "W56",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-02-24",
+      "weekday": "Wed",
+      "working_day_code": "W57",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-02-25",
+      "weekday": "Thu",
+      "working_day_code": "W58",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-02-26",
+      "weekday": "Fri",
+      "working_day_code": "W59",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-02-27",
+      "weekday": "Sat",
+      "working_day_code": "W60",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-03-01",
+      "weekday": "Mon",
+      "working_day_code": "W61",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-03-02",
+      "weekday": "Tue",
+      "working_day_code": "W62",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-03-03",
+      "weekday": "Wed",
+      "working_day_code": "W63",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-03-04",
+      "weekday": "Thu",
+      "working_day_code": "W64",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-03-05",
+      "weekday": "Fri",
+      "working_day_code": "W65",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-03-06",
+      "weekday": "Sat",
+      "working_day_code": "W66",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-03-08",
+      "weekday": "Mon",
+      "working_day_code": "W67",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-03-09",
+      "weekday": "Tue",
+      "working_day_code": "W68",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-03-11",
+      "weekday": "Thu",
+      "working_day_code": "W69",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-03-12",
+      "weekday": "Fri",
+      "working_day_code": "W70",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-03-13",
+      "weekday": "Sat",
+      "working_day_code": "W71",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-03-15",
+      "weekday": "Mon",
+      "working_day_code": "W72",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-03-16",
+      "weekday": "Tue",
+      "working_day_code": "W73",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-03-17",
+      "weekday": "Wed",
+      "working_day_code": "W74",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-03-18",
+      "weekday": "Thu",
+      "working_day_code": "W75",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-03-19",
+      "weekday": "Fri",
+      "working_day_code": "W76",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-03-20",
+      "weekday": "Sat",
+      "working_day_code": "W77",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-03-22",
+      "weekday": "Mon",
+      "working_day_code": "W78",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-03-23",
+      "weekday": "Tue",
+      "working_day_code": "W79",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-03-24",
+      "weekday": "Wed",
+      "working_day_code": "W80",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-03-25",
+      "weekday": "Thu",
+      "working_day_code": "W81",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-03-27",
+      "weekday": "Sat",
+      "working_day_code": "W82",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-03-29",
+      "weekday": "Mon",
+      "working_day_code": "W83",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-03-30",
+      "weekday": "Tue",
+      "working_day_code": "W84",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-03-31",
+      "weekday": "Wed",
+      "working_day_code": "W85",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-04-01",
+      "weekday": "Thu",
+      "working_day_code": "W86",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-04-02",
+      "weekday": "Fri",
+      "working_day_code": "W87",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-04-03",
+      "weekday": "Sat",
+      "working_day_code": "W88",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-04-05",
+      "weekday": "Mon",
+      "working_day_code": "W89",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-04-06",
+      "weekday": "Tue",
+      "working_day_code": "W90",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-04-08",
+      "weekday": "Thu",
+      "working_day_code": "W91",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-04-09",
+      "weekday": "Fri",
+      "working_day_code": "W92",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-04-10",
+      "weekday": "Sat",
+      "working_day_code": "W93",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-04-12",
+      "weekday": "Mon",
+      "working_day_code": "W94",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-04-13",
+      "weekday": "Tue",
+      "working_day_code": "W95",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-04-15",
+      "weekday": "Thu",
+      "working_day_code": "W96",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-04-16",
+      "weekday": "Fri",
+      "working_day_code": "W97",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-04-17",
+      "weekday": "Sat",
+      "working_day_code": "W98",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-04-20",
+      "weekday": "Tue",
+      "working_day_code": "W99",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-04-21",
+      "weekday": "Wed",
+      "working_day_code": "W100",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-04-22",
+      "weekday": "Thu",
+      "working_day_code": "W101",
+      "day_order": "IV"
+    },
+    {
+      "date": "2027-04-23",
+      "weekday": "Fri",
+      "working_day_code": "W102",
+      "day_order": "V"
+    },
+    {
+      "date": "2027-04-24",
+      "weekday": "Sat",
+      "working_day_code": "W103",
+      "day_order": "I"
+    },
+    {
+      "date": "2027-04-26",
+      "weekday": "Mon",
+      "working_day_code": "W104",
+      "day_order": "II"
+    },
+    {
+      "date": "2027-04-27",
+      "weekday": "Tue",
+      "working_day_code": "W105",
+      "day_order": "III"
+    },
+    {
+      "date": "2027-04-28",
+      "weekday": "Wed",
+      "working_day_code": "W106",
+      "day_order": "IV"
+    }
+  ],
+  "master_slots": [
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "IoT",
+      "subject_name": "Internet of Things",
+      "faculty_initials": [
+        "JIP"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "PI LAB",
+      "subject_name": "Product Innovation Lab",
+      "faculty_initials": [
+        "BL",
+        "UMR"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "PI LAB",
+      "subject_name": "Product Innovation Lab",
+      "faculty_initials": [
+        "BL",
+        "UMR"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "SS",
+      "subject_name": "Soft Skills",
+      "faculty_initials": [
+        "NV"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "SS",
+      "subject_name": "Soft Skills",
+      "faculty_initials": [
+        "NV"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "EH",
+      "subject_name": "Ethical Hacking",
+      "faculty_initials": [
+        "EH"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "ADS/CV",
+      "subject_name": "Advanced Distributed Systems / Computer Vision",
+      "faculty_initials": [
+        "DG",
+        "RJ"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "BN"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "IoT",
+      "subject_name": "Internet of Things",
+      "faculty_initials": [
+        "JIP"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "TWM",
+      "subject_name": "Tutor Ward Meeting",
+      "faculty_initials": [
+        "BN"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "GV"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "GV"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "NLP",
+      "subject_name": "Natural Language Processing",
+      "faculty_initials": [
+        "TS"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "BN"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "GV"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "MAD LAB",
+      "subject_name": "Mobile Application Development Lab",
+      "faculty_initials": [
+        "BN",
+        "SR"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "MAD LAB",
+      "subject_name": "Mobile Application Development Lab",
+      "faculty_initials": [
+        "BN",
+        "SR"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "PCD LAB",
+      "subject_name": "Principles of Compiler Design Lab",
+      "faculty_initials": [
+        "GV",
+        "PD"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "PCD LAB",
+      "subject_name": "Principles of Compiler Design Lab",
+      "faculty_initials": [
+        "GV",
+        "PD"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "RL",
+      "subject_name": "Reinforcement Learning",
+      "faculty_initials": [
+        "MD"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "IoT LAB",
+      "subject_name": "Internet of Things Lab",
+      "faculty_initials": [
+        "JIP",
+        "NM"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "IoT LAB",
+      "subject_name": "Internet of Things Lab",
+      "faculty_initials": [
+        "JIP",
+        "NM"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "GV"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "BN"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT E",
+      "section_name": "Section E",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "AAAI",
+      "subject_name": "Applied Accelerated Artificial Intelligence",
+      "faculty_initials": [
+        "SM"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "TWM",
+      "subject_name": "Tutor Ward Meeting",
+      "faculty_initials": [
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "MAD LAB",
+      "subject_name": "Mobile Application Development Lab",
+      "faculty_initials": [
+        "KM",
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "MAD LAB",
+      "subject_name": "Mobile Application Development Lab",
+      "faculty_initials": [
+        "KM",
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "EH",
+      "subject_name": "Ethical Hacking",
+      "faculty_initials": [
+        "EH"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "ADS/CV",
+      "subject_name": "Advanced Distributed Systems / Computer Vision",
+      "faculty_initials": [
+        "DG",
+        "RJ"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "IoT",
+      "subject_name": "Internet of Things",
+      "faculty_initials": [
+        "SN"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "PI LAB",
+      "subject_name": "Product Innovation Lab",
+      "faculty_initials": [
+        "SM"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "PI LAB",
+      "subject_name": "Product Innovation Lab",
+      "faculty_initials": [
+        "SM"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "PCD LAB",
+      "subject_name": "Principles of Compiler Design Lab",
+      "faculty_initials": [
+        "SSA",
+        "UMR"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "PCD LAB",
+      "subject_name": "Principles of Compiler Design Lab",
+      "faculty_initials": [
+        "SSA",
+        "UMR"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "NLP",
+      "subject_name": "Natural Language Processing",
+      "faculty_initials": [
+        "TS"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "KM"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "IoT",
+      "subject_name": "Internet of Things",
+      "faculty_initials": [
+        "SN"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "SS",
+      "subject_name": "Soft Skills",
+      "faculty_initials": [
+        "BG"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "SS",
+      "subject_name": "Soft Skills",
+      "faculty_initials": [
+        "BG"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "RL",
+      "subject_name": "Reinforcement Learning",
+      "faculty_initials": [
+        "MD"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "KM"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "KM"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "IoT LAB",
+      "subject_name": "Internet of Things Lab",
+      "faculty_initials": [
+        "SN",
+        "JIP"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "IoT LAB",
+      "subject_name": "Internet of Things Lab",
+      "faculty_initials": [
+        "SN",
+        "JIP"
+      ]
+    },
+    {
+      "class_label": "III IT F",
+      "section_name": "Section F",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "AAAI",
+      "subject_name": "Applied Accelerated Artificial Intelligence",
+      "faculty_initials": [
+        "SM"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "GV"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "IoT",
+      "subject_name": "Internet of Things",
+      "faculty_initials": [
+        "MK"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "SS",
+      "subject_name": "Soft Skills",
+      "faculty_initials": [
+        "BK"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "SS",
+      "subject_name": "Soft Skills",
+      "faculty_initials": [
+        "BK"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "PCD LAB",
+      "subject_name": "Principles of Compiler Design Lab",
+      "faculty_initials": [
+        "GV",
+        "VA"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "PCD LAB",
+      "subject_name": "Principles of Compiler Design Lab",
+      "faculty_initials": [
+        "GV",
+        "VA"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 1,
+      "day_order": "I",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "EH",
+      "subject_name": "Ethical Hacking",
+      "faculty_initials": [
+        "EH"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "PT",
+      "subject_name": "Placement Training",
+      "faculty_initials": [
+        "PTT"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 2,
+      "day_order": "II",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "ADS/CV",
+      "subject_name": "Advanced Distributed Systems / Computer Vision",
+      "faculty_initials": [
+        "DG",
+        "RJ"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "SM"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "GV"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "MAD LAB",
+      "subject_name": "Mobile Application Development Lab",
+      "faculty_initials": [
+        "KM",
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "MAD LAB",
+      "subject_name": "Mobile Application Development Lab",
+      "faculty_initials": [
+        "KM",
+        "SSA"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "PI LAB",
+      "subject_name": "Product Innovation Lab",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "PI LAB",
+      "subject_name": "Product Innovation Lab",
+      "faculty_initials": [
+        "AR"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 3,
+      "day_order": "III",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "NLP",
+      "subject_name": "Natural Language Processing",
+      "faculty_initials": [
+        "TS"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "KM"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "TWM",
+      "subject_name": "Tutor Ward Meeting",
+      "faculty_initials": [
+        "GE"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "IoT",
+      "subject_name": "Internet of Things",
+      "faculty_initials": [
+        "MK"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "GV"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "SM"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "SM"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 4,
+      "day_order": "IV",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "RL",
+      "subject_name": "Reinforcement Learning",
+      "faculty_initials": [
+        "MD"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 1,
+      "time_display": "8:15\u20139:15 AM",
+      "subject_code": "PCD",
+      "subject_name": "Principles of Compiler Design",
+      "faculty_initials": [
+        "GV"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 2,
+      "time_display": "9:15\u201310:15 AM",
+      "subject_code": "ICT",
+      "subject_name": "Information Coding Techniques",
+      "faculty_initials": [
+        "SM"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 3,
+      "time_display": "10:45\u201311:45 AM",
+      "subject_code": "IoT LAB",
+      "subject_name": "Internet of Things Lab",
+      "faculty_initials": [
+        "MK",
+        "RP"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 4,
+      "time_display": "11:45 AM\u201312:45 PM",
+      "subject_code": "IoT LAB",
+      "subject_name": "Internet of Things Lab",
+      "faculty_initials": [
+        "MK",
+        "RP"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 5,
+      "time_display": "1:45\u20132:30 PM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "KM"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 6,
+      "time_display": "2:30\u20133:15 PM",
+      "subject_code": "MAD",
+      "subject_name": "Mobile Application Development",
+      "faculty_initials": [
+        "KM"
+      ]
+    },
+    {
+      "class_label": "III IT G",
+      "section_name": "Section G",
+      "day_of_week": 5,
+      "day_order": "V",
+      "period_number": 7,
+      "time_display": "3:15\u20134:00 PM",
+      "subject_code": "AAAI",
+      "subject_name": "Applied Accelerated Artificial Intelligence",
+      "faculty_initials": [
+        "SM"
+      ]
+    }
+  ]
+}
