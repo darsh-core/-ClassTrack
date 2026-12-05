@@ -347,7 +347,7 @@ export default function DashboardScreen({
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Academic Classes</Text>
               <Text style={[styles.kpiValue, { color: '#7C3AED' }]}>{metrics.totalClasses ?? 0}</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>{data.sectionsSummary?.length ?? 0} Active Sections</Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>{data?.sectionsSummary?.length ?? 0} Active Sections</Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
@@ -360,11 +360,11 @@ export default function DashboardScreen({
           </View>
 
           {/* Department Academic Sections Quick Summary */}
-          {(data.sectionsSummary || []).length > 0 && (
+          {(data?.sectionsSummary || []).length > 0 && (
             <View style={[styles.sectionsSummaryBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Academic Sections</Text>
               <View style={styles.sectionSummaryList}>
-                {data.sectionsSummary.map((sec: any) => (
+                {data?.sectionsSummary.map((sec: any) => (
                   <View key={sec.sectionId} style={[styles.sectionSummaryItem, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
                     <View style={{ flex: 1, marginRight: 8 }}>
                       <Text style={[styles.secName, { color: colors.textPrimary }]}>{sec.className} • {sec.sectionName}</Text>
@@ -412,7 +412,7 @@ export default function DashboardScreen({
                   </Text>
                 </TouchableOpacity>
 
-                {data.classes?.map((c: any) => (
+                {data?.classes?.map((c: any) => (
                   <TouchableOpacity
                     key={c.class_id}
                     style={[
@@ -481,7 +481,7 @@ export default function DashboardScreen({
               </TouchableOpacity>
             </View>
 
-            {data.recentAnnouncements?.map((a: any) => (
+            {data?.recentAnnouncements?.map((a: any) => (
               <View key={a.id} style={[styles.announcementCard, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
                 <Text style={[styles.announcementTitle, { color: colors.textPrimary }]}>{a.title}</Text>
                 <Text style={[styles.announcementMessage, { color: colors.textSecondary }]}>{a.message}</Text>
@@ -504,7 +504,7 @@ export default function DashboardScreen({
                   {data?.teacherProfile?.full_name || user?.fullName || 'Faculty Instructor'}
                 </Text>
                 <Text style={[styles.teacherStatusSub, { color: colors.textSecondary }]}>
-                  {data?.todayCal?.dayOrder ? `Day Order ${data.todayCal.dayOrder} • ` : ''}{data?.teacherProfile?.department || user?.institute?.name || 'Academic Portal'}
+                  {data?.todayCal?.dayOrder ? `Day Order ${data?.todayCal.dayOrder} • ` : ''}{data?.teacherProfile?.department || user?.institute?.name || 'Academic Portal'}
                 </Text>
               </View>
             </View>
@@ -528,9 +528,9 @@ export default function DashboardScreen({
           <View style={styles.grid}>
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Today's Schedule</Text>
-              <Text style={[styles.kpiValue, { color: colors.primary }]}>{data.todayTimetable?.length ?? 0} Periods</Text>
+              <Text style={[styles.kpiValue, { color: colors.primary }]}>{data?.todayTimetable?.length ?? 0} Periods</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {data.todayCal?.dayOrder ? `Day Order ${data.todayCal.dayOrder}` : 'Schedule'}
+                {data?.todayCal?.dayOrder ? `Day Order ${data?.todayCal.dayOrder}` : 'Schedule'}
               </Text>
             </View>
 
@@ -538,21 +538,21 @@ export default function DashboardScreen({
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Assigned Classes</Text>
               <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.assignedClassesCount ?? 0} Sections</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {Array.from(new Set((data.assignments || []).map((a: any) => a.section_name))).join(' & ') || 'None'}
+                {Array.from(new Set((data?.assignments || []).map((a: any) => a.section_name))).join(' & ') || 'None'}
               </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Class Tutor</Text>
-              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{data.tutoredSection?.sectionName || '—'}</Text>
+              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{data?.tutoredSection?.sectionName || '—'}</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {data.tutoredSection ? `${data.tutoredSection.totalStudents} Students` : 'Not Assigned'}
+                {data?.tutoredSection ? `${data?.tutoredSection.totalStudents} Students` : 'Not Assigned'}
               </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Pending Leaves</Text>
-              <Text style={[styles.kpiValue, { color: '#EA580C' }]}>{data.tutoredSection?.pendingLeavesCount ?? metrics.pendingLeavesCount ?? 0} Requests</Text>
+              <Text style={[styles.kpiValue, { color: '#EA580C' }]}>{data?.tutoredSection?.pendingLeavesCount ?? metrics.pendingLeavesCount ?? 0} Requests</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Review OD / Medical</Text>
             </View>
           </View>
@@ -560,12 +560,12 @@ export default function DashboardScreen({
           {/* Today's Teaching Schedule */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
             <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Today's Teaching Schedule</Text>
-            {(data.todayTimetable || []).length === 0 ? (
+            {(data?.todayTimetable || []).length === 0 ? (
               <Text style={[styles.secMeta, { color: colors.textSecondary, paddingVertical: 12 }]}>
                 No lecture periods scheduled for today in database.
               </Text>
             ) : (
-              data.todayTimetable.map((tt: any, idx: number) => (
+              data?.todayTimetable.map((tt: any, idx: number) => (
                 <View key={tt.id || idx} style={[styles.timetableRow, { borderBottomColor: colors.border }]}>
                   <View style={styles.periodCol}>
                     <Text style={[styles.periodNum, { color: colors.primary }]}>P{tt.period_number}</Text>
@@ -589,16 +589,16 @@ export default function DashboardScreen({
           </View>
 
           {/* Tutored Section Banner */}
-          {data.tutoredSection && (
+          {data?.tutoredSection && (
             <View style={[styles.sectionsSummaryBox, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
               <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Class Tutor Mentorship</Text>
               <View style={[styles.sectionSummaryItem, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
                 <View>
                   <Text style={[styles.secName, { color: colors.textPrimary }]}>
-                    {data.tutoredSection.className} • {data.tutoredSection.sectionName}
+                    {data?.tutoredSection.className} • {data?.tutoredSection.sectionName}
                   </Text>
                   <Text style={[styles.secMeta, { color: colors.textSecondary }]}>
-                    {data.tutoredSection.totalStudents} Enrolled Students • {data.tutoredSection.pendingLeavesCount} Pending Leaves
+                    {data?.tutoredSection.totalStudents} Enrolled Students • {data?.tutoredSection.pendingLeavesCount} Pending Leaves
                   </Text>
                 </View>
               </View>
@@ -648,10 +648,10 @@ export default function DashboardScreen({
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Today's Schedule</Text>
               <Text style={[styles.kpiValue, { color: colors.primary }]}>
-                {data.todaySchedule?.dayOrder ? `Day ${data.todaySchedule.dayOrder}` : '—'}
+                {data?.todaySchedule?.dayOrder ? `Day ${data?.todaySchedule.dayOrder}` : '—'}
               </Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {studentPeriods.length} Periods{data.todaySchedule?.dayName ? ` (${data.todaySchedule.dayName})` : ''}
+                {studentPeriods.length} Periods{data?.todaySchedule?.dayName ? ` (${data?.todaySchedule.dayName})` : ''}
               </Text>
             </View>
 
@@ -661,7 +661,7 @@ export default function DashboardScreen({
                 {metrics.latestGpa !== null && metrics.latestGpa !== undefined ? `${metrics.latestGpa} SGPA` : '—'}
               </Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {data.latestExam?.exam_name || 'No exams recorded'}
+                {data?.latestExam?.exam_name || 'No exams recorded'}
               </Text>
             </View>
 
