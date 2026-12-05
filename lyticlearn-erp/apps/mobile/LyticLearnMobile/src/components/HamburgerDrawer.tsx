@@ -367,8 +367,8 @@ export default function HamburgerDrawer({
                 onPress={toggleTheme}
                 activeOpacity={0.7}
               >
-                <Text style={[styles.themeToggleText, { color: themeColors.primary, fontWeight: '800', marginRight: 6 }]}>
-                  {isDark ? '[LIGHT]' : '[DARK]'}
+                <Text style={[styles.themeToggleText, { fontSize: 18, marginRight: 8 }]}>
+                  {isDark ? '☀️' : '🌙'}
                 </Text>
                 <Text style={[styles.themeToggleText, { color: themeColors.textPrimary }]}>
                   {isDark ? 'Light Theme' : 'Dark Theme'}
