@@ -91,7 +91,8 @@ export default function HamburgerDrawer({
     { key: 'students', label: 'Students', icon: require('../../assets/school icon.png') },
     { key: 'teachers', label: 'Teachers', icon: require('../../assets/profile icon.png') },
     { key: 'dashboard', label: 'Dashboard', icon: require('../../assets/home icon.png') },
-    { key: 'profile', label: 'Settings', icon: require('../../assets/profile icon.png') },
+    { key: 'profile', label: 'My Profile', icon: require('../../assets/profile icon.png') },
+    { key: 'settings', label: 'Settings', icon: require('../../assets/profile icon.png') },
     { key: 'notifications', label: 'Notification', icon: require('../../assets/announcement icon.png') },
   ];
 
@@ -111,7 +112,8 @@ export default function HamburgerDrawer({
     { key: 'students', label: 'Students', icon: require('../../assets/school icon.png') },
     { key: 'teachers', label: 'Teachers', icon: require('../../assets/profile icon.png') },
     { key: 'dashboard', label: 'Dashboard', icon: require('../../assets/home icon.png') },
-    { key: 'profile', label: 'Settings', icon: require('../../assets/profile icon.png') },
+    { key: 'profile', label: 'My Profile', icon: require('../../assets/profile icon.png') },
+    { key: 'settings', label: 'Settings', icon: require('../../assets/profile icon.png') },
     { key: 'notifications', label: 'Notification', icon: require('../../assets/announcement icon.png') },
     { key: 'calendar', label: 'Academic Calender', icon: require('../../assets/holiday icon.png') },
   ];

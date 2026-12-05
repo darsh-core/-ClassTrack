@@ -17,6 +17,7 @@ import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import BottomTabBar from './src/components/BottomTabBar';
 import HamburgerDrawer from './src/components/HamburgerDrawer';
 import MovingGradientBackground from './src/components/MovingGradientBackground';
+import AppInProgressView from './src/components/AppInProgressView';
 import { colors, shadows } from './src/theme/theme';
 
 // Screens
@@ -50,8 +51,18 @@ const HEADER_HEIGHT = 124;
 const CURVE_WIDTH = SCREEN_WIDTH * 2.7;
 const CURVE_RADIUS = CURVE_WIDTH / 2;
 
+const TRIAL_ALLOWED_TABS = new Set([
+  'dashboard',
+  'calendar',
+  'attendance',
+  'timetable',
+  'parents',
+  'reports',
+  'profile',
+]);
+
 function MainNavigator() {
-  const { user, token, logout } = useAuth();
+  const { user, token, isTrial, logout } = useAuth();
   const { isDark, colors: themeColors } = useTheme();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
@@ -65,6 +76,15 @@ function MainNavigator() {
   }
 
   const renderScreen = () => {
+    if (isTrial && !TRIAL_ALLOWED_TABS.has(currentTab)) {
+      return (
+        <AppInProgressView
+          featureName={getScreenTitle()}
+          onBack={() => setCurrentTab('dashboard')}
+        />
+      );
+    }
+
     switch (currentTab) {
       case 'dashboard':
         return (
@@ -148,6 +168,7 @@ function MainNavigator() {
       case 'notifications': return 'Notifications';
       case 'classroom': return 'Digital Classroom';
       case 'events': return 'Campus Events';
+      case 'settings': return 'Settings';
       default: return user?.institute?.name || 'Sri Krishna College of Technology';
     }
   };

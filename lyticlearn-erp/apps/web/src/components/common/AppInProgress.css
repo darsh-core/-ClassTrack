@@ -1,0 +1,270 @@
+.aip-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: calc(100dvh - 140px);
+  padding: clamp(24px, 5vw, 56px) 20px;
+  border-radius: 18px;
+  background-color: #ebe3d8;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+/* Decorative translucent tilted geometric diamonds matching reference composition */
+.aip-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aip-diamond {
+  position: absolute;
+  transform: rotate(45deg);
+  border-radius: 6px;
+}
+
+.aip-diamond--gold {
+  width: clamp(230px, 34cqi, 360px);
+  height: clamp(230px, 34cqi, 360px);
+  background: rgba(244, 214, 102, 0.78);
+  box-shadow: 0 18px 40px rgba(180, 140, 42, 0.08);
+}
+
+.aip-diamond--green {
+  width: clamp(120px, 17cqi, 180px);
+  height: clamp(120px, 17cqi, 180px);
+  background: rgba(134, 200, 114, 0.78);
+  transform: translate(calc(-1 * clamp(140px, 21cqi, 240px)), clamp(36px, 5cqi, 56px)) rotate(45deg);
+  box-shadow: 0 14px 32px rgba(72, 130, 58, 0.1);
+}
+
+.aip-diamond--pink {
+  width: clamp(130px, 19cqi, 210px);
+  height: clamp(130px, 19cqi, 210px);
+  background: rgba(241, 128, 152, 0.78);
+  transform: translate(clamp(140px, 21cqi, 240px), calc(-1 * clamp(20px, 3cqi, 34px))) rotate(45deg);
+  box-shadow: 0 14px 32px rgba(190, 74, 102, 0.1);
+}
+
+.aip-card-stack {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 660px);
+}
+
+/* Soft tilted translucent layers behind the elevated white card */
+.aip-card-stack::before,
+.aip-card-stack::after {
+  content: '';
+  position: absolute;
+  inset: -6px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 12px 28px rgba(76, 56, 40, 0.06);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.aip-card-stack::before {
+  transform: rotate(-1.6deg);
+}
+
+.aip-card-stack::after {
+  transform: rotate(1.3deg);
+}
+
+.aip-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: clamp(26px, 4.5cqi, 42px) clamp(20px, 4.5cqi, 44px);
+  box-shadow:
+    0 22px 48px rgba(68, 49, 34, 0.14),
+    0 4px 14px rgba(68, 49, 34, 0.06);
+  display: grid;
+  gap: 24px;
+  text-align: center;
+  color: #3d2e22;
+}
+
+.aip-header {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.aip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f6efe7;
+  color: #9e6432;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.aip-title {
+  margin: 4px 0 0;
+  font-size: clamp(18px, 2.6cqi, 24px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #3d2e22;
+  text-transform: uppercase;
+}
+
+.aip-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #7c6f64;
+  max-inline-size: 46ch;
+}
+
+/* Horizontal stepper track mirroring the reference screenshot */
+.aip-stepper {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+
+.aip-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Connector line drawn between node centers */
+.aip-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: calc(50% + 14px);
+  right: calc(-50% + 14px);
+  height: 2px;
+  background-color: #dfd9d1;
+  z-index: 0;
+}
+
+.aip-step--done:not(:last-child)::after {
+  background-color: #b47844;
+}
+
+.aip-node {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.aip-step--done .aip-node,
+.aip-step--active .aip-node {
+  background-color: #b47844;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(180, 120, 68, 0.28);
+}
+
+.aip-step--active .aip-node {
+  outline: 4px solid rgba(180, 120, 68, 0.18);
+}
+
+.aip-active-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #ffffff;
+}
+
+.aip-pending-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #a1978e;
+}
+
+.aip-step-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f857b;
+}
+
+.aip-step--done .aip-step-label,
+.aip-step--active .aip-step-label {
+  color: #6b492c;
+}
+
+.aip-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.aip-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 38px;
+  padding: 8px 18px;
+  border: 1px solid #dfd5ca;
+  border-radius: 999px;
+  background-color: #faf7f3;
+  color: #5c3f26;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.aip-back-btn:hover {
+  background-color: #f3ece2;
+  border-color: #c9b5a0;
+}
+
+.aip-back-btn:focus-visible {
+  outline: 3px solid #a86d38;
+  outline-offset: 3px;
+}
+
+@container (max-width: 440px) {
+  .aip-step-label {
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .aip-node {
+    width: 24px;
+    height: 24px;
+  }
+
+  .aip-step:not(:last-child)::after {
+    top: 12px;
+    left: calc(50% + 12px);
+    right: calc(-50% + 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aip-back-btn {
+    transition: none;
+  }
+}

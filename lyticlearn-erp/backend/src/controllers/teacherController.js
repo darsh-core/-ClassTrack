@@ -192,6 +192,38 @@ async function getMyTeacherProfile(req, res, next) {
     }
 
     if (!tId) {
+      if (req.user.role === 'HOD' || req.user.role === 'SCHOOL_ADMIN' || req.user.role === 'PRINCIPAL') {
+        const uRes = await req.db.query(
+          `SELECT id, full_name, email, phone, status, created_at FROM users WHERE id = $1 LIMIT 1`,
+          [req.user.id]
+        );
+        if (uRes.rows.length > 0) {
+          const u = uRes.rows[0];
+          return res.json({
+            success: true,
+            teacher: {
+              id: u.id,
+              user_id: u.id,
+              employee_number: req.user.role === 'HOD' ? 'SKCT-HOD-IT-001' : `SKCT-${req.user.role}`,
+              department: 'Information Technology',
+              joining_date: u.created_at,
+              status: u.status,
+              full_name: u.full_name,
+              email: u.email,
+              phone: u.phone,
+              assignments: [],
+              tutoredSection: null,
+              timetable: [],
+              metrics: {
+                weeklyTeachingHours: 0,
+                coursesHandledCount: 0,
+                totalStudentsTaught: 0,
+                menteesCount: 0,
+              },
+            },
+          });
+        }
+      }
       return res.status(404).json({ success: false, message: 'Faculty record not found.' });
     }
 

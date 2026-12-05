@@ -46,6 +46,7 @@ export default function Sidebar({ isOpen, onClose }) {
     { label: 'Students', path: '/students', icon: GraduationCap },
     { label: 'Teachers', path: '/teachers', icon: Users },
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    { label: 'My Profile', path: '/profile', icon: UserCheck },
     { label: 'Settings', path: '/settings', icon: SettingsIcon },
     { label: 'Notification', path: '/notifications', icon: Bell },
   ];
@@ -66,6 +67,7 @@ export default function Sidebar({ isOpen, onClose }) {
     { label: 'Students', path: '/students', icon: GraduationCap },
     { label: 'Teachers', path: '/teachers', icon: Users },
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    { label: 'My Profile', path: '/profile', icon: UserCheck },
     { label: 'Settings', path: '/settings', icon: SettingsIcon },
     { label: 'Notification', path: '/notifications', icon: Bell },
     { label: 'Academic Calender', path: '/calendar', icon: CalendarDays },

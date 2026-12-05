@@ -31,9 +31,21 @@ app.use(express.json());
 
 // Public endpoints
 app.get('/api/health', (req, res) => {
+  const version = String(process.env.VERSION || 'production').trim();
   res.json({
     success: true,
     message: 'LyticLearn ERP API is running',
+    version,
+    isTrial: version.toLowerCase() === 'trial',
+  });
+});
+
+app.get('/api/app-config', (req, res) => {
+  const version = String(process.env.VERSION || 'production').trim();
+  res.json({
+    success: true,
+    version,
+    isTrial: version.toLowerCase() === 'trial',
   });
 });
 

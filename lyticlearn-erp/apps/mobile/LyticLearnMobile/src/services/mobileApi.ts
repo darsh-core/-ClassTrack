@@ -94,6 +94,9 @@ async function request(endpoint: string, options: RequestInit = {}) {
 }
 
 export const mobileApi = {
+  appConfig: {
+    get: () => request('/app-config'),
+  },
   auth: {
     login: (credentials: { email: string; password: string; instituteCode?: string }) =>
       request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),

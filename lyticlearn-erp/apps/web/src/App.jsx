@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 
 import AppLayout from './components/layout/AppLayout';
 import LoadingSpinner from './components/common/LoadingSpinner';
+import AppInProgress from './components/common/AppInProgress';
 
 // Pages
 import Login from './pages/auth/Login';
@@ -39,6 +40,14 @@ function ProfileRouter() {
     return <TeacherProfile />;
   }
   return <StudentProfile />;
+}
+
+function TrialFeatureGate({ featureName, children }) {
+  const { isTrial } = useAuth();
+  if (isTrial) {
+    return <AppInProgress featureName={featureName} />;
+  }
+  return children;
 }
 
 function ProtectedRoute({ children, allowedRoles }) {
@@ -124,28 +133,28 @@ export default function App() {
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
-            <Route path="students" element={<Students />} />
-            <Route path="teachers" element={<Teachers />} />
-            <Route path="academics" element={<Academics />} />
+            <Route path="students" element={<TrialFeatureGate featureName="Students Directory"><Students /></TrialFeatureGate>} />
+            <Route path="teachers" element={<TrialFeatureGate featureName="Teachers Directory"><Teachers /></TrialFeatureGate>} />
+            <Route path="academics" element={<TrialFeatureGate featureName="Class & Section"><Academics /></TrialFeatureGate>} />
             <Route path="attendance" element={<Attendance />} />
-            <Route path="faculty-attendance" element={<FacultyAttendance />} />
+            <Route path="faculty-attendance" element={<TrialFeatureGate featureName="Faculty Attendance"><FacultyAttendance /></TrialFeatureGate>} />
             <Route
               path="student-roster"
               element={
                 <ProtectedRoute allowedRoles={['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHER']}>
-                  <StudentRoster />
+                  <TrialFeatureGate featureName="Student Roster"><StudentRoster /></TrialFeatureGate>
                 </ProtectedRoute>
               }
             />
             <Route path="timetable" element={<Timetable />} />
             <Route path="calendar" element={<AcademicCalendar />} />
-            <Route path="examinations" element={<Examinations />} />
-            <Route path="results" element={<Results />} />
-            <Route path="homework" element={<Homework />} />
-            <Route path="fees" element={<Fees />} />
+            <Route path="examinations" element={<TrialFeatureGate featureName="Examinations"><Examinations /></TrialFeatureGate>} />
+            <Route path="results" element={<TrialFeatureGate featureName="Results"><Results /></TrialFeatureGate>} />
+            <Route path="homework" element={<TrialFeatureGate featureName="Homework"><Homework /></TrialFeatureGate>} />
+            <Route path="fees" element={<TrialFeatureGate featureName="Fees"><Fees /></TrialFeatureGate>} />
             <Route path="parents" element={<Parents />} />
-            <Route path="leaves" element={<Leaves />} />
-            <Route path="announcements" element={<Announcements />} />
+            <Route path="leaves" element={<TrialFeatureGate featureName="Leave Requests"><Leaves /></TrialFeatureGate>} />
+            <Route path="announcements" element={<TrialFeatureGate featureName="Announcements"><Announcements /></TrialFeatureGate>} />
             <Route
               path="reports"
               element={
@@ -154,12 +163,12 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="settings" element={<Settings />} />
-            <Route path="classroom" element={<Classroom />} />
+            <Route path="settings" element={<TrialFeatureGate featureName="Settings"><Settings /></TrialFeatureGate>} />
+            <Route path="classroom" element={<TrialFeatureGate featureName="Digital Classroom"><Classroom /></TrialFeatureGate>} />
             <Route path="profile" element={<ProfileRouter />} />
             <Route path="teacher-profile" element={<TeacherProfile />} />
-            <Route path="teachers/:id" element={<TeacherProfile />} />
-            <Route path="notifications" element={<Notifications />} />
+            <Route path="teachers/:id" element={<TrialFeatureGate featureName="Faculty Dossier"><TeacherProfile /></TrialFeatureGate>} />
+            <Route path="notifications" element={<TrialFeatureGate featureName="Notifications"><Notifications /></TrialFeatureGate>} />
           </Route>
 
           {/* Catch-all */}

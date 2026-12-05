@@ -5,18 +5,35 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [appConfig, setAppConfig] = useState({ version: 'production', isTrial: false });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadUser() {
       const token = localStorage.getItem('lytic_token') || sessionStorage.getItem('lytic_token');
       if (!token) {
+        try {
+          const cfg = await api.appConfig.get();
+          if (cfg && cfg.success) {
+            setAppConfig({ version: cfg.version || 'production', isTrial: Boolean(cfg.isTrial) });
+          }
+        } catch (err) {
+          // Non-fatal fallback
+        }
         setLoading(false);
         return;
       }
 
       try {
         const res = await api.auth.me();
+        if (res.appConfig) {
+          setAppConfig(res.appConfig);
+        } else {
+          const cfg = await api.appConfig.get().catch(() => null);
+          if (cfg && cfg.success) {
+            setAppConfig({ version: cfg.version || 'production', isTrial: Boolean(cfg.isTrial) });
+          }
+        }
         if (res.success && res.user) {
           setUser(res.user);
         } else {
@@ -35,6 +52,9 @@ export function AuthProvider({ children }) {
 
   async function login(email, password, instituteCode, remember = true) {
     const res = await api.auth.login({ email, password, instituteCode });
+    if (res.appConfig) {
+      setAppConfig(res.appConfig);
+    }
     if (res.success && res.token) {
       setAuthToken(res.token, remember);
       setUser(res.user);
@@ -56,6 +76,9 @@ export function AuthProvider({ children }) {
   async function refreshUser() {
     try {
       const res = await api.auth.me();
+      if (res.appConfig) {
+        setAppConfig(res.appConfig);
+      }
       if (res.success && res.user) {
         setUser(res.user);
       }
@@ -83,6 +106,8 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         user,
+        appConfig,
+        isTrial: Boolean(appConfig?.isTrial),
         loading,
         isAuthenticated: !!user,
         role: user?.role,

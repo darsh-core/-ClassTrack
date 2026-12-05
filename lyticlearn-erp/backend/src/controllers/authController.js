@@ -3,6 +3,14 @@ const jwt = require('jsonwebtoken');
 const { getInstituteContext, getInstituteContextByCode } = require('../services/instituteDatabaseService');
 const { JWT_SECRET } = require('../middleware/authenticate');
 
+function getAppConfig() {
+  const version = String(process.env.VERSION || 'production').trim();
+  return {
+    version,
+    isTrial: version.toLowerCase() === 'trial',
+  };
+}
+
 /**
  * Handle user login
  */
@@ -188,6 +196,7 @@ async function login(req, res, next) {
       success: true,
       message: 'Login successful.',
       token,
+      appConfig: getAppConfig(),
       user: {
         id: user.id,
         email: user.email,
@@ -332,6 +341,7 @@ async function me(req, res, next) {
 
     return res.json({
       success: true,
+      appConfig: getAppConfig(),
       user: {
         id: user.id,
         email: user.email,

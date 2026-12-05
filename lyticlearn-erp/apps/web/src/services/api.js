@@ -60,6 +60,11 @@ async function request(endpoint, options = {}) {
 }
 
 export const api = {
+  // App Config
+  appConfig: {
+    get: () => request('/app-config'),
+  },
+
   // Authentication & Registration
   auth: {
     login: (credentials) => request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),

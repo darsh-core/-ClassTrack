@@ -36,9 +36,16 @@ interface AuthUser {
   children?: any[];
 }
 
+interface AppConfig {
+  version: string;
+  isTrial: boolean;
+}
+
 interface AuthContextType {
   user: AuthUser | null;
   token: string | null;
+  appConfig: AppConfig;
+  isTrial: boolean;
   loading: boolean;
   apiUrl: string;
   login: (email: string, password: string, instituteCode?: string) => Promise<void>;
@@ -51,6 +58,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [appConfig, setAppConfig] = useState<AppConfig>({ version: 'production', isTrial: false });
   const [loading, setLoading] = useState<boolean>(false);
   const [apiUrl, setApiUrlState] = useState<string>(getBaseUrl());
 
@@ -58,10 +66,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setApiToken(token);
   }, [token]);
 
+  useEffect(() => {
+    mobileApi.appConfig
+      .get()
+      .then((cfg) => {
+        if (cfg && cfg.success) {
+          setAppConfig({ version: cfg.version || 'production', isTrial: Boolean(cfg.isTrial) });
+        }
+      })
+      .catch(() => {});
+  }, [apiUrl]);
+
   const login = async (email: string, password: string, instituteCode?: string) => {
     setLoading(true);
     try {
       const res = await mobileApi.auth.login({ email, password, instituteCode });
+      if (res.appConfig) {
+        setAppConfig({
+          version: res.appConfig.version || 'production',
+          isTrial: Boolean(res.appConfig.isTrial),
+        });
+      }
       if (res.success && res.token) {
         setToken(res.token);
         setApiToken(res.token);
@@ -90,6 +115,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         token,
+        appConfig,
+        isTrial: Boolean(appConfig?.isTrial),
         loading,
         apiUrl,
         login,
