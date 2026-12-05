@@ -2,14 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { getInstituteContext, getInstituteContextByCode } = require('../services/instituteDatabaseService');
 const { JWT_SECRET } = require('../middleware/authenticate');
-
-function getAppConfig() {
-  const version = String(process.env.VERSION || 'production').trim();
-  return {
-    version,
-    isTrial: version.toLowerCase() === 'trial',
-  };
-}
+const { getAppConfig } = require('../config/appConfig');
 
 /**
  * Handle user login

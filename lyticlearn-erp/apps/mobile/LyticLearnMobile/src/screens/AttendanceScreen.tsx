@@ -17,6 +17,12 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { shadows } from '../theme/theme';
 import { getBaseUrl } from '../config/apiConfig';
+import {
+  buildAbsentSmsMessage,
+  ensureSmsPermission,
+  formatPeriodTime,
+  sendDirectSms,
+} from '../utils/directSms';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -176,7 +182,7 @@ function CalendarPickerModal({
 }
 
 export default function AttendanceScreen({ navigation, route }: any) {
-  const { user } = useAuth();
+  const { user, notifyEnabled, fallbackSmsNumber } = useAuth();
   const { colors, isDark } = useTheme();
 
   const isHod = user?.role === 'HOD';
@@ -255,6 +261,18 @@ export default function AttendanceScreen({ navigation, route }: any) {
   const [facultySubmitting, setFacultySubmitting] = useState(false);
   const [facultySubmittingWithSms, setFacultySubmittingWithSms] = useState(false);
   const [hodMarkingSection, setHodMarkingSection] = useState<any | null>(null);
+  const [showNotifyParentsModal, setShowNotifyParentsModal] = useState(false);
+  const [notifyPreviewItems, setNotifyPreviewItems] = useState<any[]>([]);
+  const [notifyMeta, setNotifyMeta] = useState<{
+    sessionId?: string;
+    periodNumber: number;
+    subjectName: string;
+    timeDisplay: string;
+    dateDisplay: string;
+    liveNotifyEnabled: boolean;
+    fallbackNumber: string;
+  } | null>(null);
+  const [sendingDirectSms, setSendingDirectSms] = useState(false);
 
   // Student Profile Modal State
   const [selectedProfileStudent, setSelectedProfileStudent] = useState<any | null>(null);
@@ -341,6 +359,14 @@ export default function AttendanceScreen({ navigation, route }: any) {
   // Load students for active faculty slot or HOD marked section
   useEffect(() => {
     const targetSecId = hodMarkingSection?.sectionId || hodMarkingSection?.id || activeFacultySlot?.section_id || selectedSection;
+    if (hodMarkingSection?.sectionId && facultySchedule.length > 0) {
+      const secMatch = facultySchedule.find(
+        (s: any) => s.section_id === hodMarkingSection.sectionId && (!activeFacultySlot || activeFacultySlot.section_id !== hodMarkingSection.sectionId)
+      );
+      if (secMatch) {
+        setActiveFacultySlot(secMatch);
+      }
+    }
     if (targetSecId) {
       loadSlotStudents(targetSecId);
     }
@@ -368,13 +394,12 @@ export default function AttendanceScreen({ navigation, route }: any) {
         const sList = sessRes.sessions || [];
         if (sList.length > 0) {
           const details = await mobileApi.attendance.getSessionDetails(sList[0].id);
-          if (details.session?.records) {
-            details.session.records.forEach((rec: any) => {
-              const stId = rec.student_id || rec.studentId;
-              const status = rec.status === 'LATE' ? 'OD' : rec.status;
-              initialMap[stId] = status;
-            });
-          }
+          const recs = details.records || details.session?.records || [];
+          recs.forEach((rec: any) => {
+            const stId = rec.student_id || rec.studentId;
+            const status = rec.status === 'LATE' || rec.status === 'ON_LEAVE' ? 'OD' : rec.status;
+            if (stId) initialMap[stId] = status;
+          });
         }
       } catch (err) {
         // sessions lookup optional
@@ -438,70 +463,209 @@ export default function AttendanceScreen({ navigation, route }: any) {
     return { total, absent, onDuty, present: total - absent - onDuty };
   }, [students, facultyAttendanceState]);
 
+  const saveAttendanceToDb = async () => {
+    const secId = hodMarkingSection?.sectionId || hodMarkingSection?.id || activeFacultySlot?.section_id || selectedSection;
+    if (!secId) {
+      throw new Error('Section is not selected.');
+    }
+    const matchedSlot =
+      (activeFacultySlot && activeFacultySlot.section_id === secId ? activeFacultySlot : null) ||
+      facultySchedule.find((s: any) => s.section_id === secId && s.period_number === selectedPeriod) ||
+      facultySchedule.find((s: any) => s.section_id === secId) ||
+      activeFacultySlot;
+    const periodNum = matchedSlot?.period_number || selectedPeriod || 1;
+    const subjectName = matchedSlot?.subject_name || 'Scheduled Class';
+    const timeDisplay = formatPeriodTime(periodNum, matchedSlot?.start_time, matchedSlot?.end_time);
+
+    const records = students.map((st) => ({
+      studentId: st.id,
+      status: facultyAttendanceState[st.id] || 'PRESENT',
+    }));
+
+    const markRes = await mobileApi.attendance.mark({
+      sectionId: secId,
+      date: selectedDate,
+      periodNumber: periodNum,
+      records,
+    });
+
+    const sessionId = markRes.session?.id || markRes.sessionId;
+    return { sessionId, periodNum, subjectName, timeDisplay };
+  };
+
+  const openNotifyParentsPopup = async (preSavedSession?: {
+    sessionId?: string;
+    periodNum: number;
+    subjectName: string;
+    timeDisplay: string;
+  }) => {
+    if (students.length === 0) {
+      Alert.alert('No Students', 'No students to notify.');
+      return;
+    }
+
+    try {
+      setFacultySubmittingWithSms(true);
+      const saved = preSavedSession || (await saveAttendanceToDb());
+
+      const absentStudents = students.filter((st) => facultyAttendanceState[st.id] === 'ABSENT');
+      if (absentStudents.length === 0) {
+        Alert.alert('Attendance Saved', `All ${students.length} students are marked PRESENT. No absent alerts to send.`);
+        return;
+      }
+
+      let liveNotifyEnabled = notifyEnabled;
+      let liveFallback = fallbackSmsNumber || '9442211279';
+      try {
+        const cfg = await mobileApi.appConfig.get();
+        if (cfg && cfg.success) {
+          liveNotifyEnabled = Boolean(cfg.notifyEnabled);
+          liveFallback = cfg.fallbackSmsNumber || '9442211279';
+        }
+      } catch {
+        // Use cached AuthContext config if offline
+      }
+
+      const dateDisplay = formatDateDisplay(selectedDate);
+      const items = absentStudents.map((st) => {
+        const parentPhone = st.parent_phone || st.father_phone || st.mother_phone || st.emergency_contact || liveFallback;
+        const targetPhone = liveNotifyEnabled ? parentPhone : liveFallback;
+        const recipientName = st.parent_name || st.father_name || st.mother_name || 'Parent / Guardian';
+        const messageText = buildAbsentSmsMessage({
+          studentName: st.full_name,
+          admissionNumber: st.admission_number,
+          dateDisplay,
+          periodNumber: saved.periodNum,
+          subjectName: saved.subjectName,
+          timeDisplay: saved.timeDisplay,
+        });
+        return {
+          studentId: st.id,
+          studentName: st.full_name,
+          admissionNumber: st.admission_number,
+          parentPhone,
+          targetPhone,
+          recipientName,
+          messageText,
+        };
+      });
+
+      setNotifyPreviewItems(items);
+      setNotifyMeta({
+        sessionId: saved.sessionId,
+        periodNumber: saved.periodNum,
+        subjectName: saved.subjectName,
+        timeDisplay: saved.timeDisplay,
+        dateDisplay,
+        liveNotifyEnabled,
+        fallbackNumber: liveFallback,
+      });
+      setShowNotifyParentsModal(true);
+    } catch (err: any) {
+      console.error('Error preparing Notify Parents:', err);
+      Alert.alert('Error', err.message || 'Failed to save attendance before notifying parents.');
+    } finally {
+      setFacultySubmittingWithSms(false);
+    }
+  };
+
+  const handleConfirmSendDirectSms = async () => {
+    if (!notifyPreviewItems.length || !notifyMeta) return;
+    try {
+      setSendingDirectSms(true);
+      const granted = await ensureSmsPermission();
+      if (!granted) {
+        Alert.alert(
+          'Permission Needed',
+          'SMS permission is required to send SMS directly from the app without opening the messaging app.'
+        );
+        return;
+      }
+
+      let sentCount = 0;
+      const failedList: string[] = [];
+      const dispatchedMessages: any[] = [];
+
+      for (const item of notifyPreviewItems) {
+        try {
+          await sendDirectSms(item.targetPhone, item.messageText);
+          sentCount += 1;
+          dispatchedMessages.push({
+            studentId: item.studentId,
+            recipientPhone: item.targetPhone,
+            recipientName: item.recipientName,
+            messageText: item.messageText,
+            channel: notifyMeta.liveNotifyEnabled ? 'DIRECT_DEVICE_SMS_PARENT' : 'DIRECT_DEVICE_SMS_FALLBACK',
+          });
+        } catch (smsErr: any) {
+          failedList.push(`${item.studentName} (${item.targetPhone}): ${smsErr?.message || 'Send failed'}`);
+        }
+      }
+
+      if (dispatchedMessages.length > 0) {
+        try {
+          await mobileApi.attendance.dispatchBatchSms({
+            messages: dispatchedMessages,
+            sessionId: notifyMeta.sessionId,
+            periodNumber: notifyMeta.periodNumber,
+          });
+        } catch (logErr) {
+          console.log('SMS audit log save warning:', logErr);
+        }
+      }
+
+      setShowNotifyParentsModal(false);
+
+      if (failedList.length === 0) {
+        const destSummary = notifyMeta.liveNotifyEnabled
+          ? `${sentCount} parent number(s)`
+          : `${notifyMeta.fallbackNumber} (${sentCount} alert${sentCount === 1 ? '' : 's'})`;
+        Alert.alert('SMS Sent Successfully', `Attendance saved & ${sentCount} SMS sent directly from the app to ${destSummary}.`);
+      } else {
+        Alert.alert(
+          'Partial SMS Result',
+          `Sent ${sentCount} of ${notifyPreviewItems.length} SMS.\n\nFailed:\n${failedList.join('\n')}`
+        );
+      }
+    } catch (err: any) {
+      Alert.alert('SMS Failed', err?.message || 'Unable to send direct SMS.');
+    } finally {
+      setSendingDirectSms(false);
+    }
+  };
+
   const handleFacultySubmit = async (withSms: boolean) => {
     if (students.length === 0) {
       Alert.alert('No Students', 'No students to submit attendance for.');
       return;
     }
+    if (withSms) {
+      await openNotifyParentsPopup();
+      return;
+    }
+
     try {
-      if (withSms) setFacultySubmittingWithSms(true);
-      else setFacultySubmitting(true);
+      setFacultySubmitting(true);
+      const saved = await saveAttendanceToDb();
+      const absentCount = students.filter((st) => facultyAttendanceState[st.id] === 'ABSENT').length;
 
-      const secId = hodMarkingSection?.sectionId || hodMarkingSection?.id || activeFacultySlot?.section_id || selectedSection;
-      const periodNum = activeFacultySlot?.period_number || selectedPeriod || 1;
-
-      const records = students.map((st) => ({
-        studentId: st.id,
-        status: facultyAttendanceState[st.id] || 'PRESENT',
-      }));
-
-      const markRes = await mobileApi.attendance.mark({
-        sectionId: secId,
-        date: selectedDate,
-        periodNumber: periodNum,
-        records,
-      });
-
-      const sessionId = markRes.session?.id || markRes.sessionId;
-
-      if (withSms) {
-        const absentStudents = students.filter((st) => facultyAttendanceState[st.id] === 'ABSENT');
-        if (absentStudents.length > 0) {
-          const messages = absentStudents.map((st) => {
-            const pPhone = st.parent_phone || st.father_phone || st.mother_phone || st.emergency_contact || '9876543210';
-            const pName = st.parent_name || st.father_name || st.mother_name || 'Parent / Guardian';
-            const msg = `Dear ${pName}, your ward ${st.full_name} (${st.admission_number}) was marked ABSENT for ${activeFacultySlot?.subject_name || 'Class'} (Period ${periodNum}) on ${formatDateDisplay(selectedDate)} at Sri Krishna College of Technology.`;
-            return {
-              studentId: st.id,
-              recipientPhone: pPhone,
-              recipientName: pName,
-              messageText: msg,
-              channel: 'ATTENDANCE_ALERT_SMS',
-            };
-          });
-
-          await mobileApi.attendance.dispatchBatchSms({
-            messages,
-            sessionId,
-            periodNumber: periodNum,
-          });
-
-          Alert.alert(
-            'Attendance & SMS Sent',
-            `Attendance saved for ${students.length} students. SMS alerts dispatched to parents of ${absentStudents.length} absent student(s).`
-          );
-        } else {
-          Alert.alert('Attendance Saved', `All ${students.length} students are PRESENT. No SMS dispatched.`);
-        }
+      if (absentCount > 0) {
+        Alert.alert(
+          'Attendance Saved',
+          `Attendance saved in database for ${students.length} students (${absentCount} absent). Would you like to notify parents via SMS now?`,
+          [
+            { text: 'Done', style: 'cancel' },
+            { text: 'Notify Parents', onPress: () => openNotifyParentsPopup(saved) },
+          ]
+        );
       } else {
-        Alert.alert('Attendance Saved', `Attendance marked successfully for ${students.length} students.`);
+        Alert.alert('Attendance Saved', `Attendance saved in database for ${students.length} students.`);
       }
     } catch (err: any) {
       console.error('Error submitting attendance:', err);
       Alert.alert('Error', err.message || 'Failed to submit attendance.');
     } finally {
       setFacultySubmitting(false);
-      setFacultySubmittingWithSms(false);
     }
   };
 
@@ -2205,13 +2369,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
               <TouchableOpacity
                 style={styles.facultySubmitSmsBtn}
                 onPress={() => handleFacultySubmit(true)}
-                disabled={facultySubmitting || facultySubmittingWithSms}
+                disabled={facultySubmitting || facultySubmittingWithSms || sendingDirectSms}
                 activeOpacity={0.8}
               >
                 {facultySubmittingWithSms ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text style={styles.facultySubmitSmsBtnText}>Submit & SMS</Text>
+                  <Text style={styles.facultySubmitSmsBtnText}>Notify Parents</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -2372,6 +2536,110 @@ export default function AttendanceScreen({ navigation, route }: any) {
             )}
           </View>
         </TouchableOpacity>
+      </Modal>
+
+      {/* Notify Parents Direct SMS Popup Modal */}
+      <Modal
+        visible={showNotifyParentsModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!sendingDirectSms) setShowNotifyParentsModal(false);
+        }}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.notifyModalBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+            <Text style={[styles.modalTitle, { color: colors.textPrimary, marginBottom: 4 }]}>
+              Notify Parents via Direct SMS
+            </Text>
+            {notifyMeta && (
+              <Text style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 10 }}>
+                {notifyMeta.dateDisplay} • Period {notifyMeta.periodNumber} ({notifyMeta.subjectName}) • {notifyMeta.timeDisplay}
+              </Text>
+            )}
+
+            <View
+              style={{
+                paddingHorizontal: 10,
+                paddingVertical: 7,
+                borderRadius: 8,
+                marginBottom: 12,
+                backgroundColor: notifyMeta?.liveNotifyEnabled
+                  ? (isDark ? '#064E3B' : '#ECFDF5')
+                  : (isDark ? '#431407' : '#FFF7ED'),
+                borderWidth: 1,
+                borderColor: notifyMeta?.liveNotifyEnabled ? '#10B981' : '#F97316',
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: '700',
+                  color: notifyMeta?.liveNotifyEnabled
+                    ? (isDark ? '#6EE7B7' : '#065F46')
+                    : (isDark ? '#FDBA74' : '#9A3412'),
+                }}
+              >
+                {notifyMeta?.liveNotifyEnabled
+                  ? 'NOTIFY=true: Sending directly to each parent mobile number.'
+                  : `NOTIFY=false: Redirecting all SMS directly to ${notifyMeta?.fallbackNumber || '9442211279'}.`}
+              </Text>
+            </View>
+
+            <ScrollView style={{ maxHeight: 260 }} showsVerticalScrollIndicator>
+              {notifyPreviewItems.map((item) => (
+                <View
+                  key={item.studentId}
+                  style={{
+                    padding: 10,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
+                    marginBottom: 8,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textPrimary, flex: 1 }}>
+                      {item.studentName}
+                    </Text>
+                    <Text style={{ fontSize: 12, fontWeight: '800', color: '#EA580C' }}>
+                      To: {item.targetPhone}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 11.5, lineHeight: 16, color: colors.textSecondary }}>
+                    {item.messageText}
+                  </Text>
+                </View>
+              ))}
+            </ScrollView>
+
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+              <TouchableOpacity
+                style={[styles.facultySubmitBtn, { height: 44 }]}
+                onPress={() => setShowNotifyParentsModal(false)}
+                disabled={sendingDirectSms}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.facultySubmitBtnText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.facultySubmitSmsBtn, { height: 44 }]}
+                onPress={handleConfirmSendDirectSms}
+                disabled={sendingDirectSms}
+                activeOpacity={0.8}
+              >
+                {sendingDirectSms ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.facultySubmitSmsBtnText}>
+                    Send ({notifyPreviewItems.length})
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
       </Modal>
 
       {/* Slot Picker Modal for Faculty */}
@@ -3054,6 +3322,18 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 12,
     elevation: 8,
+  },
+  notifyModalBox: {
+    width: '92%',
+    maxWidth: 440,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 18,
+    elevation: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
   },
   profileModalHeader: {
     flexDirection: 'row',

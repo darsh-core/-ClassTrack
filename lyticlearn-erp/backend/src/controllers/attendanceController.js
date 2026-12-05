@@ -1,3 +1,5 @@
+const { getAppConfig } = require('../config/appConfig');
+
 /**
  * Attendance Controller
  * Manages daily attendance sessions and student attendance records.
@@ -183,14 +185,18 @@ async function markAttendance(req, res, next) {
       const { studentId, status = 'PRESENT', remarks = null } = record;
       if (!studentId) continue;
 
-      const validStatus = ['PRESENT', 'ABSENT', 'LATE'].includes(status) ? status : 'PRESENT';
+      const normalizedStatus = status === 'OD' ? 'ON_LEAVE' : status;
+      const validStatus = ['PRESENT', 'ABSENT', 'LATE', 'ON_LEAVE'].includes(normalizedStatus)
+        ? normalizedStatus
+        : 'PRESENT';
+      const resolvedRemarks = remarks || (status === 'OD' ? 'On Duty (OD)' : null);
 
       await client.query(
         `INSERT INTO attendance_records (session_id, student_id, status, remarks, updated_at)
          VALUES ($1, $2, $3, $4, NOW())
          ON CONFLICT (session_id, student_id)
          DO UPDATE SET status = EXCLUDED.status, remarks = EXCLUDED.remarks, updated_at = NOW()`,
-        [session.id, studentId, validStatus, remarks]
+        [session.id, studentId, validStatus, resolvedRemarks]
       );
     }
 
@@ -513,7 +519,9 @@ async function dispatchSms(req, res, next) {
       });
     }
 
-    const cleanPhone = String(recipientPhone).replace(/[^0-9+]/g, '');
+    const { notifyEnabled, fallbackSmsNumber } = getAppConfig();
+    const targetPhone = notifyEnabled ? recipientPhone : fallbackSmsNumber;
+    const cleanPhone = String(targetPhone).replace(/[^0-9+]/g, '');
     const userId = req.user?.id || null;
     const dispatchRef = `SMS-${cleanPhone.slice(-4)}-${Date.now().toString(36).toUpperCase()}`;
 
@@ -558,8 +566,8 @@ async function dispatchSms(req, res, next) {
       );
     }
 
-    // Record system notification
-    if (studentId) {
+    // Record system notification only when live parent notification is enabled
+    if (notifyEnabled && studentId) {
       try {
         const parentRes = await req.db.query(
           `SELECT p.user_id 
@@ -607,14 +615,17 @@ async function dispatchBatchSms(req, res, next) {
       return res.status(400).json({ success: false, message: 'Non-empty messages array is required.' });
     }
 
+    const { notifyEnabled, fallbackSmsNumber } = getAppConfig();
     const userId = req.user?.id || null;
     const results = [];
 
     for (const item of messages) {
       const { studentId, recipientPhone, recipientName, messageText, channel = 'GENERAL_GATEWAY' } = item;
-      if (!recipientPhone || !messageText) continue;
+      if (!messageText) continue;
+      const targetPhone = notifyEnabled ? recipientPhone : fallbackSmsNumber;
+      if (!targetPhone) continue;
 
-      const cleanPhone = String(recipientPhone).replace(/[^0-9+]/g, '');
+      const cleanPhone = String(targetPhone).replace(/[^0-9+]/g, '');
       const dispatchRef = `SMS-${cleanPhone.slice(-4)}-${Date.now().toString(36).toUpperCase()}`;
 
       const gatewayReceipt = {

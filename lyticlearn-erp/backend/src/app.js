@@ -22,6 +22,7 @@ const classroomRoutes = require('./routes/classroom');
 
 const { errorHandler } = require('./middleware/errorHandler');
 const { mainPool, templatePool } = require('./config/database');
+const { getAppConfig } = require('./config/appConfig');
 
 const app = express();
 
@@ -31,21 +32,18 @@ app.use(express.json());
 
 // Public endpoints
 app.get('/api/health', (req, res) => {
-  const version = String(process.env.VERSION || 'production').trim();
+  const cfg = getAppConfig();
   res.json({
     success: true,
     message: 'LyticLearn ERP API is running',
-    version,
-    isTrial: version.toLowerCase() === 'trial',
+    ...cfg,
   });
 });
 
 app.get('/api/app-config', (req, res) => {
-  const version = String(process.env.VERSION || 'production').trim();
   res.json({
     success: true,
-    version,
-    isTrial: version.toLowerCase() === 'trial',
+    ...getAppConfig(),
   });
 });
 

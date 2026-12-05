@@ -39,6 +39,8 @@ interface AuthUser {
 interface AppConfig {
   version: string;
   isTrial: boolean;
+  notifyEnabled: boolean;
+  fallbackSmsNumber: string;
 }
 
 interface AuthContextType {
@@ -46,6 +48,8 @@ interface AuthContextType {
   token: string | null;
   appConfig: AppConfig;
   isTrial: boolean;
+  notifyEnabled: boolean;
+  fallbackSmsNumber: string;
   loading: boolean;
   apiUrl: string;
   login: (email: string, password: string, instituteCode?: string) => Promise<void>;
@@ -58,7 +62,12 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [appConfig, setAppConfig] = useState<AppConfig>({ version: 'production', isTrial: false });
+  const [appConfig, setAppConfig] = useState<AppConfig>({
+    version: 'production',
+    isTrial: false,
+    notifyEnabled: false,
+    fallbackSmsNumber: '9442211279',
+  });
   const [loading, setLoading] = useState<boolean>(false);
   const [apiUrl, setApiUrlState] = useState<string>(getBaseUrl());
 
@@ -71,7 +80,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .get()
       .then((cfg) => {
         if (cfg && cfg.success) {
-          setAppConfig({ version: cfg.version || 'production', isTrial: Boolean(cfg.isTrial) });
+          setAppConfig({
+            version: cfg.version || 'production',
+            isTrial: Boolean(cfg.isTrial),
+            notifyEnabled: Boolean(cfg.notifyEnabled),
+            fallbackSmsNumber: cfg.fallbackSmsNumber || '9442211279',
+          });
         }
       })
       .catch(() => {});
@@ -85,6 +99,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setAppConfig({
           version: res.appConfig.version || 'production',
           isTrial: Boolean(res.appConfig.isTrial),
+          notifyEnabled: Boolean(res.appConfig.notifyEnabled),
+          fallbackSmsNumber: res.appConfig.fallbackSmsNumber || '9442211279',
         });
       }
       if (res.success && res.token) {
@@ -117,6 +133,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         token,
         appConfig,
         isTrial: Boolean(appConfig?.isTrial),
+        notifyEnabled: Boolean(appConfig?.notifyEnabled),
+        fallbackSmsNumber: appConfig?.fallbackSmsNumber || '9442211279',
         loading,
         apiUrl,
         login,
