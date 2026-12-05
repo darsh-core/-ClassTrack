@@ -11,6 +11,7 @@ import {
   Linking,
   Alert,
   Clipboard,
+  Share,
 } from 'react-native';
 import { mobileApi } from '../services/mobileApi';
 import { useAuth } from '../context/AuthContext';
@@ -491,6 +492,46 @@ export default function AttendanceScreen({ navigation, route }: any) {
 
     const sessionId = markRes.session?.id || markRes.sessionId;
     return { sessionId, periodNum, subjectName, timeDisplay };
+  };
+
+  const handleShareWhatsAppReport = async () => {
+    if (students.length === 0) {
+      Alert.alert('No Students', 'No students loaded to share.');
+      return;
+    }
+    const clsName = classes.find((c) => c.id === selectedClassId)?.class_name || 'III IT';
+    const secName = sections.find((s) => s.id === selectedSectionId)?.section_name || '';
+    const dateDisplay = formatDateDisplay(selectedDate);
+    const periodNum = Number(selectedPeriod || 1);
+    const timeDisplay = formatPeriodTime(periodNum);
+    const absentStudents = students.filter((st) => facultyAttendanceState[st.id] === 'ABSENT');
+
+    const header = [
+      `*Attendance Report*`,
+      `Class: ${clsName}${secName ? ` - ${secName}` : ''}`,
+      `Date: ${dateDisplay}`,
+      `Period: P${periodNum} (${timeDisplay})`,
+      `Total: ${students.length} | Present: ${students.length - absentStudents.length} | Absent: ${absentStudents.length}`,
+      ``,
+    ];
+
+    const body =
+      absentStudents.length === 0
+        ? [`All students are PRESENT.`]
+        : [
+            `*Absentees List:*`,
+            ...absentStudents.map((st, idx) => {
+              const fullName = `${st.first_name || ''} ${st.last_name || ''}`.trim() || st.full_name || 'Student';
+              const roll = st.roll_number || st.admission_number || '-';
+              return `${idx + 1}. ${fullName} (${roll})`;
+            }),
+          ];
+
+    try {
+      await Share.share({ message: [...header, ...body].join('\n') });
+    } catch (err: any) {
+      Alert.alert('Share Failed', err?.message || 'Unable to open share sheet.');
+    }
   };
 
   const openNotifyParentsPopup = async (preSavedSession?: {
@@ -2377,6 +2418,14 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 ) : (
                   <Text style={styles.facultySubmitSmsBtnText}>Notify Parents</Text>
                 )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.facultySubmitSmsBtn, { backgroundColor: '#16A34A', flex: 0.7 }]}
+                onPress={handleShareWhatsAppReport}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.facultySubmitSmsBtnText}>Share</Text>
               </TouchableOpacity>
             </View>
           )}

@@ -1,3 +1,4 @@
+const { randomUUID } = require('crypto');
 const { getAppConfig } = require('../config/appConfig');
 const {
   ensureAttendanceSchema,
@@ -240,11 +241,12 @@ async function markAttendance(req, res, next) {
       );
       session = updRes.rows[0];
     } else {
+      const newSessionId = randomUUID();
       const insRes = await client.query(
-        `INSERT INTO attendance_sessions (section_id, attendance_date, period_number, marked_by, subject_id, teacher_id, timetable_entry_id, day_order, working_day_code, session_status, updated_at, updated_by)
-         VALUES ($1, $2, $3, $4, $5, $4, $6, $7, $8, $9, NOW(), $10)
+        `INSERT INTO attendance_sessions (id, section_id, attendance_date, period_number, marked_by, subject_id, teacher_id, timetable_entry_id, day_order, working_day_code, session_status, updated_at, updated_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $5, $7, $8, $9, $10, NOW(), $11)
          RETURNING id, section_id, attendance_date, period_number, session_status`,
-        [sectionId, date, periodNumber, teacherId, resolvedSubjectId, resolvedTimetableEntryId, dayOrder, workingDayCode, validSessionStatus, req.user?.id || null]
+        [newSessionId, sectionId, date, periodNumber, teacherId, resolvedSubjectId, resolvedTimetableEntryId, dayOrder, workingDayCode, validSessionStatus, req.user?.id || null]
       );
       session = insRes.rows[0];
     }
@@ -284,9 +286,9 @@ async function markAttendance(req, res, next) {
         );
       } else {
         await client.query(
-          `INSERT INTO attendance_records (session_id, student_id, status, remarks, updated_at)
-           VALUES ($1, $2, $3, $4, NOW())`,
-          [session.id, studentId, validStatus, resolvedRemarks]
+          `INSERT INTO attendance_records (id, session_id, student_id, status, remarks, updated_at)
+           VALUES ($1, $2, $3, $4, $5, NOW())`,
+          [randomUUID(), session.id, studentId, validStatus, resolvedRemarks]
         );
       }
     }
