@@ -292,7 +292,7 @@ async function submitAssignment(req, res, next) {
         status = 'SUBMITTED',
         submitted_at = NOW()
       RETURNING *;
-    `, [postId, studentId, submissionText || 'Assignment submitted online.', attachmentUrl || null, attachmentName || 'Project Submission']);
+    `, [postId, studentId, submissionText || null, attachmentUrl || null, attachmentName || null]);
 
     res.status(201).json({
       success: true,
@@ -349,10 +349,9 @@ async function gradeSubmission(req, res, next) {
 
 async function getPeople(req, res, next) {
   try {
-    let sectionId = req.query.sectionId || req.user?.sectionId || req.user?.tutoredSectionId;
+    const sectionId = req.query.sectionId || req.user?.sectionId || req.user?.tutoredSectionId;
     if (!sectionId) {
-      const anySec = await req.db.query(`SELECT id FROM sections WHERE section_name = 'Section E' LIMIT 1;`);
-      sectionId = anySec.rows[0]?.id;
+      return res.json({ success: true, teachers: [], classmates: [] });
     }
 
     // Faculty members

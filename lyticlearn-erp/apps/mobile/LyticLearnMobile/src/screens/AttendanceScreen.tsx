@@ -645,7 +645,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
     const present = hodStudentRecords.filter((s) => s.status === 'PRESENT').length;
     const absent = hodStudentRecords.filter((s) => s.status === 'ABSENT').length;
     const late = hodStudentRecords.filter((s) => s.status === 'LATE').length;
-    const percentage = total > 0 ? ((present / total) * 100).toFixed(1) : '100.0';
+    const percentage = total > 0 ? ((present / total) * 100).toFixed(1) : '0.0';
 
     return { total, present, absent, late, percentage };
   }, [hodStudentRecords]);
@@ -2317,21 +2317,21 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 <View style={styles.profileFieldGroup}>
                   <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Emergency Contact</Text>
                   <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
-                    {selectedProfileStudent?.emergency_contact || '8072654818'}
+                    {selectedProfileStudent?.emergency_contact || '—'}
                   </Text>
                 </View>
 
                 <View style={styles.profileFieldGroup}>
                   <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Pin Code</Text>
                   <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
-                    {selectedProfileStudent?.pin_code || 'N/A'}
+                    {selectedProfileStudent?.pin_code || '—'}
                   </Text>
                 </View>
 
                 <View style={styles.profileFieldGroup}>
                   <Text style={[styles.profileFieldLabel, { color: colors.textSecondary }]}>Communication Address</Text>
                   <Text style={[styles.profileFieldVal, { color: colors.textPrimary }]}>
-                    {selectedProfileStudent?.address || 'Edappadi main road,malayampalayam,Jalakandapuram,Salem'}
+                    {selectedProfileStudent?.address || '—'}
                   </Text>
                 </View>
 
@@ -2339,10 +2339,10 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 <View style={[styles.profilePerformanceCard, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
                   <Text style={[styles.profilePerfTitle, { color: colors.textPrimary }]}>Attendance Performance</Text>
                   <Text style={[styles.profilePerfRate, { color: '#059669' }]}>
-                    Attendance Rate: {selectedProfileStudent?.attendance?.percentage ?? 91}%
+                    Attendance Rate: {selectedProfileStudent?.attendance?.percentage ?? 0}%
                   </Text>
                   <Text style={[styles.profilePerfSub, { color: colors.textSecondary }]}>
-                    Present: {selectedProfileStudent?.attendance?.presentDays ?? 194} days  •  Absent: {selectedProfileStudent?.attendance?.absentDays ?? 12} days
+                    Present: {selectedProfileStudent?.attendance?.presentDays ?? 0} days  •  Absent: {selectedProfileStudent?.attendance?.absentDays ?? 0} days
                   </Text>
                 </View>
 
@@ -2363,24 +2363,9 @@ export default function AttendanceScreen({ navigation, route }: any) {
                       </View>
                     ))
                   ) : (
-                    <>
-                      <View style={[styles.profileParentBox, { borderColor: colors.border }]}>
-                        <Text style={[styles.profileParentName, { color: colors.textPrimary }]}>
-                          {selectedProfileStudent?.father_name || 'Abbas A'} (Father)
-                        </Text>
-                        <Text style={[styles.profileParentContact, { color: colors.textSecondary }]}>
-                          parent.{selectedProfileStudent?.admission_number?.toLowerCase() || '727824tuit001'}@skct.edu.in • {selectedProfileStudent?.father_phone || '8072654818'}
-                        </Text>
-                      </View>
-                      <View style={[styles.profileParentBox, { borderColor: colors.border }]}>
-                        <Text style={[styles.profileParentName, { color: colors.textPrimary }]}>
-                          {selectedProfileStudent?.mother_name || `Mother of ${selectedProfileStudent?.full_name || 'Student'}`} (Mother)
-                        </Text>
-                        <Text style={[styles.profileParentContact, { color: colors.textSecondary }]}>
-                          mother.{selectedProfileStudent?.admission_number?.toLowerCase() || '727824tuit001'}@skct.edu.in • {selectedProfileStudent?.mother_phone || '7708159455'}
-                        </Text>
-                      </View>
-                    </>
+                    <Text style={[styles.profileParentContact, { color: colors.textSecondary }]}>
+                      No parent / guardian records linked in database.
+                    </Text>
                   )}
                 </View>
               </ScrollView>
@@ -2571,9 +2556,10 @@ export default function AttendanceScreen({ navigation, route }: any) {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
                 {[
                   { label: 'All Classes', id: 'ALL' },
-                  { label: 'Section G', id: '731ca881-7aef-42ac-983c-0e34e59b27cd' },
-                  { label: 'Section E', id: '1f8361fc-ab2c-473d-92c4-451c8e26b8ea' },
-                  { label: 'Section A', id: 'f94f44ff-50ce-4dbe-a3f3-bdcf2fc4402d' },
+                  ...sections.map((s: any) => ({
+                    label: `${s.class_name ? `${s.class_name} - ` : ''}${s.section_name}`,
+                    id: s.id,
+                  })),
                 ].map((sec) => {
                   const isSel = exportSectionFilter === sec.id;
                   return (

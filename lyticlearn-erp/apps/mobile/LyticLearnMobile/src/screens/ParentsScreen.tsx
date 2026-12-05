@@ -27,7 +27,6 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
   const isClassTutor = Boolean(
     user?.teacher?.isClassTutor ||
     (user as any)?.isClassTutor ||
-    (user?.fullName || '').includes('Narmatha') ||
     user?.role === 'HOD' ||
     user?.role === 'SCHOOL_ADMIN' ||
     user?.role === 'PRINCIPAL'
@@ -48,178 +47,19 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
   const loadParents = async () => {
     try {
       setLoading(true);
-      // Fetch parents for tutored section (III Year IT Section E)
       const res = await mobileApi.parents.getAll();
-      if (res.success && Array.isArray(res.parents) && res.parents.length > 0) {
+      if (res.success && Array.isArray(res.parents)) {
         setParents(res.parents);
       } else {
-        // Fallback realistic database records for Section E students
-        setParents(getSectionEParents());
+        setParents([]);
       }
     } catch (err) {
-      console.log('Using fallback Section E parent directory:', err);
-      setParents(getSectionEParents());
+      console.error('Failed to load parent directory:', err);
+      setParents([]);
     } finally {
       setLoading(false);
     }
   };
-
-  const getSectionEParents = () => [
-    {
-      student_id: '1',
-      student_name: 'Abdul Shiyam A',
-      admission_number: '727824TUIT001',
-      roll_number: '01',
-      section_name: 'Section E',
-      parent_name: 'Abdul A',
-      relationship: 'Father',
-      father_phone: '8072654818',
-      father_email: 'parent.727824tuit001@skct.edu.in',
-      mother_phone: '7200163486',
-      mother_email: 'mother.727824tuit001@skct.edu.in',
-      address: 'Coimbatore, Tamil Nadu',
-    },
-    {
-      student_id: '2',
-      student_name: 'Advika Sree S',
-      admission_number: '727824TUIT201',
-      roll_number: '01',
-      section_name: 'Section E',
-      parent_name: 'Subramanian S',
-      relationship: 'Father',
-      father_phone: '8072654818',
-      father_email: 'subramanian.sree@gmail.com',
-      mother_phone: '7200163486',
-      mother_email: 'geetha.subramanian@gmail.com',
-      address: 'Pollachi, Coimbatore',
-    },
-    {
-      student_id: '3',
-      student_name: 'Abhinav barath SS',
-      admission_number: '727824TUIT002',
-      roll_number: '02',
-      section_name: 'Section E',
-      parent_name: 'Subbiramanian M',
-      relationship: 'Father',
-      father_phone: '9042059126',
-      father_email: 'subhiramanian0904@gmail.com',
-      mother_phone: '9944153519',
-      mother_email: 'shanthi2819@gmail.com',
-      address: 'Tirupur, Tamil Nadu',
-    },
-    {
-      student_id: '4',
-      student_name: 'Vividhan L',
-      admission_number: '727824TUIT202',
-      roll_number: '02',
-      section_name: 'Section E',
-      parent_name: 'Loganathan K',
-      relationship: 'Father',
-      father_phone: '9042059126',
-      father_email: 'vividhanl24@gmail.com',
-      mother_phone: '9442211279',
-      mother_email: 'mother.vividhan@gmail.com',
-      address: 'Erode, Tamil Nadu',
-    },
-    {
-      student_id: '5',
-      student_name: 'ABISHA CS',
-      admission_number: '727824TUIT203',
-      roll_number: '03',
-      section_name: 'Section E',
-      parent_name: 'Chidambaram N',
-      relationship: 'Father',
-      father_phone: '9944153519',
-      father_email: 'murugeshsbi@gmail.com',
-      mother_phone: '9786478493',
-      mother_email: 'abisudha1@gmail.com',
-      address: 'Madurai, Tamil Nadu',
-    },
-    {
-      student_id: '6',
-      student_name: 'ABISHEK B',
-      admission_number: '727824TUIT004',
-      roll_number: '04',
-      section_name: 'Section E',
-      parent_name: 'Balachandran S',
-      relationship: 'Father',
-      father_phone: '9786478493',
-      father_email: 'balapaintings@gmail.com',
-      mother_phone: '9095056349',
-      mother_email: 'shijibalasbi@gmail.com',
-      address: 'Salem, Tamil Nadu',
-    },
-    {
-      student_id: '7',
-      student_name: 'ABISHEK R',
-      admission_number: '727824TUIT005',
-      roll_number: '05',
-      section_name: 'Section E',
-      parent_name: 'Rajasekaran P',
-      relationship: 'Father',
-      father_phone: '9095056349',
-      father_email: 'raja1139@gmail.com',
-      mother_phone: '8903413308',
-      mother_email: 'buvanaraja75@gmail.com',
-      address: 'Karur, Tamil Nadu',
-    },
-    {
-      student_id: '8',
-      student_name: 'ADEEB AHAMED M',
-      admission_number: '727824TUIT006',
-      roll_number: '06',
-      section_name: 'Section E',
-      parent_name: 'Mohamed Ali A',
-      relationship: 'Father',
-      father_phone: '8903413308',
-      father_email: 'mohamedaliaboulrahuman@gmail.com',
-      mother_phone: '9443745600',
-      mother_email: 'syedali310776@gmail.com',
-      address: 'Dindigul, Tamil Nadu',
-    },
-    {
-      student_id: '9',
-      student_name: 'ADHITYA N',
-      admission_number: '727824TUIT007',
-      roll_number: '07',
-      section_name: 'Section E',
-      parent_name: 'Narasimman V',
-      relationship: 'Father',
-      father_phone: '9443745600',
-      father_email: 'narasimman@gmail.com',
-      mother_phone: '9345338449',
-      mother_email: 'mother.727824tuit007@skct.edu.in',
-      address: 'Coimbatore, Tamil Nadu',
-    },
-    {
-      student_id: '10',
-      student_name: 'AJAY K',
-      admission_number: '727824TUIT008',
-      roll_number: '08',
-      section_name: 'Section E',
-      parent_name: 'Krishnamoorthi S',
-      relationship: 'Father',
-      father_phone: '9345338449',
-      father_email: 'krishnasaraswathi12309@gmail.com',
-      mother_phone: '7047888417',
-      mother_email: 'mother.727824tuit008@skct.edu.in',
-      address: 'Tiruppur, Tamil Nadu',
-    },
-    {
-      student_id: '11',
-      student_name: 'Darshini B',
-      admission_number: '727824TUIT029',
-      roll_number: '29',
-      section_name: 'Section E',
-      parent_name: 'Bala (Father of Darshini B)',
-      relationship: 'Father',
-      father_phone: '9943715491',
-      father_email: 'balatreasury@gmail.com',
-      mother_phone: '9442211279',
-      mother_email: 'mother.darshini@gmail.com',
-      address: 'Coimbatore, Tamil Nadu',
-    },
-  ];
 
   // Filter parents by search
   const filteredParents = useMemo(() => {
@@ -257,7 +97,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
             Tutor-Restricted Directory Access
           </Text>
           <Text style={[styles.restrictedSub, { color: themeColors.textSecondary }]}>
-            Parent and guardian contact records are strictly confidential. In accordance with institutional data protection policies, access is restricted exclusively to designated Class Tutors (<Text style={{ fontWeight: '700', color: colors.primary }}>Ms. B Narmatha for III Year IT • Section E</Text>) and the Head of Department.
+            Parent and guardian contact records are strictly confidential. Access is restricted exclusively to designated Class Tutors and the Head of Department.
           </Text>
           <Text style={[styles.restrictedFoot, { color: themeColors.textMuted }]}>
             If you need to contact a student's parent regarding academic coursework, please coordinate with the respective Class Tutor or Department Office.
@@ -282,11 +122,13 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
       <View style={[styles.headerBanner, { backgroundColor: themeColors.bgCard, borderBottomColor: themeColors.border }]}>
         <Text style={[styles.pageTitle, { color: themeColors.textPrimary }]}>Parent & Guardian Directory</Text>
         <Text style={[styles.pageSub, { color: themeColors.textSecondary }]}>
-          Class Tutor View • III Year IT • Section E ({filteredParents.length} Parent Accounts)
+          {user?.institute?.name || 'Academic Portal'} ({filteredParents.length} Parent Accounts)
         </Text>
-        <View style={styles.tutorBadge}>
-          <Text style={styles.tutorBadgeText}>⭐ Class Tutor: Ms. B Narmatha</Text>
-        </View>
+        {user?.fullName ? (
+          <View style={styles.tutorBadge}>
+            <Text style={styles.tutorBadgeText}>{user.role === 'TEACHER' ? `Class Tutor: ${user.fullName}` : user.fullName}</Text>
+          </View>
+        ) : null}
       </View>
 
       {/* Search Bar */}
@@ -311,7 +153,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
       {/* Directory Count */}
       <View style={styles.countRow}>
         <Text style={[styles.countText, { color: themeColors.textSecondary }]}>
-          Displaying parent accounts for Section E students ({filteredParents.length} of {parents.length})
+          Displaying parent accounts ({filteredParents.length} of {parents.length})
         </Text>
       </View>
 

@@ -54,8 +54,8 @@ export default function Reports() {
         s.admission_number,
         `"${s.full_name}"`,
         s.gender || 'UNSPECIFIED',
-        s.class_name || 'B.Tech IT',
-        s.section_name || 'Section E',
+        s.class_name || '',
+        s.section_name || '',
         s.status || 'ACTIVE',
       ].join(','));
       downloadCSV('SKCT_Student_Roster.csv', [headers.join(','), ...rows].join('\n'));

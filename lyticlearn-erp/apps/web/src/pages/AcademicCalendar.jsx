@@ -49,11 +49,13 @@ export default function AcademicCalendar() {
 
   const months = [
     { label: 'All Months', value: 'ALL' },
-    { label: 'Dec 2026', value: '2026-12' },
-    { label: 'Jan 2027', value: '2027-01' },
-    { label: 'Feb 2027', value: '2027-02' },
-    { label: 'Mar 2027', value: '2027-03' },
-    { label: 'Apr 2027', value: '2027-04' },
+    ...Array.from(new Set(calendarDays.map((d) => String(d.calendar_date || '').slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m))))
+      .sort()
+      .map((ym) => {
+        const [y, m] = ym.split('-');
+        const dt = new Date(Number(y), Number(m) - 1, 1);
+        return { label: dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), value: ym };
+      }),
   ];
 
   const filteredDays = calendarDays.filter((day) => {
@@ -118,10 +120,10 @@ export default function AcademicCalendar() {
             Total Semester Days
           </div>
           <div style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '6px' }}>
-            {summary?.totalDays || 157}
+            {summary?.totalDays ?? calendarDays.length}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Dec 01, 2026 – Apr 30, 2027
+            Academic Calendar Window
           </div>
         </div>
 
@@ -130,7 +132,7 @@ export default function AcademicCalendar() {
             Official Working Days
           </div>
           <div style={{ fontSize: '26px', fontWeight: '800', color: '#22C55E', marginTop: '6px' }}>
-            {summary?.workingDays || 84}
+            {summary?.workingDays ?? calendarDays.filter(d => d.is_working_day).length}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
             Day Orders I through V
@@ -142,7 +144,7 @@ export default function AcademicCalendar() {
             Holidays & Suspensions
           </div>
           <div style={{ fontSize: '26px', fontWeight: '800', color: '#F59E0B', marginTop: '6px' }}>
-            {summary?.holidays || 73}
+            {summary?.holidays ?? calendarDays.filter(d => d.is_holiday).length}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
             Festivals, Weekends & Recess
@@ -154,7 +156,7 @@ export default function AcademicCalendar() {
             End Semester Exams
           </div>
           <div style={{ fontSize: '26px', fontWeight: '800', color: '#C084FC', marginTop: '6px' }}>
-            {summary?.examDays || 4}
+            {summary?.examDays ?? calendarDays.filter(d => d.is_exam_day).length}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
             Practicals & Theory Exams

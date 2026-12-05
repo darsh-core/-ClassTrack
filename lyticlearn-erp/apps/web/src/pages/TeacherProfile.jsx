@@ -85,12 +85,10 @@ export default function TeacherProfile() {
     : 'FC';
 
   const isTutor = !!teacher.tutoredSection;
-  const tutorSectionName = teacher.tutoredSection ? teacher.tutoredSection.sectionName : 'Section E';
-  const coursesCount = teacher.assignments?.length || 2;
-  const timetableCount = teacher.timetable?.length || 7;
-  const researchCount = (teacher.researchPublications?.length || 0) + (teacher.patents?.length || 0) || 4;
+  const tutorSectionName = teacher.tutoredSection ? teacher.tutoredSection.sectionName : '—';
+  const coursesCount = teacher.assignments?.length ?? 0;
+  const timetableCount = teacher.timetable?.length ?? 0;
 
-  // The 7 Apple-style menu items as requested by the user
   const menuItems = [
     {
       id: 'courses',
@@ -100,12 +98,12 @@ export default function TeacherProfile() {
       icon: BookOpen,
       iconColor: '#2563EB',
       iconBg: '#EFF6FF',
-      description: 'Active course allocations, syllabus coverage & lab batches'
+      description: 'Active course allocations & assigned sections'
     },
     {
       id: 'tutorship',
-      label: `Class Tutor (${tutorSectionName})`,
-      badge: 'Tutor',
+      label: isTutor ? `Class Tutor (${tutorSectionName})` : 'Class Tutor Mentorship',
+      badge: isTutor ? 'Tutor' : null,
       badgeType: 'tutor',
       icon: Users,
       iconColor: '#D97706',
@@ -120,44 +118,16 @@ export default function TeacherProfile() {
       icon: Clock,
       iconColor: '#059669',
       iconBg: '#ECFDF5',
-      description: '6-Day Order autonomous classroom & laboratory timetable'
-    },
-    {
-      id: 'research',
-      label: 'Research, Papers & Patents',
-      badge: `${researchCount}`,
-      badgeType: 'count',
-      icon: FileText,
-      iconColor: '#7C3AED',
-      iconBg: '#F5F3FF',
-      description: 'Peer-reviewed Scopus/SCI journals, IPR patents & research grants'
-    },
-    {
-      id: 'qualifications',
-      label: 'Qualifications & FDPs',
-      badge: null,
-      icon: GraduationCap,
-      iconColor: '#0284C7',
-      iconBg: '#E0F2FE',
-      description: 'Undergraduate, post-graduate degrees & certifications'
-    },
-    {
-      id: 'institutional',
-      label: 'Institutional Roles',
-      badge: null,
-      icon: Building,
-      iconColor: '#EA580C',
-      iconBg: '#FFEDD5',
-      description: 'Board of Studies, NBA coordination & autonomous committees'
+      description: 'Autonomous classroom & laboratory timetable'
     },
     {
       id: 'contact',
-      label: 'Cabin & Consultation',
+      label: 'Department & Contact Info',
       badge: null,
       icon: MapPin,
       iconColor: '#DC2626',
       iconBg: '#FEE2E2',
-      description: 'Faculty room, intercom extension & student office hours'
+      description: 'Official email, phone, employee ID & joining details'
     }
   ];
 
@@ -250,7 +220,7 @@ export default function TeacherProfile() {
                   {teacher.full_name}
                 </div>
                 <div style={{ fontSize: '12.5px', color: '#64748B' }}>
-                  {teacher.designation || 'Assistant Professor'} • Department of {teacher.department || 'Information Technology'} ({teacher.employee_number || 'SKCT-FAC-IT-07'})
+                  {teacher.department ? `Department of ${teacher.department}` : 'Faculty'} {teacher.employee_number ? `(${teacher.employee_number})` : ''}
                 </div>
               </div>
             </div>
@@ -279,7 +249,9 @@ export default function TeacherProfile() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                {teacher.assignments?.map((course) => (
+                {(teacher.assignments || []).length === 0 ? (
+                  <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>No course allocations found in database.</div>
+                ) : teacher.assignments.map((course) => (
                   <div
                     key={course.id}
                     style={{
@@ -290,7 +262,7 @@ export default function TeacherProfile() {
                       boxShadow: '0 2px 10px rgba(0,0,0,0.02)'
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '12px' }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                           <span style={{ fontSize: '12px', fontWeight: '800', backgroundColor: 'rgba(0, 106, 204, 0.15)', color: 'var(--brand-l20)', padding: '2px 8px', borderRadius: '6px', border: '1px solid rgba(0, 106, 204, 0.3)' }}>
@@ -300,7 +272,7 @@ export default function TeacherProfile() {
                             {course.type || 'Core Theory'}
                           </span>
                           <span style={{ fontSize: '11px', fontWeight: '700', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#10B981', padding: '2px 8px', borderRadius: '6px' }}>
-                            {course.credits || 3} Credits
+                            {course.weeklyPeriodsCount ?? 0} Periods / Wk
                           </span>
                         </div>
 
@@ -309,7 +281,7 @@ export default function TeacherProfile() {
                         </h4>
 
                         <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                          {course.class_name} • <strong style={{ color: 'var(--text-primary)' }}>{course.section_name}</strong> ({course.enrolledCount} Students Enrolled)
+                          {course.class_name} • <strong style={{ color: 'var(--text-primary)' }}>{course.section_name}</strong> ({course.enrolledCount ?? 0} Students Enrolled)
                         </div>
                       </div>
 
@@ -320,33 +292,6 @@ export default function TeacherProfile() {
                         <Link to="/classroom" className="btn btn-primary btn-sm" style={{ fontSize: '12px', fontWeight: '700' }}>
                           Digital Classroom
                         </Link>
-                      </div>
-                    </div>
-
-                    <div style={{ backgroundColor: 'var(--bg-subtle)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', fontSize: '13px' }}>
-                        <span style={{ fontWeight: '700', color: 'var(--text-secondary)' }}>
-                          📖 Syllabus Coverage: <strong style={{ color: 'var(--text-primary)' }}>{course.currentUnit || 'Unit IV Ongoing'}</strong>
-                        </span>
-                        <span style={{ fontWeight: '800', color: '#15803D' }}>
-                          {course.syllabusCompletion || 85}% Covered
-                        </span>
-                      </div>
-                      <div style={{ width: '100%', height: '8px', backgroundColor: '#E2E8F0', borderRadius: '9999px', overflow: 'hidden' }}>
-                        <div
-                          style={{
-                            width: `${course.syllabusCompletion || 85}%`,
-                            height: '100%',
-                            background: 'linear-gradient(90deg, #38BDF8 0%, #2563EB 100%)',
-                            borderRadius: '9999px'
-                          }}
-                        />
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginTop: '14px', fontSize: '12.5px', color: '#64748B' }}>
-                        <div>⏱️ Weekly Periods: <strong style={{ color: 'var(--text-primary)' }}>{course.weeklyPeriodsCount || 5} Periods / Wk</strong></div>
-                        <div>✅ Attendance Compliance: <strong style={{ color: '#15803D' }}>100% On-Time</strong></div>
-                        <div>📝 Assessment Status: <strong style={{ color: 'var(--text-primary)' }}>IAT 1 & 2 Completed</strong></div>
                       </div>
                     </div>
                   </div>
@@ -398,13 +343,13 @@ export default function TeacherProfile() {
                       <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>CLASS AVERAGE ATTENDANCE</div>
                         <div style={{ fontSize: '22px', fontWeight: '900', color: '#15803D', marginTop: '2px' }}>
-                          {teacher.tutoredSection.averageAttendanceRate}%
+                          {teacher.tutoredSection.averageAttendanceRate !== null ? `${teacher.tutoredSection.averageAttendanceRate}%` : '—'}
                         </div>
                       </div>
                       <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>COUNSELING SESSIONS HELD</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>PENDING LEAVE REQUESTS</div>
                         <div style={{ fontSize: '22px', fontWeight: '900', color: 'var(--brand-l20)', marginTop: '2px' }}>
-                          8 Tutor-Ward Meets
+                          {teacher.tutoredSection.pendingLeaves?.length ?? 0}
                         </div>
                       </div>
                     </div>
@@ -414,10 +359,10 @@ export default function TeacherProfile() {
                   <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid var(--border-color)', padding: '22px', marginBottom: '22px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                       <h4 style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
-                        👥 Assigned Student Mentees (Wards Roster)
+                        Assigned Student Mentees (Wards Roster)
                       </h4>
                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        Showing first {teacher.tutoredSection.mentees?.length || 30} wards
+                        {teacher.tutoredSection.mentees?.length ?? 0} wards
                       </span>
                     </div>
 
@@ -428,8 +373,7 @@ export default function TeacherProfile() {
                             <th style={{ padding: '10px 14px' }}>Roll / Reg No</th>
                             <th style={{ padding: '10px 14px' }}>Student Name</th>
                             <th style={{ padding: '10px 14px', textAlign: 'center' }}>Attendance</th>
-                            <th style={{ padding: '10px 14px', textAlign: 'center' }}>CGPA</th>
-                            <th style={{ padding: '10px 14px' }}>Counselor Standing</th>
+                            <th style={{ padding: '10px 14px', textAlign: 'center' }}>Blood Group</th>
                             <th style={{ padding: '10px 14px', textAlign: 'right' }}>Action</th>
                           </tr>
                         </thead>
@@ -437,24 +381,19 @@ export default function TeacherProfile() {
                           {teacher.tutoredSection.mentees?.map((m) => (
                             <tr key={m.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                               <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                                <div>{m.admission_number || '727824TUIT001'}</div>
-                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Roll: {m.roll_number || '01'}</div>
+                                <div>{m.admission_number || '—'}</div>
+                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Roll: {m.roll_number || '—'}</div>
                               </td>
                               <td style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--brand-l20)' }}>
                                 {m.full_name}
                               </td>
                               <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                                <span style={{ fontWeight: '800', color: m.attendanceRate >= 90 ? '#15803D' : '#D97706' }}>
-                                  {m.attendanceRate}%
+                                <span style={{ fontWeight: '800', color: m.attendanceRate !== null && m.attendanceRate >= 75 ? '#15803D' : '#D97706' }}>
+                                  {m.attendanceRate !== null ? `${m.attendanceRate}%` : '—'}
                                 </span>
                               </td>
                               <td style={{ padding: '12px 14px', textAlign: 'center', fontWeight: '800' }}>
-                                {m.cgpa}
-                              </td>
-                              <td style={{ padding: '12px 14px' }}>
-                                <span style={{ fontSize: '11px', fontWeight: '800', backgroundColor: '#F0FDF4', color: '#166534', padding: '2px 8px', borderRadius: '4px' }}>
-                                  {m.mentoringStatus}
-                                </span>
+                                {m.blood_group || '—'}
                               </td>
                               <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                                 <Link to="/attendance" className="btn btn-secondary btn-sm" style={{ fontSize: '11px', padding: '3px 8px' }}>
@@ -708,49 +647,45 @@ export default function TeacherProfile() {
             </div>
           )}
 
-          {/* SECTION 7: CABIN & CONSULTATION */}
+          {/* SECTION 4: DEPARTMENT & CONTACT INFO */}
           {currentSection === 'contact' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
               <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
                 <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 16px' }}>
-                  📍 Campus Cabin & Working Location
+                  Employment & Department
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
                   <div>
-                    <div style={{ color: '#64748B', fontWeight: '600' }}>Faculty Room / Cabin</div>
-                    <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>{teacher.cabin}</div>
+                    <div style={{ color: '#64748B', fontWeight: '600' }}>Employee Number</div>
+                    <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>{teacher.employee_number || '—'}</div>
                   </div>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Department</div>
-                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>Department of {teacher.department || 'Information Technology'}</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{teacher.department || '—'}</div>
                   </div>
                   <div>
-                    <div style={{ color: '#64748B', fontWeight: '600' }}>Campus Address</div>
-                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px' }}>Sri Krishna College of Technology, Kovaipudur, Coimbatore - 641 042</div>
+                    <div style={{ color: '#64748B', fontWeight: '600' }}>Joining Date</div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px' }}>{teacher.joining_date ? new Date(teacher.joining_date).toLocaleDateString() : '—'}</div>
                   </div>
                 </div>
               </div>
 
               <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1.5px solid #E2E8F0', padding: '26px' }}>
                 <h3 style={{ fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 16px' }}>
-                  ⏱️ Student Consultation & Office Hours
+                  Contact Information
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
                   <div>
-                    <div style={{ color: '#64748B', fontWeight: '600' }}>Official Office Hours</div>
-                    <div style={{ fontSize: '15.5px', fontWeight: '800', color: '#15803D', marginTop: '2px' }}>{teacher.consultationHours}</div>
-                  </div>
-                  <div>
-                    <div style={{ color: '#64748B', fontWeight: '600' }}>Intercom Extension</div>
-                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>Ext: {teacher.intercom || '208'}</div>
+                    <div style={{ color: '#64748B', fontWeight: '600' }}>Status</div>
+                    <div style={{ fontSize: '15.5px', fontWeight: '800', color: '#15803D', marginTop: '2px' }}>{teacher.status || 'ACTIVE'}</div>
                   </div>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Official Mobile Phone</div>
-                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{teacher.phone || '9842200007'}</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{teacher.phone || '—'}</div>
                   </div>
                   <div>
                     <div style={{ color: '#64748B', fontWeight: '600' }}>Institutional Email ID</div>
-                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#2563EB', marginTop: '2px' }}>{teacher.email}</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#2563EB', marginTop: '2px' }}>{teacher.email || '—'}</div>
                   </div>
                 </div>
               </div>
@@ -774,7 +709,7 @@ export default function TeacherProfile() {
                 Faculty Profile & Academic Portfolio
               </h1>
               <p style={{ color: '#64748B', fontSize: '13.5px', marginTop: '4px' }}>
-                Sri Krishna College of Technology (Autonomous) • Department of {teacher.department || 'Information Technology'}
+                {user?.institute?.name || 'Academic Portal'} {teacher.department ? `• Department of ${teacher.department}` : ''}
               </p>
             </div>
 
@@ -855,7 +790,7 @@ export default function TeacherProfile() {
                       gap: '5px'
                     }}
                   >
-                    <ShieldCheck size={13} /> {teacher.employee_number || 'SKCT-FAC-IT-07'}
+                    <ShieldCheck size={13} /> {teacher.employee_number || 'FACULTY'}
                   </span>
                   <span
                     style={{
@@ -871,7 +806,7 @@ export default function TeacherProfile() {
                       gap: '5px'
                     }}
                   >
-                    <CheckCircle2 size={13} /> Regular Full-Time Faculty
+                    <CheckCircle2 size={13} /> {teacher.status || 'ACTIVE'}
                   </span>
                   {isTutor && (
                     <span
@@ -897,16 +832,14 @@ export default function TeacherProfile() {
                   {teacher.full_name}
                 </h2>
                 <div style={{ fontSize: '15px', color: '#93C5FD', fontWeight: '700', marginTop: '4px' }}>
-                  {teacher.designation || 'Assistant Professor & Class Tutor'}
+                  {isTutor ? `Class Tutor (${tutorSectionName})` : 'Faculty Member'}
                 </div>
 
-                {/* Department & Qualifications */}
+                {/* Department & Contact */}
                 <div style={{ fontSize: '12.5px', color: '#E2E8F0', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-                  <span>🏛️ Department of {teacher.department || 'Information Technology'}</span>
-                  <span>•</span>
-                  <span>🎓 {teacher.qualifications?.[0]?.degree || 'M.E. in Software Engineering'}</span>
-                  <span>•</span>
-                  <span>⏳ {teacher.experience || '8+ Years Teaching, Mentorship & Student Development'}</span>
+                  <span>{teacher.department ? `Department of ${teacher.department}` : 'Faculty'}</span>
+                  {teacher.email && <><span>•</span><span>{teacher.email}</span></>}
+                  {teacher.joining_date && <><span>•</span><span>Joined {new Date(teacher.joining_date).toLocaleDateString()}</span></>}
                 </div>
               </div>
             </div>

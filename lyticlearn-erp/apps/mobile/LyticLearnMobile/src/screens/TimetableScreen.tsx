@@ -27,31 +27,28 @@ export default function TimetableScreen() {
     (user as any)?.is_class_tutor ||
     user?.role === 'CLASS_TUTOR' ||
     user?.role === 'HOD' ||
-    user?.role === 'SCHOOL_ADMIN' ||
-    (user?.email && user.email.toLowerCase().includes('narmatha')) ||
-    (user?.fullName && user.fullName.toLowerCase().includes('narmatha'))
+    user?.role === 'SCHOOL_ADMIN'
   );
 
-  const tutoredSectionId = (user?.teacher as any)?.tutoredSectionId || '1f8361fc-ab2c-473d-92c4-451c8e26b8ea'; // Section E
-  const tutoredSectionName = (user?.teacher as any)?.tutoredSection?.section_name || 'Section E';
+  const [sections, setSections] = useState<any[]>([]);
+  const [defaultSectionId, setDefaultSectionId] = useState<string>('');
+  const tutoredSectionId = (user?.teacher as any)?.tutoredSectionId || (user as any)?.student?.sectionId || defaultSectionId;
+  const tutoredSectionName = (user?.teacher as any)?.tutoredSection?.section_name || (user as any)?.student?.sectionName || sections.find(s => s.id === tutoredSectionId)?.section_name || 'Section';
 
   // Active Schedule Type:
-  // 'MY_FACULTY': Individual staff timetable
-  // 'CLASS_TIMETABLE': Respective class timetable (for class tutor)
   const [scheduleType, setScheduleType] = useState<'MY_FACULTY' | 'CLASS_TIMETABLE'>('MY_FACULTY');
 
-  // Day Order Filter Dropdown Options (Day I through Day V)
-  const dayOrderOptions = [
-    { order: 'I', label: 'Day Order I', date: '2026-12-02', weekday: 'Wed', count: 'W3', fullLabel: 'Day Order I (Wed • Working Day W3)' },
-    { order: 'II', label: 'Day Order II', date: '2026-12-03', weekday: 'Thu', count: 'W4', fullLabel: 'Day Order II (Thu • Working Day W4)' },
-    { order: 'III', label: 'Day Order III', date: '2026-12-04', weekday: 'Fri', count: 'W5', fullLabel: 'Day Order III (Fri • Working Day W5)' },
-    { order: 'IV', label: 'Day Order IV', date: '2026-12-05', weekday: 'Sat', count: 'W6', fullLabel: 'Day Order IV (Sat • Working Day W6)' },
-    { order: 'V', label: 'Day Order V', date: '2026-12-01', weekday: 'Tue', count: 'W2', fullLabel: 'Day Order V (Tue • Working Day W2)' },
-  ];
+  // Day Order Filter Dropdown Options (Day I through Day V) & calendar-synced dates
+  const [dayOrderOptions, setDayOrderOptions] = useState([
+    { order: 'I', label: 'Day Order I', date: '', weekday: 'Day I', count: '', fullLabel: 'Day Order I' },
+    { order: 'II', label: 'Day Order II', date: '', weekday: 'Day II', count: '', fullLabel: 'Day Order II' },
+    { order: 'III', label: 'Day Order III', date: '', weekday: 'Day III', count: '', fullLabel: 'Day Order III' },
+    { order: 'IV', label: 'Day Order IV', date: '', weekday: 'Day IV', count: '', fullLabel: 'Day Order IV' },
+    { order: 'V', label: 'Day Order V', date: '', weekday: 'Day V', count: '', fullLabel: 'Day Order V' },
+  ]);
 
-  // Selected Day Order & Date State (Default synced to Day Order V / W2)
-  const [selectedDayOrder, setSelectedDayOrder] = useState('V');
-  const [selectedDate, setSelectedDate] = useState('2026-12-01');
+  const [selectedDayOrder, setSelectedDayOrder] = useState('I');
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [isDayOrderModalOpen, setIsDayOrderModalOpen] = useState(false);
 
   const [calendarInfo, setCalendarInfo] = useState<any>(null);
@@ -59,23 +56,59 @@ export default function TimetableScreen() {
   const [facultySchedule, setFacultySchedule] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Sync to Current Date on Mount
+  // Sync sections & academic calendar from DB on mount
   useEffect(() => {
-    // Detect today's date or active semester day order
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
-    const match = dayOrderOptions.find((d) => d.date === todayStr);
-    if (match) {
-      setSelectedDayOrder(match.order);
-      setSelectedDate(match.date);
-    } else {
-      // Synchronized to active Academic Calendar instructional day (Day Order V)
-      setSelectedDayOrder('V');
-      setSelectedDate('2026-12-01');
-    }
+    (async () => {
+      try {
+        const [secRes, calRes] = await Promise.all([
+          mobileApi.academics.getSections().catch(() => ({ sections: [] })),
+          mobileApi.calendar.get().catch(() => ({ calendar: [] })),
+        ]);
+        const secs = secRes?.sections || [];
+        setSections(secs);
+        if (secs.length > 0) {
+          setDefaultSectionId(secs[0].id);
+        }
+
+        const calDays = calRes?.calendar || [];
+        if (calDays.length > 0) {
+          const orders = ['I', 'II', 'III', 'IV', 'V'];
+          const updatedOpts = orders.map((ord) => {
+            const firstMatch = calDays.find((d: any) => d.day_order === ord);
+            if (firstMatch) {
+              return {
+                order: ord,
+                label: `Day Order ${ord}`,
+                date: firstMatch.calendar_date,
+                weekday: (firstMatch.day_name || '').slice(0, 3),
+                count: firstMatch.working_day_count || '',
+                fullLabel: `Day Order ${ord} (${firstMatch.calendar_date})`,
+              };
+            }
+            return { order: ord, label: `Day Order ${ord}`, date: new Date().toISOString().split('T')[0], weekday: '', count: '', fullLabel: `Day Order ${ord}` };
+          });
+          setDayOrderOptions(updatedOpts);
+
+          const todayStr = new Date().toISOString().split('T')[0];
+          const todayCal = calDays.find((d: any) => d.calendar_date === todayStr);
+          if (todayCal?.day_order) {
+            setSelectedDayOrder(todayCal.day_order);
+            setSelectedDate(todayCal.calendar_date);
+          } else {
+            const firstWork = calDays.find((d: any) => d.day_order);
+            if (firstWork) {
+              setSelectedDayOrder(firstWork.day_order);
+              setSelectedDate(firstWork.calendar_date);
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Timetable init error:', e);
+      }
+    })();
   }, []);
 
-  const currentDayOrderObj = dayOrderOptions.find((d) => d.order === selectedDayOrder) || dayOrderOptions[4];
+  const currentDayOrderObj = dayOrderOptions.find((d) => d.order === selectedDayOrder) || dayOrderOptions[0];
 
   // Load Timetable Data for selected Day Order & Date
   const loadTimetableData = async () => {
@@ -83,8 +116,9 @@ export default function TimetableScreen() {
       setLoading(true);
 
       // 1. Fetch Class Timetable for selected day order and section
+      const secQuery = tutoredSectionId ? `sectionId=${tutoredSectionId}&` : '';
       const classRes = await mobileApi.timetable.get(
-        `sectionId=${tutoredSectionId}&date=${selectedDate}&dayOrder=${selectedDayOrder}`
+        `${secQuery}date=${selectedDate}&dayOrder=${selectedDayOrder}`
       );
       if (classRes && classRes.success) {
         setTimetable(classRes.timetable || []);
@@ -107,7 +141,7 @@ export default function TimetableScreen() {
 
   useEffect(() => {
     loadTimetableData();
-  }, [selectedDate, selectedDayOrder, scheduleType]);
+  }, [selectedDate, selectedDayOrder, scheduleType, tutoredSectionId]);
 
   // Quick Mark Attendance Handler
   const handleQuickMark = (item: any) => {
@@ -168,7 +202,7 @@ export default function TimetableScreen() {
               {user?.fullName || 'Faculty Member'}
             </Text>
             <Text style={[styles.facultyMeta, { color: themeColors.textSecondary }]}>
-              {user?.teacher?.employee_number || 'SKCT-FAC-IT'} • Information Technology
+              {[user?.teacher?.employee_number, user?.teacher?.department].filter(Boolean).join(' • ') || user?.institute?.name || 'Schedule'}
             </Text>
           </View>
           {isClassTutor && (

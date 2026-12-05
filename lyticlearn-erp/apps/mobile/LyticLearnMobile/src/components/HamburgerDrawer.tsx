@@ -49,8 +49,8 @@ export default function HamburgerDrawer({
   onClose,
   onNavigate,
   onSignOut,
-  studentName = 'Darshini B',
-  studentClass = 'Class 10 • Section A',
+  studentName = 'User',
+  studentClass,
   role,
   userName,
   instituteName,
@@ -162,7 +162,7 @@ export default function HamburgerDrawer({
     menuItems = hodMenuItems;
     sectionTitle = 'Department Portal (IT)';
   } else if (isTeacher) {
-    const isTutor = Boolean(isClassTutor || (userName || '').toLowerCase().includes('narmatha'));
+    const isTutor = Boolean(isClassTutor);
     menuItems = teacherMenuItems.filter((item) => {
       // Parent directory should appear only for tutors
       if (item.key === 'parents') return isTutor;
@@ -171,19 +171,17 @@ export default function HamburgerDrawer({
     sectionTitle = 'Faculty Portal';
   }
 
-  const displayName = isAdmin || isHod || isTeacher
-    ? (userName || (isHod ? 'Dr. M Sangeetha' : isTeacher ? 'Ms. B Narmatha' : 'Administrator'))
-    : studentName;
+  const displayName = userName || studentName || 'Account';
 
   const displaySubtitle = isAdmin
-    ? `${instituteName || 'Sri Krishna College of Technology'} • Admin`
+    ? `${instituteName || 'Portal'} • Admin`
     : isHod
-    ? `${instituteName || 'SKCT'} • Head of Department`
+    ? `${instituteName || 'Portal'} • Head of Department`
     : isTeacher
-    ? `${instituteName || 'SKCT'} • Faculty Instructor`
-    : studentClass;
+    ? `${instituteName || 'Portal'} • Faculty Instructor`
+    : (studentClass || instituteName || 'Student');
 
-  const displayInitial = (displayName?.charAt(0) || (isHod ? 'R' : 'A')).toUpperCase();
+  const displayInitial = (displayName?.charAt(0) || 'U').toUpperCase();
 
   const animateOpen = () => {
     if (hasAnimatedOpenRef.current) return;

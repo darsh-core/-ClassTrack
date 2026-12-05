@@ -152,7 +152,7 @@ export default function Parents() {
           Tutor-Restricted Parent Directory
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '22px', maxWidth: '580px', margin: '0 auto 16px' }}>
-          Parent and guardian contact records (phone numbers, email addresses, and residential contacts) are confidential and accessible only to designated Class Tutors (<strong>Ms. B Narmatha for Section E</strong>) and the Head of Department (<strong>Dr. M. Sangeetha</strong>).
+          Parent and guardian contact records (phone numbers, email addresses, and residential contacts) are confidential and accessible only to designated Class Tutors and the Head of Department.
         </p>
         <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0 }}>
           For parent communication regarding course matters, please coordinate through the respective Class Tutor.

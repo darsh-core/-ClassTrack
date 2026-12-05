@@ -255,7 +255,7 @@ export default function Students() {
                       </strong>
                     </td>
                     <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{st.full_name}</td>
-                    <td>{st.class_name ? `${st.class_name} • ${st.section_name}` : 'III Year IT • Section E'}</td>
+                    <td>{st.class_name ? `${st.class_name} • ${st.section_name || '—'}` : '—'}</td>
                     <td style={{ fontSize: '12.5px', color: '#64748B' }}>{st.email || '—'}</td>
                     <td>{st.gender || '-'}</td>
                     <td>

@@ -319,7 +319,7 @@ export default function Classroom() {
       const payload = {
         ...createForm,
         subjectId: createForm.subjectId || targetCourse?.subject_id,
-        sectionId: createForm.sectionId || targetCourse?.section_id || user?.tutoredSectionId || '1f8361fc-ab2c-473d-92c4-451c8e26b8ea',
+        sectionId: createForm.sectionId || targetCourse?.section_id || user?.tutoredSectionId || undefined,
       };
       const res = await api.classroom.createPost(payload);
       if (res.success) {
@@ -666,7 +666,7 @@ export default function Classroom() {
 
               {/* Section Filter Pills */}
               <div style={{ display: 'flex', gap: '6px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: '3px', borderRadius: '10px' }}>
-                {['ALL', 'Section E', 'Section G'].map((sec) => (
+                {['ALL', ...Array.from(new Set(courses.map((c) => c.section_name).filter(Boolean)))].map((sec) => (
                   <button
                     key={sec}
                     type="button"
@@ -684,7 +684,7 @@ export default function Classroom() {
                       transition: 'all 0.15s ease'
                     }}
                   >
-                    {sec === 'ALL' ? 'All Sections' : sec === 'Section E' ? 'III IT E' : 'III IT G'}
+                    {sec === 'ALL' ? 'All Sections' : sec}
                   </button>
                 ))}
               </div>
@@ -841,7 +841,7 @@ export default function Classroom() {
                               backdropFilter: 'blur(4px)'
                             }}
                           >
-                            {c.subject_code} • {c.section_name === 'Section E' ? 'III IT E' : c.section_name === 'Section G' ? 'III IT G' : c.section_name}
+                            {c.subject_code} {c.section_name ? `• ${c.section_name}` : ''}
                           </span>
                         </div>
 
@@ -1185,7 +1185,7 @@ export default function Classroom() {
                     marginBottom: '10px'
                   }}
                 >
-                  <span>{selectedCourse?.subject_code}</span> • <span>{selectedCourse?.section_name || 'Section E'}</span>
+                  <span>{selectedCourse?.subject_code}</span>{selectedCourse?.section_name ? <> • <span>{selectedCourse.section_name}</span></> : null}
                 </div>
                 <h1 style={{ fontSize: '26px', fontWeight: '800', margin: '0 0 6px 0', letterSpacing: '-0.4px', textShadow: '0 1px 2px rgba(0,0,0,0.2)' }}>
                   {selectedCourse?.subject_name}

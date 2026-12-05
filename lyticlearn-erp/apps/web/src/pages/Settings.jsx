@@ -30,12 +30,12 @@ export default function Settings() {
           setSettings(res.settings.general);
         } else {
           setSettings({
-            schoolName: user?.institute?.name || 'ViviDarsh Public School',
-            schoolCode: user?.institute?.code || 'VIVIDARSH001',
-            contactEmail: user?.email || 'vividarshadmin@example.com',
-            phone: '9876543210',
-            address: '42 Knowledge Park, Tech Valley',
-            affiliationNumber: 'CBSE-2026-9901',
+            schoolName: user?.institute?.name || '',
+            schoolCode: user?.institute?.code || '',
+            contactEmail: user?.email || '',
+            phone: '',
+            address: '',
+            affiliationNumber: '',
           });
         }
       } catch (err) {

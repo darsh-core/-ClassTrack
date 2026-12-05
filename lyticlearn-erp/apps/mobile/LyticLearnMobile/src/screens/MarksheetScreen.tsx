@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   Image,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
+import { useAuth } from '../context/AuthContext';
+import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 
@@ -15,21 +18,57 @@ interface MarksheetScreenProps {
 }
 
 export default function MarksheetScreen({ onBack }: MarksheetScreenProps) {
-  const { isDark, colors: themeColors } = useTheme();
-  const marksData = [
-    { subject: 'Tamil', maxMarks: 100, marksObtained: 98, grade: 'A+', remarks: 'Outstanding' },
-    { subject: 'English', maxMarks: 100, marksObtained: 92, grade: 'A+', remarks: 'Excellent' },
-    { subject: 'Mathematics', maxMarks: 100, marksObtained: 96, grade: 'A+', remarks: 'Outstanding' },
-    { subject: 'Science', maxMarks: 100, marksObtained: 94, grade: 'A+', remarks: 'Excellent' },
-    { subject: 'Social Science', maxMarks: 100, marksObtained: 95, grade: 'A+', remarks: 'Outstanding' },
-  ];
+  const { colors: themeColors } = useTheme();
+  const { user } = useAuth();
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const totalObtained = marksData.reduce((acc, curr) => acc + curr.marksObtained, 0);
-  const totalMax = marksData.reduce((acc, curr) => acc + curr.maxMarks, 0);
-  const percentage = ((totalObtained / totalMax) * 100).toFixed(1);
+  const loadMarksheet = useCallback(async () => {
+    try {
+      const res = await mobileApi.examinations.getMyResults();
+      setData(res || null);
+    } catch (err) {
+      console.error('Failed to load marksheet:', err);
+      setData(null);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadMarksheet();
+  }, [loadMarksheet]);
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: themeColors.bgLight, justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  const student = data?.student || {};
+  const results = data?.results || [];
+  const activeExam = results[0] || null;
+  const courses = activeExam?.courses || [];
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: themeColors.bgLight }]}
+      contentContainerStyle={[styles.content, { paddingBottom: 110 }]}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            loadMarksheet();
+          }}
+          tintColor={colors.primary}
+        />
+      }
+    >
       {/* Student Banner */}
       <View style={[styles.headerCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
         <View style={styles.headerLeft}>
@@ -38,61 +77,82 @@ export default function MarksheetScreen({ onBack }: MarksheetScreenProps) {
             style={styles.marksheetIcon}
             resizeMode="contain"
           />
-          <View>
-            <Text style={[styles.studentName, { color: themeColors.textPrimary }]}>Darshini B</Text>
-            <Text style={[styles.studentMeta, { color: themeColors.textSecondary }]}>Class 10 • Section A • Roll #103</Text>
-            <Text style={styles.examTitle}>Term 1 Summative Assessment</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.studentName, { color: themeColors.textPrimary }]}>
+              {student.full_name || user?.fullName || 'Student Marksheet'}
+            </Text>
+            <Text style={[styles.studentMeta, { color: themeColors.textSecondary }]}>
+              {[student.class_name, student.section_name, student.admission_number].filter(Boolean).join(' • ') || '—'}
+            </Text>
+            <Text style={styles.examTitle}>{activeExam?.examName || 'No Published Examinations'}</Text>
           </View>
         </View>
 
-        <View style={styles.scorePill}>
-          <Text style={styles.scorePercent}>{percentage}%</Text>
-          <Text style={styles.scoreGrade}>Grade A+</Text>
-        </View>
+        {activeExam ? (
+          <View style={styles.scorePill}>
+            <Text style={styles.scorePercent}>{activeExam.percentage}%</Text>
+            <Text style={styles.scoreGrade}>GPA {activeExam.gpa}</Text>
+          </View>
+        ) : null}
       </View>
 
-      {/* Summary KPI Strip */}
-      <View style={styles.summaryRow}>
-        <View style={styles.kpiCard}>
-          <Text style={styles.kpiLabel}>Total Marks</Text>
-          <Text style={styles.kpiValue}>{totalObtained} / {totalMax}</Text>
+      {!activeExam ? (
+        <View style={[styles.headerCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, justifyContent: 'center', paddingVertical: 28 }]}>
+          <Text style={[styles.studentMeta, { color: themeColors.textSecondary }]}>
+            No examination marks recorded in database yet.
+          </Text>
         </View>
-        <View style={styles.kpiCard}>
-          <Text style={styles.kpiLabel}>Class Rank</Text>
-          <Text style={[styles.kpiValue, { color: colors.primary }]}>1st</Text>
-        </View>
-        <View style={styles.kpiCard}>
-          <Text style={styles.kpiLabel}>Attendance</Text>
-          <Text style={[styles.kpiValue, { color: colors.accentEmerald }]}>98.5%</Text>
-        </View>
-      </View>
-
-      {/* Marks List */}
-      <Text style={styles.sectionTitle}>Subject-wise Performance</Text>
-      <View style={styles.marksList}>
-        {marksData.map((item, idx) => (
-          <View key={idx} style={styles.subjectRow}>
-            <View style={styles.subjectInfo}>
-              <Text style={[styles.subjectName, { color: themeColors.textPrimary }]}>{item.subject}</Text>
-              <Text style={styles.subjectRemarks}>{item.remarks}</Text>
+      ) : (
+        <>
+          {/* Summary KPI Strip */}
+          <View style={styles.summaryRow}>
+            <View style={[styles.kpiCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+              <Text style={styles.kpiLabel}>Total Marks</Text>
+              <Text style={[styles.kpiValue, { color: themeColors.textPrimary }]}>
+                {activeExam.totalObtained} / {activeExam.totalMax}
+              </Text>
             </View>
+            <View style={[styles.kpiCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+              <Text style={styles.kpiLabel}>SGPA</Text>
+              <Text style={[styles.kpiValue, { color: colors.primary }]}>{activeExam.gpa}</Text>
+            </View>
+            <View style={[styles.kpiCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+              <Text style={styles.kpiLabel}>Result</Text>
+              <Text style={[styles.kpiValue, { color: activeExam.overallResult === 'PASS' ? colors.accentEmerald : '#DC2626' }]}>
+                {activeExam.overallResult}
+              </Text>
+            </View>
+          </View>
 
-            <View style={styles.marksScoreBox}>
-              <Text style={styles.marksObtained}>{item.marksObtained}</Text>
-              <Text style={styles.marksMax}>/{item.maxMarks}</Text>
-              <View style={styles.gradeBadge}>
-                <Text style={styles.gradeText}>{item.grade}</Text>
+          {/* Marks List */}
+          <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Subject-wise Performance</Text>
+          <View style={styles.marksList}>
+            {courses.map((item: any, idx: number) => (
+              <View key={item.subjectCode || idx} style={[styles.subjectRow, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                <View style={styles.subjectInfo}>
+                  <Text style={[styles.subjectName, { color: themeColors.textPrimary }]}>
+                    {item.subjectCode ? `${item.subjectCode} - ` : ''}{item.subjectName}
+                  </Text>
+                  <Text style={styles.subjectRemarks}>Credits: {item.credit} • {item.result}</Text>
+                </View>
+
+                <View style={styles.marksScoreBox}>
+                  <Text style={[styles.marksObtained, { color: themeColors.textPrimary }]}>{item.marksObtained}</Text>
+                  <Text style={styles.marksMax}>/{item.maxMarks}</Text>
+                  <View style={styles.gradeBadge}>
+                    <Text style={styles.gradeText}>{item.grade}</Text>
+                  </View>
+                </View>
               </View>
-            </View>
+            ))}
           </View>
-        ))}
-      </View>
 
-      {/* Principal Signature & Verification */}
-      <View style={styles.footerNote}>
-        <Text style={styles.verifiedBadge}>Digitally Verified & Authenticated</Text>
-        <Text style={styles.verifiedSub}>ViviDarsh Public School • Academic Year 2026-2027</Text>
-      </View>
+          <View style={styles.footerNote}>
+            <Text style={styles.verifiedBadge}>Verified Database Academic Record</Text>
+            <Text style={styles.verifiedSub}>{user?.institute?.name || 'Academic Portal'}</Text>
+          </View>
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -199,27 +259,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     color: colors.textPrimary,
-    marginBottom: 12,
-    letterSpacing: -0.2,
+    marginBottom: 10,
   },
   marksList: {
-    backgroundColor: colors.bgCard,
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.card,
+    gap: 10,
   },
   subjectRow: {
+    backgroundColor: colors.bgCard,
+    borderRadius: 16,
+    padding: 14,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   subjectInfo: {
     flex: 1,
+    marginRight: 10,
   },
   subjectName: {
     fontSize: 14,
@@ -227,14 +284,14 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   subjectRemarks: {
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 11.5,
     color: colors.textSecondary,
     marginTop: 2,
   },
   marksScoreBox: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
   },
   marksObtained: {
     fontSize: 16,
@@ -243,24 +300,24 @@ const styles = StyleSheet.create({
   },
   marksMax: {
     fontSize: 12,
-    fontWeight: '600',
     color: colors.textMuted,
-    marginRight: 10,
+    marginRight: 6,
   },
   gradeBadge: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.primarySubtle,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: 6,
   },
   gradeText: {
-    color: '#166534',
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '800',
+    color: colors.primary,
   },
   footerNote: {
-    marginTop: 18,
     alignItems: 'center',
+    marginTop: 20,
+    gap: 2,
   },
   verifiedBadge: {
     fontSize: 12,
@@ -270,6 +327,5 @@ const styles = StyleSheet.create({
   verifiedSub: {
     fontSize: 11,
     color: colors.textMuted,
-    marginTop: 3,
   },
 });

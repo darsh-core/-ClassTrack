@@ -1,98 +1,139 @@
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 
 export default function ClassSectionScreen() {
-  const { isDark, colors: themeColors } = useTheme();
+  const { colors: themeColors } = useTheme();
   const { user } = useAuth();
+  const [sections, setSections] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const sections = [
-    {
-      className: 'III Year IT',
-      sectionName: 'Section E',
-      academicYear: '2026-2027',
-      classTeacher: 'Dr. M. Sangeetha',
-      strength: 63,
-      room: 'IT Block - Hall 304',
-      hod: 'Dr T Rajesh Kumar',
-    },
-    {
-      className: 'III Year IT',
-      sectionName: 'Section A',
-      academicYear: '2026-2027',
-      classTeacher: 'Prof. S. Karthikeyan',
-      strength: 60,
-      room: 'IT Block - Hall 301',
-      hod: 'Dr T Rajesh Kumar',
-    },
-    {
-      className: 'III Year IT',
-      sectionName: 'Section B',
-      academicYear: '2026-2027',
-      classTeacher: 'Prof. R. Priya',
-      strength: 62,
-      room: 'IT Block - Hall 302',
-      hod: 'Dr T Rajesh Kumar',
-    },
-  ];
+  const loadSections = useCallback(async () => {
+    try {
+      const [secRes, dashRes] = await Promise.all([
+        mobileApi.academics.getSections().catch(() => ({ sections: [] })),
+        mobileApi.dashboard.get().catch(() => null),
+      ]);
+      const summaryMap: Record<string, any> = {};
+      if (Array.isArray(dashRes?.sectionsSummary)) {
+        for (const s of dashRes.sectionsSummary) {
+          summaryMap[s.sectionId] = s;
+        }
+      }
+      const list = (secRes?.sections || []).map((sec: any) => {
+        const sum = summaryMap[sec.id] || {};
+        return {
+          id: sec.id,
+          className: sec.class_name || sum.className || '—',
+          sectionName: sec.section_name || sum.sectionName || '—',
+          academicYear: sec.academic_year_name || '—',
+          classTeacher: sec.class_teacher_name || sum.tutorName || 'Not Assigned',
+          strength: Number(sec.student_count ?? sum.totalStudents ?? 0),
+          attendancePct: sum.attendancePercentage ?? null,
+        };
+      });
+      setSections(list);
+    } catch (err) {
+      console.error('Failed to load sections:', err);
+      setSections([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSections();
+  }, [loadSections]);
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: themeColors.bgLight, justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: themeColors.bgLight }]}
+      contentContainerStyle={[styles.content, { paddingBottom: 110 }]}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            loadSections();
+          }}
+          tintColor={colors.primary}
+        />
+      }
+    >
       <View style={styles.banner}>
         <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>Class & Section Directory</Text>
         <Text style={styles.bannerSub}>
-          {user?.institute?.name || 'Sri Krishna College of Technology'} • Department of IT
+          {user?.institute?.name || 'Academic Portal'}
         </Text>
       </View>
 
-      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Active Classes & Sections</Text>
-      <View style={styles.list}>
-        {sections.map((sec, idx) => (
-          <View key={idx} style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-            <View style={styles.cardTop}>
-              <View>
-                <Text style={[styles.className, { color: themeColors.textPrimary }]}>{sec.className}</Text>
-                <Text style={styles.sectionName}>{sec.sectionName}</Text>
+      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>
+        Active Classes & Sections ({sections.length})
+      </Text>
+      {sections.length === 0 ? (
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, alignItems: 'center', paddingVertical: 28 }]}>
+          <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>
+            No classes or sections found in database.
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.list}>
+          {sections.map((sec) => (
+            <View key={sec.id} style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+              <View style={styles.cardTop}>
+                <View>
+                  <Text style={[styles.className, { color: themeColors.textPrimary }]}>{sec.className}</Text>
+                  <Text style={styles.sectionName}>{sec.sectionName}</Text>
+                </View>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{sec.academicYear}</Text>
+                </View>
               </View>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{sec.academicYear}</Text>
+
+              <View style={styles.divider} />
+
+              <View style={styles.metaRow}>
+                <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Class Advisor:</Text>
+                <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>{sec.classTeacher}</Text>
               </View>
-            </View>
 
-            <View style={styles.divider} />
+              <View style={styles.metaRow}>
+                <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Student Strength:</Text>
+                <Text style={[styles.metaVal, { color: '#16A34A', fontWeight: '800' }]}>
+                  {sec.strength} Enrolled Students
+                </Text>
+              </View>
 
-            <View style={styles.metaRow}>
-              <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Class Advisor:</Text>
-              <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>{sec.classTeacher}</Text>
+              {sec.attendancePct !== null && (
+                <View style={styles.metaRow}>
+                  <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Overall Attendance:</Text>
+                  <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>{sec.attendancePct}%</Text>
+                </View>
+              )}
             </View>
-
-            <View style={styles.metaRow}>
-              <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>HOD In-Charge:</Text>
-              <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>{sec.hod}</Text>
-            </View>
-
-            <View style={styles.metaRow}>
-              <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Student Strength:</Text>
-              <Text style={[styles.metaVal, { color: '#16A34A', fontWeight: '800' }]}>
-                {sec.strength} Enrolled Students
-              </Text>
-            </View>
-
-            <View style={styles.metaRow}>
-              <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Lecture Hall:</Text>
-              <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>{sec.room}</Text>
-            </View>
-          </View>
-        ))}
-      </View>
+          ))}
+        </View>
+      )}
     </ScrollView>
   );
 }

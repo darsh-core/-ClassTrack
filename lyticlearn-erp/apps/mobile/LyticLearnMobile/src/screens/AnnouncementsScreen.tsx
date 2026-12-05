@@ -45,74 +45,19 @@ export default function AnnouncementsScreen() {
   const loadData = async () => {
     try {
       const res = await mobileApi.announcements.getAll();
-      if (res.success && Array.isArray(res.announcements) && res.announcements.length > 0) {
+      if (res.success && Array.isArray(res.announcements)) {
         setAnnouncements(res.announcements);
       } else {
-        setAnnouncements(getDefaultAnnouncements());
+        setAnnouncements([]);
       }
     } catch (err: any) {
-      console.log('Using default announcements dataset:', err);
-      setAnnouncements(getDefaultAnnouncements());
+      console.error('Failed to load announcements:', err);
+      setAnnouncements([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   };
-
-  const getDefaultAnnouncements = () => [
-    {
-      id: 'ann-1',
-      title: 'End Semester Autonomous Lab Exam Schedule',
-      message: 'End Semester Practical Examinations for III Year IT (Section E & G) are scheduled from 01-Dec-2026 to 05-Dec-2026. All faculty course in-charges must complete continuous internal assessment marks and laboratory record verification by Friday.',
-      target_type: 'DEPARTMENT',
-      category: 'Academic',
-      priority: 'HIGH',
-      created_by_name: 'Dr. M. Sangeetha',
-      creator_role_name: 'Head of Department (HOD)',
-      creator_role_code: 'HOD',
-      section_name: 'IT Department',
-      created_at: '2026-11-23T09:30:00Z',
-    },
-    {
-      id: 'ann-2',
-      title: 'Department Faculty Meeting — NAAC & Autonomous Review',
-      message: 'A mandatory departmental meeting will be convened today at 03:30 PM in Seminar Hall 2 to review attendance shortages (<75%) and continuous internal marks entry in the ERP.',
-      target_type: 'DEPARTMENT',
-      category: 'Circular',
-      priority: 'NORMAL',
-      created_by_name: 'Dr. M. Sangeetha',
-      creator_role_name: 'Head of Department (HOD)',
-      creator_role_code: 'HOD',
-      section_name: 'IT Faculty',
-      created_at: '2026-11-22T14:15:00Z',
-    },
-    {
-      id: 'ann-3',
-      title: 'Technical Placement Drive & Mock Interview Series',
-      message: 'Campus Placement training for Tier-1 technology companies commences from Monday. Registered students must carry updated resumes and their ClassTrack attendance hall tickets.',
-      target_type: 'SCHOOL',
-      category: 'Event',
-      priority: 'NORMAL',
-      created_by_name: 'ViviDarsh Administrator',
-      creator_role_name: 'Institutional Office',
-      creator_role_code: 'SCHOOL_ADMIN',
-      section_name: 'All Final & Pre-Final Year Students',
-      created_at: '2026-11-20T10:00:00Z',
-    },
-    {
-      id: 'ann-4',
-      title: 'Section E Continuous Assessment & Assignment Deadline',
-      message: 'Students of III Year IT Section E are reminded that Cloud Infrastructure assignment submissions and mini-project demos will be evaluated on Wednesday during regular laboratory hours.',
-      target_type: 'SECTION',
-      category: 'Academic',
-      priority: 'NORMAL',
-      created_by_name: user?.fullName || 'Ms. B Narmatha',
-      creator_role_name: 'Class Tutor',
-      creator_role_code: 'TEACHER',
-      section_name: 'III Year IT • Section E',
-      created_at: '2026-11-19T11:45:00Z',
-    },
-  ];
 
   useEffect(() => {
     loadData();
@@ -140,36 +85,20 @@ export default function AnnouncementsScreen() {
         title: postTitle.trim(),
         message: postMessage.trim(),
         targetType: targetType === 'SECTION' ? 'SECTION' : 'SCHOOL',
-        sectionId: targetType === 'SECTION' ? '1f8361fc-ab2c-473d-92c4-451c8e26b8ea' : undefined,
+        sectionId: targetType === 'SECTION' ? (user?.teacher?.tutoredSectionId || undefined) : undefined,
       };
 
-      try {
-        await mobileApi.announcements.create(newPost);
-      } catch (e) {
-        console.log('Backend simulated save');
+      const res = await mobileApi.announcements.create(newPost);
+      if (res?.success || res?.announcement) {
+        setPostModalOpen(false);
+        setPostTitle('');
+        setPostMessage('');
+        setSuccessBanner('Announcement published successfully.');
+        setTimeout(() => setSuccessBanner(''), 5000);
+        await loadData();
+      } else {
+        Alert.alert('Error', res?.message || 'Failed to publish announcement.');
       }
-
-      // Optimistic addition
-      const createdItem = {
-        id: 'ann-' + Date.now(),
-        title: postTitle.trim(),
-        message: postMessage.trim(),
-        target_type: targetType,
-        category: selectedCategory,
-        priority: selectedCategory === 'Urgent' ? 'URGENT' : 'NORMAL',
-        created_by_name: user?.fullName || (isTeacher ? 'Ms. B Narmatha' : 'Faculty Member'),
-        creator_role_name: isHod ? 'Head of Department (HOD)' : isTeacher ? 'Class Tutor / Faculty' : 'Administrator',
-        creator_role_code: user?.role || 'TEACHER',
-        section_name: targetType === 'SECTION' ? 'III Year IT • Section E' : 'IT Department',
-        created_at: new Date().toISOString(),
-      };
-
-      setAnnouncements([createdItem, ...announcements]);
-      setPostModalOpen(false);
-      setPostTitle('');
-      setPostMessage('');
-      setSuccessBanner('Announcement published successfully to ' + (targetType === 'SECTION' ? 'Section E' : 'Department & Students') + '.');
-      setTimeout(() => setSuccessBanner(''), 5000);
     } catch (err: any) {
       Alert.alert('Error', err.message || 'Failed to post announcement.');
     } finally {
@@ -184,8 +113,7 @@ export default function AnnouncementsScreen() {
       if (activeTab === 'HOD') {
         const role = (item.creator_role_code || '').toUpperCase();
         const roleName = (item.creator_role_name || '').toLowerCase();
-        const name = (item.created_by_name || '').toLowerCase();
-        if (role !== 'HOD' && !roleName.includes('head') && !roleName.includes('hod') && !name.includes('sangeetha')) {
+        if (role !== 'HOD' && !roleName.includes('head') && !roleName.includes('hod')) {
           return false;
         }
       } else if (activeTab === 'ADMIN') {
@@ -197,7 +125,7 @@ export default function AnnouncementsScreen() {
       } else if (activeTab === 'MY_POSTS') {
         const currentName = (user?.fullName || '').toLowerCase();
         const authorName = (item.created_by_name || '').toLowerCase();
-        if (!authorName.includes(currentName) && !authorName.includes('narmatha')) {
+        if (!currentName || !authorName.includes(currentName)) {
           return false;
         }
       }
@@ -250,7 +178,7 @@ export default function AnnouncementsScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsScroll}>
           {[
             { key: 'ALL', label: 'All Notices' },
-            { key: 'HOD', label: 'From HOD (Dr. M. Sangeetha)' },
+            { key: 'HOD', label: 'From HOD' },
             { key: 'ADMIN', label: 'Institutional Admin' },
             { key: 'MY_POSTS', label: 'My Posted Notices' },
           ].map((tab) => {
@@ -340,10 +268,12 @@ export default function AnnouncementsScreen() {
           renderItem={({ item }) => {
             const isFromHod =
               (item.creator_role_code || '').toUpperCase() === 'HOD' ||
-              (item.creator_role_name || '').toLowerCase().includes('head') ||
-              (item.created_by_name || '').toLowerCase().includes('sangeetha');
+              (item.creator_role_name || '').toLowerCase().includes('head');
 
-            const isFromMe = (item.created_by_name || '').toLowerCase().includes('narmatha');
+            const isFromMe = Boolean(
+              user?.fullName &&
+              (item.created_by_name || '').toLowerCase().includes(user.fullName.toLowerCase())
+            );
 
             return (
               <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>

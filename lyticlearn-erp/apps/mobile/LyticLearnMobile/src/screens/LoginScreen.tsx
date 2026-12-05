@@ -20,9 +20,9 @@ const { width } = Dimensions.get('window');
 export default function LoginScreen() {
   const { login, loading } = useAuth();
 
-  const [email, setEmail] = useState('sangeetha.it@skct.edu.in');
-  const [password, setPassword] = useState('Admin@Lytic2026!');
-  const [instituteCode, setInstituteCode] = useState('SKCT26');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [instituteCode, setInstituteCode] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleLogin = async () => {
@@ -32,18 +32,11 @@ export default function LoginScreen() {
     }
     setErrorMessage('');
     try {
-      const cleanCode = (instituteCode.trim().split(' ')[0] || 'SKCT26').replace(/rr/g, '');
-      await login(email.trim(), password, cleanCode || 'SKCT26');
+      const cleanCode = instituteCode.trim().split(' ')[0].replace(/rr/g, '');
+      await login(email.trim(), password, cleanCode || undefined);
     } catch (err: any) {
       setErrorMessage(err.message || 'Login failed. Check server connection.');
     }
-  };
-
-  const handleSelectDemo = (demoEmail: string) => {
-    setInstituteCode('SKCT26');
-    setEmail(demoEmail);
-    setPassword('Admin@Lytic2026!');
-    setErrorMessage('');
   };
 
   return (
@@ -77,119 +70,6 @@ export default function LoginScreen() {
               </View>
             </View>
             <Text style={styles.portalSub}>Institutional Multi-Tenant Portal</Text>
-          </View>
-
-          {/* Quick Demo Logins (SKCT Autonomous) */}
-          <View style={styles.demoSection}>
-            <Text style={styles.demoSectionTitle}>
-              Quick Demo Logins (SKCT Autonomous)
-            </Text>
-
-            <View style={styles.presetsGrid}>
-              {/* Class Tutor (Narmatha) */}
-              <TouchableOpacity
-                style={[
-                  styles.presetChip,
-                  email === 'narmadha@skct.edu.in' && styles.presetChipActive,
-                ]}
-                onPress={() => handleSelectDemo('narmadha@skct.edu.in')}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.presetIcon}>👩‍🏫</Text>
-                <View style={styles.presetTextGroup}>
-                  <Text
-                    style={[
-                      styles.presetRole,
-                      email === 'narmadha@skct.edu.in' && styles.presetRoleActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    Class Tutor
-                  </Text>
-                  <Text style={styles.presetName} numberOfLines={1}>
-                    (Narmatha)
-                  </Text>
-                </View>
-              </TouchableOpacity>
-
-              {/* Subject Faculty (Edwin) */}
-              <TouchableOpacity
-                style={[
-                  styles.presetChip,
-                  email === 'edwinpremkumar.it@skct.edu.in' && styles.presetChipActive,
-                ]}
-                onPress={() => handleSelectDemo('edwinpremkumar.it@skct.edu.in')}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.presetIcon}>👨‍🏫</Text>
-                <View style={styles.presetTextGroup}>
-                  <Text
-                    style={[
-                      styles.presetRole,
-                      email === 'edwinpremkumar.it@skct.edu.in' && styles.presetRoleActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    Subject Faculty
-                  </Text>
-                  <Text style={styles.presetName} numberOfLines={1}>
-                    (Edwin)
-                  </Text>
-                </View>
-              </TouchableOpacity>
-
-              {/* HOD (Dr. M Sangeetha) */}
-              <TouchableOpacity
-                style={[
-                  styles.presetChip,
-                  email === 'sangeetha.it@skct.edu.in' && styles.presetChipActive,
-                ]}
-                onPress={() => handleSelectDemo('sangeetha.it@skct.edu.in')}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.presetIcon}>🏛️</Text>
-                <View style={styles.presetTextGroup}>
-                  <Text
-                    style={[
-                      styles.presetRole,
-                      email === 'sangeetha.it@skct.edu.in' && styles.presetRoleActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    HOD
-                  </Text>
-                  <Text style={styles.presetName} numberOfLines={1}>
-                    (Dr. M Sangeetha)
-                  </Text>
-                </View>
-              </TouchableOpacity>
-
-              {/* Student (727824TUIT001) */}
-              <TouchableOpacity
-                style={[
-                  styles.presetChip,
-                  email === '727824tuit001@skct.edu.in' && styles.presetChipActive,
-                ]}
-                onPress={() => handleSelectDemo('727824tuit001@skct.edu.in')}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.presetIcon}>🎓</Text>
-                <View style={styles.presetTextGroup}>
-                  <Text
-                    style={[
-                      styles.presetRole,
-                      email === '727824tuit001@skct.edu.in' && styles.presetRoleActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    Student
-                  </Text>
-                  <Text style={styles.presetName} numberOfLines={1}>
-                    (727824TUIT001)
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            </View>
           </View>
 
           {errorMessage ? (

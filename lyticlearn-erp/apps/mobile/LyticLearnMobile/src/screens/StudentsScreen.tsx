@@ -182,12 +182,7 @@ export default function StudentsScreen() {
       };
     }
 
-    // Default realistic database fallback for Abdul Shiyam A
-    if (activeStudent.admission_number === '727824TUIT001') {
-      return { rate: '91%', present: 194, absent: 12, late: 8 };
-    }
-
-    return { rate: '91%', present: 194, absent: 12, late: 8 };
+    return { rate: '0%', present: 0, absent: 0, late: 0 };
   }, [activeStudent]);
 
   return (
@@ -461,16 +456,19 @@ export default function StudentsScreen() {
 
                     <View style={styles.attributeItem}>
                       <Text style={[styles.attributeLabel, { color: colors.textSecondary }]}>Emergency Contact</Text>
-                      <TouchableOpacity
-                        onPress={() => {
-                          const num = activeStudent.emergency_contact || '8072654818';
-                          Linking.openURL(`tel:${num}`);
-                        }}
-                      >
-                        <Text style={[styles.attributeValue, { color: colors.primary, textDecorationLine: 'underline' }]}>
-                          {activeStudent.emergency_contact || '8072654818'}
-                        </Text>
-                      </TouchableOpacity>
+                      {activeStudent.emergency_contact ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            Linking.openURL(`tel:${activeStudent.emergency_contact}`);
+                          }}
+                        >
+                          <Text style={[styles.attributeValue, { color: colors.primary, textDecorationLine: 'underline' }]}>
+                            {activeStudent.emergency_contact}
+                          </Text>
+                        </TouchableOpacity>
+                      ) : (
+                        <Text style={[styles.attributeValue, { color: colors.textSecondary }]}>—</Text>
+                      )}
                     </View>
 
                     <View style={styles.attributeItem}>
@@ -552,25 +550,9 @@ export default function StudentsScreen() {
                         </View>
                       ))
                     ) : (
-                      /* Fallback default display for Abdul Shiyam */
-                      <View>
-                        <View style={styles.parentRow}>
-                          <Text style={[styles.parentName, { color: colors.textPrimary }]}>
-                            Abbas A (Father)
-                          </Text>
-                          <Text style={[styles.parentContact, { color: colors.textSecondary }]}>
-                            parent.727824tuit001@skct.edu.in • 8072654818
-                          </Text>
-                        </View>
-                        <View style={styles.parentRow}>
-                          <Text style={[styles.parentName, { color: colors.textPrimary }]}>
-                            Mother of ABDUL SHIYAM A (Mother)
-                          </Text>
-                          <Text style={[styles.parentContact, { color: colors.textSecondary }]}>
-                            mother.727824tuit001@skct.edu.in • 7708159455
-                          </Text>
-                        </View>
-                      </View>
+                      <Text style={[styles.parentContact, { color: colors.textSecondary }]}>
+                        No parent / guardian records linked in database.
+                      </Text>
                     )}
                   </View>
 

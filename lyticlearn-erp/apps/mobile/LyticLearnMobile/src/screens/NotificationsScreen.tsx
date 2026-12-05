@@ -1,60 +1,98 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 
 export default function NotificationsScreen() {
-  const { isDark, colors: themeColors } = useTheme();
+  const { colors: themeColors } = useTheme();
   const { user } = useAuth();
-  const [notifications, setNotifications] = useState([
-    {
-      id: '1',
-      title: 'End Semester Exam Timetable Released',
-      body: 'Autonomous End Semester Examinations for III Year IT (Section E) will commence from Nov 10, 2026.',
-      time: '2h ago',
-      read: false,
-    },
-    {
-      id: '2',
-      title: 'Department Faculty Meeting',
-      body: 'Review of continuous internal assessment marks and laboratory records in Seminar Hall.',
-      time: '1d ago',
-      read: true,
-    },
-    {
-      id: '3',
-      title: 'Tuition & Van Fees Reconciliation',
-      body: '100% of tuition and transport fee invoices for Odd Semester 2026-27 have been verified.',
-      time: '3d ago',
-      read: true,
-    },
-    {
-      id: '4',
-      title: 'Hackathon: KRISHNECS 2026',
-      body: 'Registration open for the annual 24-hr National Hackathon by the Department of IT.',
-      time: '5d ago',
-      read: true,
-    },
-  ]);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const markAllAsRead = () => {
+  const loadNotifications = useCallback(async () => {
+    try {
+      const [nRes, aRes] = await Promise.all([
+        mobileApi.announcements.getNotifications().catch(() => ({ notifications: [] })),
+        mobileApi.announcements.getAll().catch(() => ({ announcements: [] })),
+      ]);
+
+      const dbNotifs = (nRes?.notifications || []).map((n: any) => ({
+        id: n.id,
+        title: n.title || 'System Notification',
+        body: n.message || n.body || '',
+        time: n.created_at ? new Date(n.created_at).toLocaleDateString() : '',
+        read: Boolean(n.is_read),
+        source: 'notification',
+      }));
+
+      const dbAnns = (aRes?.announcements || []).map((a: any) => ({
+        id: `ann-${a.id}`,
+        title: a.title,
+        body: a.message,
+        time: (a.published_at || a.created_at) ? new Date(a.published_at || a.created_at).toLocaleDateString() : '',
+        read: true,
+        source: 'announcement',
+      }));
+
+      setNotifications([...dbNotifs, ...dbAnns]);
+    } catch (err) {
+      console.error('Failed to load notifications:', err);
+      setNotifications([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
+
+  const markAllAsRead = async () => {
+    const unread = notifications.filter((n) => !n.read && n.source === 'notification');
+    await Promise.all(unread.map((n) => mobileApi.announcements.markNotificationRead(n.id).catch(() => null)));
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: themeColors.bgLight, justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
   return (
-    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: themeColors.bgLight }]}
+      contentContainerStyle={[styles.content, { paddingBottom: 110 }]}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            loadNotifications();
+          }}
+          tintColor={colors.primary}
+        />
+      }
+    >
       <View style={styles.banner}>
-        <View>
+        <View style={{ flex: 1, marginRight: 10 }}>
           <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>System Notifications</Text>
           <Text style={styles.bannerSub}>
-            {user?.institute?.name || 'Sri Krishna College of Technology'} • Department Circulars
+            {user?.institute?.name || 'Academic Portal'} • Bulletins & Alerts
           </Text>
         </View>
         <TouchableOpacity style={[styles.markBtn, { backgroundColor: themeColors.primary }]} onPress={markAllAsRead}>
@@ -62,21 +100,35 @@ export default function NotificationsScreen() {
         </TouchableOpacity>
       </View>
 
-      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Recent Alerts</Text>
-      <View style={styles.list}>
-        {notifications.map((n) => (
-          <View
-            key={n.id}
-            style={[styles.card, !n.read && styles.cardUnread]}
-          >
-            <View style={styles.topRow}>
-              <Text style={[styles.titleText, { color: themeColors.textPrimary }]}>{n.title}</Text>
-              <Text style={styles.timeText}>{n.time}</Text>
+      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>
+        Recent Alerts ({notifications.length})
+      </Text>
+      {notifications.length === 0 ? (
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, alignItems: 'center', paddingVertical: 28 }]}>
+          <Text style={[styles.bodyText, { color: themeColors.textSecondary }]}>
+            No notifications or bulletins found in database.
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.list}>
+          {notifications.map((n) => (
+            <View
+              key={n.id}
+              style={[
+                styles.card,
+                { backgroundColor: themeColors.bgCard, borderColor: themeColors.border },
+                !n.read && styles.cardUnread,
+              ]}
+            >
+              <View style={styles.topRow}>
+                <Text style={[styles.titleText, { color: themeColors.textPrimary }]}>{n.title}</Text>
+                <Text style={styles.timeText}>{n.time}</Text>
+              </View>
+              <Text style={[styles.bodyText, { color: themeColors.textSecondary }]}>{n.body}</Text>
             </View>
-            <Text style={[styles.bodyText, { color: themeColors.textSecondary }]}>{n.body}</Text>
-          </View>
-        ))}
-      </View>
+          ))}
+        </View>
+      )}
     </ScrollView>
   );
 }

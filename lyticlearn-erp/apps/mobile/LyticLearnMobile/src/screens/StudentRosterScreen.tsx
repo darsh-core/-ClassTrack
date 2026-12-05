@@ -25,19 +25,23 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
   const { isDark, colors: themeColors } = useTheme();
   const { user } = useAuth();
 
-  // Filter Dropdown Options
-  const classFilterOptions = [
-    { id: 'ALL', label: 'All Classes / Sections (73)', shortLabel: 'All Classes' },
-    { id: '1f8361fc-ab2c-473d-92c4-451c8e26b8ea', label: 'III Year IT • Section E (63)', shortLabel: 'III IT - Sec E' },
-    { id: '731ca881-7aef-42ac-983c-0e34e59b27cd', label: 'III Year IT • Section G (10)', shortLabel: 'III IT - Sec G' },
-    { id: 'f94f44ff-50ce-4dbe-a3f3-bdcf2fc4402d', label: 'II Year IT • Section A (60)', shortLabel: 'II IT - Sec A' },
-  ];
-
-  const [selectedClassFilter, setSelectedClassFilter] = useState(classFilterOptions[0]);
-  const [classDropdownOpen, setClassDropdownOpen] = useState(false);
-  const [search, setSearch] = useState('');
+  const [sections, setSections] = useState<any[]>([]);
   const [students, setStudents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const classFilterOptions = useMemo(() => [
+    { id: 'ALL', label: `All Classes / Sections (${students.length})`, shortLabel: 'All Classes' },
+    ...sections.map((s) => ({
+      id: s.id,
+      label: `${s.class_name || ''} • ${s.section_name || ''}`,
+      shortLabel: s.section_name || 'Section',
+      sectionName: s.section_name,
+    })),
+  ], [sections, students.length]);
+
+  const [selectedClassFilterId, setSelectedClassFilterId] = useState<string>('ALL');
+  const selectedClassFilter = classFilterOptions.find((o) => o.id === selectedClassFilterId) || classFilterOptions[0];
+  const [classDropdownOpen, setClassDropdownOpen] = useState(false);
+  const [search, setSearch] = useState('');
 
   // Profile modal state
   const [selectedStudent, setSelectedStudent] = useState<any | null>(null);
@@ -50,12 +54,21 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
   const loadStudents = async () => {
     try {
       setLoading(true);
-      const res = await mobileApi.students.getAll({ limit: 120 });
-      if (res.success && Array.isArray(res.students)) {
-        setStudents(res.students);
+      const [stRes, secRes] = await Promise.all([
+        mobileApi.students.getAll({ limit: 200 }),
+        mobileApi.academics.getSections().catch(() => ({ sections: [] })),
+      ]);
+      if (stRes?.success && Array.isArray(stRes.students)) {
+        setStudents(stRes.students);
+      } else {
+        setStudents([]);
+      }
+      if (secRes?.sections) {
+        setSections(secRes.sections);
       }
     } catch (err) {
       console.error('Error fetching student roster:', err);
+      setStudents([]);
     } finally {
       setLoading(false);
     }
@@ -66,14 +79,9 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
     return students.filter((s, idx) => {
       // Class filter
       if (selectedClassFilter.id !== 'ALL') {
-        const secName = (s.section_name || '').toLowerCase();
-        if (selectedClassFilter.label.includes('Section G')) {
-          if (!secName.includes('g')) return false;
-        } else if (selectedClassFilter.label.includes('Section E')) {
-          if (!secName.includes('e') && secName !== '') return false;
-        } else if (selectedClassFilter.label.includes('Section A')) {
-          if (!secName.includes('a')) return false;
-        }
+        const matchById = s.section_id && s.section_id === selectedClassFilter.id;
+        const matchByName = (selectedClassFilter as any).sectionName && s.section_name === (selectedClassFilter as any).sectionName;
+        if (!matchById && !matchByName) return false;
       }
 
       // Search filter
@@ -172,11 +180,11 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
           keyExtractor={(item, index) => item.id || String(index)}
           contentContainerStyle={[styles.listContainer, { paddingBottom: 110 }]}
           renderItem={({ item, index }) => {
-            const roll = item.roll_number || String(index + 1).padStart(2, '0');
-            const reg = item.admission_number || `727824TUIT${roll}`;
-            const gender = item.gender || (index % 2 === 0 ? 'Male' : 'Female');
-            const blood = item.blood_group || (index % 3 === 0 ? 'O+ve' : index % 3 === 1 ? 'B+ve' : 'A+ve');
-            const phone = item.emergency_contact || '9842200001';
+            const roll = item.roll_number || '—';
+            const reg = item.admission_number || '—';
+            const gender = item.gender || '—';
+            const blood = item.blood_group || '—';
+            const phone = item.emergency_contact || '';
 
             return (
               <TouchableOpacity
@@ -207,7 +215,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Class & Section:</Text>
                     <Text style={[styles.detailVal, { color: themeColors.textPrimary }]} numberOfLines={1} ellipsizeMode="tail">
-                      {item.class_name || 'III Year IT'} • {item.section_name || 'Section E'}
+                      {[item.class_name, item.section_name].filter(Boolean).join(' • ') || '—'}
                     </Text>
                   </View>
 
@@ -220,11 +228,15 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
 
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Emergency Contact:</Text>
-                    <TouchableOpacity onPress={() => handleCall(phone)} style={{ flex: 1, alignItems: 'flex-end' }}>
-                      <Text style={[styles.detailVal, { color: colors.primary, textDecorationLine: 'underline' }]} numberOfLines={1}>
-                        Phone: {phone}
-                      </Text>
-                    </TouchableOpacity>
+                    {phone ? (
+                      <TouchableOpacity onPress={() => handleCall(phone)} style={{ flex: 1, alignItems: 'flex-end' }}>
+                        <Text style={[styles.detailVal, { color: colors.primary, textDecorationLine: 'underline' }]} numberOfLines={1}>
+                          Phone: {phone}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <Text style={[styles.detailVal, { color: themeColors.textMuted }]}>—</Text>
+                    )}
                   </View>
                 </View>
 
@@ -262,7 +274,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                         isSelected && { backgroundColor: isDark ? 'rgba(0, 133, 255, 0.15)' : 'rgba(0, 106, 204, 0.08)' },
                       ]}
                       onPress={() => {
-                        setSelectedClassFilter(opt);
+                        setSelectedClassFilterId(opt.id);
                         setClassDropdownOpen(false);
                       }}
                     >
@@ -304,37 +316,37 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                         {selectedStudent.full_name}
                       </Text>
                       <Text style={styles.profileReg}>
-                        Reg: {selectedStudent.admission_number} • Roll #{selectedStudent.roll_number || '01'}
+                        Reg: {selectedStudent.admission_number || '—'} • Roll #{selectedStudent.roll_number || '—'}
                       </Text>
                     </View>
 
                     <View style={[styles.profileSection, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC' }]}>
                       <View style={styles.profileRow}>
-                        <Text style={[styles.profileLabel, { color: themeColors.textSecondary }]}>Program:</Text>
-                        <Text style={[styles.profileValue, { color: themeColors.textPrimary }]}>B.Tech Information Technology</Text>
-                      </View>
-                      <View style={styles.profileRow}>
                         <Text style={[styles.profileLabel, { color: themeColors.textSecondary }]}>Class & Section:</Text>
                         <Text style={[styles.profileValue, { color: themeColors.textPrimary }]}>
-                          {selectedStudent.class_name || 'III Year IT'} • {selectedStudent.section_name || 'Section E'}
+                          {[selectedStudent.class_name, selectedStudent.section_name].filter(Boolean).join(' • ') || '—'}
                         </Text>
                       </View>
                       <View style={styles.profileRow}>
-                        <Text style={[styles.profileLabel, { color: themeColors.textSecondary }]}>Regulation:</Text>
-                        <Text style={[styles.profileValue, { color: themeColors.textPrimary }]}>R-2023 (Autonomous)</Text>
+                        <Text style={[styles.profileLabel, { color: themeColors.textSecondary }]}>Status:</Text>
+                        <Text style={[styles.profileValue, { color: themeColors.textPrimary }]}>{selectedStudent.status || 'ACTIVE'}</Text>
                       </View>
                       <View style={styles.profileRow}>
                         <Text style={[styles.profileLabel, { color: themeColors.textSecondary }]}>Emergency Contact:</Text>
-                        <TouchableOpacity onPress={() => handleCall(selectedStudent.emergency_contact || '9842200001')}>
-                          <Text style={[styles.profileValue, { color: colors.primary, textDecorationLine: 'underline' }]}>
-                            Emergency Contact: {selectedStudent.emergency_contact || '9842200001'}
-                          </Text>
-                        </TouchableOpacity>
+                        {selectedStudent.emergency_contact ? (
+                          <TouchableOpacity onPress={() => handleCall(selectedStudent.emergency_contact)}>
+                            <Text style={[styles.profileValue, { color: colors.primary, textDecorationLine: 'underline' }]}>
+                              {selectedStudent.emergency_contact}
+                            </Text>
+                          </TouchableOpacity>
+                        ) : (
+                          <Text style={[styles.profileValue, { color: themeColors.textMuted }]}>—</Text>
+                        )}
                       </View>
                       <View style={styles.profileRow}>
                         <Text style={[styles.profileLabel, { color: themeColors.textSecondary }]}>Residence Address:</Text>
                         <Text style={[styles.profileValue, { color: themeColors.textPrimary }]}>
-                          {selectedStudent.address || 'Coimbatore, Tamil Nadu'}
+                          {selectedStudent.address || '—'}
                         </Text>
                       </View>
                     </View>

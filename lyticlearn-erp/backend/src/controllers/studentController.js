@@ -162,7 +162,7 @@ async function getStudentById(req, res, next) {
     const att = attRes.rows[0];
     const totalDays = parseInt(att.total_days, 10);
     const presentDays = parseInt(att.present_days, 10);
-    const attendancePercentage = totalDays > 0 ? Math.round((presentDays / totalDays) * 100) : 100;
+    const attendancePercentage = totalDays > 0 ? Math.round((presentDays / totalDays) * 100) : 0;
 
     res.json({
       success: true,

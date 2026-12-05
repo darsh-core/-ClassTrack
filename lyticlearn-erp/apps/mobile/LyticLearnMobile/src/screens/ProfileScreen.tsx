@@ -221,10 +221,10 @@ export default function ProfileScreen() {
   const { isDark, toggleTheme, colors: themeColors } = useTheme();
 
   const isFaculty = user?.role === 'TEACHER' || user?.role === 'HOD' || user?.role === 'FACULTY';
-  const isTutor = user?.role === 'TEACHER' || (user as any)?.isTutor === true;
 
-  // Faculty Tabs
-  const [activeFacultyTab, setActiveFacultyTab] = useState<'COURSES' | 'TUTOR' | 'SCHEDULE' | 'RESEARCH' | 'QUAL' | 'ROLES' | 'CONTACT'>('COURSES');
+  // Faculty Tabs (strictly DB-backed)
+  const [activeFacultyTab, setActiveFacultyTab] = useState<'COURSES' | 'TUTOR' | 'SCHEDULE' | 'CONTACT'>('COURSES');
+  const [teacherDossier, setTeacherDossier] = useState<any>(null);
 
   // Student Profile State
   const [student, setStudent] = useState<any>(null);
@@ -236,46 +236,34 @@ export default function ProfileScreen() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // Fetch Student Profile from API if student/parent
+  // Fetch Student / Faculty Profile from DB API
   useEffect(() => {
-    if (isFaculty) return;
-
     let isMounted = true;
     const fetchProfile = async () => {
       try {
-        if (user?.children && user.children.length > 0) {
-          const child = user.children[0];
-          try {
-            const detail = await mobileApi.students.getById(child.id);
-            if (isMounted && detail?.success && detail?.student) {
-              setStudent(detail.student);
-              return;
-            }
-          } catch {
-            if (isMounted) setStudent(child);
-            return;
+        if (isFaculty) {
+          const res = await mobileApi.teachers.getMyProfile().catch(() => null);
+          if (isMounted && res?.success && res?.teacher) {
+            setTeacherDossier(res.teacher);
           }
+          return;
         }
 
-        const res = await mobileApi.students.getAll();
-        if (isMounted && res?.success && res?.students?.length > 0) {
-          const darshini = res.students.find((s: any) =>
-            s.full_name?.toLowerCase().includes('darshini')
-          );
-          const active = darshini || res.students[0];
-          try {
-            const detail = await mobileApi.students.getById(active.id);
-            if (isMounted && detail?.success && detail?.student) {
-              setStudent(detail.student);
-              return;
-            }
-          } catch {
-            // Keep active
+        if (user?.role === 'PARENT' && user?.children && user.children.length > 0) {
+          const child = user.children[0];
+          const detail = await mobileApi.students.getById(child.id).catch(() => null);
+          if (isMounted) setStudent(detail?.student || child);
+          return;
+        }
+
+        if (user?.role === 'STUDENT') {
+          const detail = await mobileApi.students.getMyProfile().catch(() => null);
+          if (isMounted && detail?.success && detail?.student) {
+            setStudent(detail.student);
           }
-          if (isMounted) setStudent(active);
         }
       } catch (e) {
-        console.warn('Profile fetch warning:', e);
+        console.warn('Profile fetch error:', e);
       }
     };
 
@@ -287,7 +275,7 @@ export default function ProfileScreen() {
 
   // Format Date helper
   const formatDate = (dateStr?: string) => {
-    if (!dateStr) return '25 Jun 2007';
+    if (!dateStr) return '—';
     try {
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return dateStr;
@@ -301,41 +289,37 @@ export default function ProfileScreen() {
     }
   };
 
-  // Student Fields
-  const studentName = student?.full_name || 'Darshini B';
+  // Student Fields strictly from DB
+  const studentName = student?.full_name || user?.fullName || '—';
   const studentDob = formatDate(student?.date_of_birth);
-  const studentGender = student?.gender || 'Female';
-  const studentRollNo = student?.roll_number ? String(student.roll_number) : '103';
+  const studentGender = student?.gender || '—';
+  const studentRollNo = student?.roll_number ? String(student.roll_number) : '—';
   const studentClassSec =
-    student?.class_name && student?.section_name
-      ? `${student.class_name} - ${student.section_name}`
-      : 'Class 10 - Section A';
-  const studentAdmissionNo = student?.admission_number || 'VD2026-003';
-  const studentTeacher = student?.class_teacher || 'Ananya Sharma';
+    [student?.class_name, student?.section_name].filter(Boolean).join(' - ') || '—';
+  const studentAdmissionNo = student?.admission_number || '—';
+  const studentTeacher = student?.class_teacher || '—';
   const studentAcademicYear =
-    student?.academic_year || student?.academic_year_name || '2026 - 2027';
+    student?.academic_year || student?.academic_year_name || '—';
 
-  // Parent Fields
+  // Parent Fields strictly from DB
   const parentObj =
     student?.parents && student.parents.length > 0 ? student.parents[0] : null;
-  const parentName = parentObj?.parent_name || user?.fullName || 'Bala';
-  const parentMobile = parentObj?.phone || user?.phone || '+91 99437 15491';
-  const parentEmail = parentObj?.email || user?.email || 'balatreasury@gmail.com';
-  const parentRelationship = parentObj?.relationship || 'Father';
-  const parentAddress =
-    student?.address ||
-    '127 N1, Rajeshwari Illam, Palanipuram 4th Street, Bhavani-638301';
+  const parentName = parentObj?.parent_name || (user?.role === 'PARENT' ? user?.fullName : '—');
+  const parentMobile = parentObj?.phone || student?.emergency_contact || '—';
+  const parentEmail = parentObj?.email || '—';
+  const parentRelationship = parentObj?.relationship || '—';
+  const parentAddress = student?.address || '—';
 
-  // Faculty Fields matching TeacherProfile.jsx
-  const facultyName = user?.fullName || (user?.role === 'HOD' ? 'Dr. M. Sangeetha' : 'Ms. B Narmatha');
-  const facultyEmployeeId = (user as any)?.employee_number || (user?.role === 'HOD' ? 'SKCT-HOD-IT-001' : 'SKCT-FAC-IT-01');
-  const facultyDesignation = user?.role === 'HOD' ? 'Professor & Head of Department' : 'Assistant Professor & Class Tutor';
-  const facultyDept = 'Information Technology';
-  const facultyEmail = user?.email || (user?.role === 'HOD' ? 'sangeetha.m@skct.edu.in' : 'narmatha.b@skct.edu.in');
-  const facultyPhone = user?.phone || '+91 98422 00001';
-  const facultyRoom = 'Block B - IT Staff Room 301';
-  const facultyIntercom = 'Ext. 402';
-  const facultyExp = '8+ Years Teaching & Research';
+  // Faculty Fields strictly from DB
+  const facultyName = teacherDossier?.full_name || user?.fullName || '—';
+  const facultyEmployeeId = teacherDossier?.employee_number || user?.teacher?.employee_number || 'FACULTY';
+  const facultyDesignation = teacherDossier?.tutoredSection
+    ? `Class Tutor (${teacherDossier.tutoredSection.sectionName})`
+    : (user?.role === 'HOD' ? 'Head of Department' : 'Faculty Member');
+  const facultyDept = teacherDossier?.department || user?.teacher?.department || '—';
+  const facultyEmail = teacherDossier?.email || user?.email || '—';
+  const facultyPhone = teacherDossier?.phone || user?.phone || '—';
+  const isTutor = Boolean(teacherDossier?.tutoredSection || user?.teacher?.isClassTutor);
 
   // Handlers
   const handleLogout = () => {
@@ -383,9 +367,6 @@ export default function ProfileScreen() {
     { id: 'COURSES', label: 'Teaching Load' },
     { id: 'TUTOR', label: 'Class Tutor' },
     { id: 'SCHEDULE', label: 'Schedule' },
-    { id: 'RESEARCH', label: 'Research' },
-    { id: 'QUAL', label: 'Qualifications' },
-    { id: 'ROLES', label: 'Roles' },
     { id: 'CONTACT', label: 'Contact' },
   ] as const;
 
@@ -401,7 +382,7 @@ export default function ProfileScreen() {
       >
         {isFaculty ? (
           // ==========================================
-          // FACULTY PROFILE (Matching TeacherProfile.jsx)
+          // FACULTY PROFILE (DB-Backed)
           // ==========================================
           <>
             {/* Faculty Identity Card */}
@@ -409,7 +390,7 @@ export default function ProfileScreen() {
               <View style={styles.facultyHeaderRow}>
                 <View style={[styles.facultyAvatar, { backgroundColor: 'rgba(0, 106, 204, 0.15)', borderColor: themeColors.primary }]}>
                   <Text style={[styles.facultyAvatarText, { color: themeColors.primary }]}>
-                    {facultyName.split(' ').filter(Boolean).map(n => n[0]).slice(0, 2).join('').toUpperCase()}
+                    {facultyName.split(' ').filter(Boolean).map((n: string) => n[0]).slice(0, 2).join('').toUpperCase()}
                   </Text>
                 </View>
 
@@ -422,7 +403,7 @@ export default function ProfileScreen() {
                     </View>
                     <View style={[styles.tagBadge, { backgroundColor: 'rgba(22, 163, 74, 0.12)' }]}>
                       <Text style={[styles.tagBadgeText, { color: '#16A34A' }]}>
-                        Full-Time Faculty
+                        {teacherDossier?.status || 'ACTIVE'}
                       </Text>
                     </View>
                   </View>
@@ -434,43 +415,47 @@ export default function ProfileScreen() {
                     {facultyDesignation}
                   </Text>
                   <Text style={[styles.facultyDeptText, { color: themeColors.textMuted }]}>
-                    Department of {facultyDept}
+                    Department: {facultyDept}
                   </Text>
                   <Text style={[styles.facultyInstituteText, { color: themeColors.primary }]}>
-                    Sri Krishna College of Technology (Autonomous)
+                    {user?.institute?.name || 'Academic Portal'}
                   </Text>
                 </View>
               </View>
 
-              {/* Class Tutor Institutional Highlight */}
-              {isTutor && (
+              {/* Class Tutor Highlight */}
+              {teacherDossier?.tutoredSection && (
                 <View style={[styles.tutorHighlightBanner, { backgroundColor: 'rgba(99, 102, 241, 0.1)', borderColor: 'rgba(99, 102, 241, 0.3)' }]}>
                   <ShieldIcon size={16} color="#6366F1" />
                   <Text style={[styles.tutorHighlightText, { color: isDark ? '#A5B4FC' : '#4338CA' }]}>
-                    Designated Class Tutor • III Year IT (Section E) • 63 Wards
+                    Class Tutor • {teacherDossier.tutoredSection.className} ({teacherDossier.tutoredSection.sectionName}) • {teacherDossier.tutoredSection.totalStudents} Students
                   </Text>
                 </View>
               )}
 
-              {/* Quick Metrics KPI Row */}
+              {/* Quick Metrics KPI Row strictly from DB */}
               <View style={[styles.facultyKpiGrid, { borderTopColor: themeColors.borderLight }]}>
                 <View style={styles.facultyKpiItem}>
-                  <Text style={[styles.facultyKpiNum, { color: themeColors.primary }]}>2</Text>
+                  <Text style={[styles.facultyKpiNum, { color: themeColors.primary }]}>{teacherDossier?.assignments?.length ?? 0}</Text>
                   <Text style={[styles.facultyKpiLabel, { color: themeColors.textMuted }]}>Courses</Text>
                 </View>
                 <View style={styles.facultyKpiDivider} />
                 <View style={styles.facultyKpiItem}>
-                  <Text style={[styles.facultyKpiNum, { color: '#16A34A' }]}>63</Text>
+                  <Text style={[styles.facultyKpiNum, { color: '#16A34A' }]}>{teacherDossier?.tutoredSection?.totalStudents ?? 0}</Text>
                   <Text style={[styles.facultyKpiLabel, { color: themeColors.textMuted }]}>Tutored Wards</Text>
                 </View>
                 <View style={styles.facultyKpiDivider} />
                 <View style={styles.facultyKpiItem}>
-                  <Text style={[styles.facultyKpiNum, { color: '#7C3AED' }]}>4</Text>
-                  <Text style={[styles.facultyKpiLabel, { color: themeColors.textMuted }]}>Publications</Text>
+                  <Text style={[styles.facultyKpiNum, { color: '#7C3AED' }]}>{teacherDossier?.timetable?.length ?? 0}</Text>
+                  <Text style={[styles.facultyKpiLabel, { color: themeColors.textMuted }]}>Weekly Hrs</Text>
                 </View>
                 <View style={styles.facultyKpiDivider} />
                 <View style={styles.facultyKpiItem}>
-                  <Text style={[styles.facultyKpiNum, { color: '#EA580C' }]}>90.7%</Text>
+                  <Text style={[styles.facultyKpiNum, { color: '#EA580C' }]}>
+                    {teacherDossier?.tutoredSection?.averageAttendanceRate !== null && teacherDossier?.tutoredSection?.averageAttendanceRate !== undefined
+                      ? `${teacherDossier.tutoredSection.averageAttendanceRate}%`
+                      : '—'}
+                  </Text>
                   <Text style={[styles.facultyKpiLabel, { color: themeColors.textMuted }]}>Class Att. Avg</Text>
                 </View>
               </View>
@@ -517,47 +502,32 @@ export default function ProfileScreen() {
                   Teaching Load & Assigned Courses
                 </Text>
 
-                <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-                  <View style={styles.cardHeaderRow}>
-                    <View style={[styles.courseCodeBadge, { backgroundColor: 'rgba(37, 99, 235, 0.12)' }]}>
-                      <Text style={[styles.courseCodeText, { color: '#2563EB' }]}>23CS504</Text>
-                    </View>
-                    <Text style={[styles.creditBadge, { color: '#16A34A', backgroundColor: 'rgba(22, 163, 74, 0.12)' }]}>
-                      3 Credits • 4 Periods/Week
+                {(teacherDossier?.assignments || []).length === 0 ? (
+                  <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                    <Text style={[styles.courseMeta, { color: themeColors.textMuted }]}>
+                      No course assignments found in database.
                     </Text>
                   </View>
-                  <Text style={[styles.courseTitle, { color: themeColors.textPrimary }]}>
-                    Cloud Infrastructure and Services Management
-                  </Text>
-                  <Text style={[styles.courseMeta, { color: themeColors.textMuted }]}>
-                    Section: III Year IT - Section E • Room: IT-LH-301
-                  </Text>
-                  <View style={styles.progressRow}>
-                    <Text style={[styles.progressLabel, { color: themeColors.textSecondary }]}>Syllabus Completed: 85%</Text>
-                    <Text style={[styles.progressVal, { color: '#16A34A' }]}>Unit IV In Progress</Text>
-                  </View>
-                </View>
-
-                <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, marginTop: 12 }]}>
-                  <View style={styles.cardHeaderRow}>
-                    <View style={[styles.courseCodeBadge, { backgroundColor: 'rgba(124, 58, 237, 0.12)' }]}>
-                      <Text style={[styles.courseCodeText, { color: '#7C3AED' }]}>23IT502</Text>
+                ) : (
+                  teacherDossier.assignments.map((course: any) => (
+                    <View key={course.id} style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, marginBottom: 12 }]}>
+                      <View style={styles.cardHeaderRow}>
+                        <View style={[styles.courseCodeBadge, { backgroundColor: 'rgba(37, 99, 235, 0.12)' }]}>
+                          <Text style={[styles.courseCodeText, { color: '#2563EB' }]}>{course.subject_code}</Text>
+                        </View>
+                        <Text style={[styles.creditBadge, { color: '#16A34A', backgroundColor: 'rgba(22, 163, 74, 0.12)' }]}>
+                          {course.weeklyPeriodsCount ?? 0} Periods/Week
+                        </Text>
+                      </View>
+                      <Text style={[styles.courseTitle, { color: themeColors.textPrimary }]}>
+                        {course.subject_name}
+                      </Text>
+                      <Text style={[styles.courseMeta, { color: themeColors.textMuted }]}>
+                        {course.class_name} • {course.section_name} • {course.enrolledCount ?? 0} Students
+                      </Text>
                     </View>
-                    <Text style={[styles.creditBadge, { color: '#16A34A', backgroundColor: 'rgba(22, 163, 74, 0.12)' }]}>
-                      4 Credits • 5 Periods/Week
-                    </Text>
-                  </View>
-                  <Text style={[styles.courseTitle, { color: themeColors.textPrimary }]}>
-                    Applied Cryptography and Network Security
-                  </Text>
-                  <Text style={[styles.courseMeta, { color: themeColors.textMuted }]}>
-                    Section: III Year IT - Section E • Room: IT-LH-301
-                  </Text>
-                  <View style={styles.progressRow}>
-                    <Text style={[styles.progressLabel, { color: themeColors.textSecondary }]}>Syllabus Completed: 80%</Text>
-                    <Text style={[styles.progressVal, { color: '#16A34A' }]}>Unit III Completed</Text>
-                  </View>
-                </View>
+                  ))
+                )}
               </View>
             )}
 
@@ -565,31 +535,45 @@ export default function ProfileScreen() {
             {activeFacultyTab === 'TUTOR' && (
               <View style={styles.sectionBlock}>
                 <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>
-                  Class Tutorship & Mentorship (Section E)
+                  Class Tutorship & Mentorship
                 </Text>
 
-                <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-                  <View style={styles.statLineRow}>
-                    <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Class & Batch</Text>
-                    <Text style={[styles.statLineValue, { color: themeColors.textPrimary }]}>III Year B.Tech IT • 2024-2028</Text>
+                {!teacherDossier?.tutoredSection ? (
+                  <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                    <Text style={[styles.courseMeta, { color: themeColors.textMuted }]}>
+                      No class tutorship assigned in database.
+                    </Text>
                   </View>
-                  <View style={styles.statLineRow}>
-                    <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Assigned Wards</Text>
-                    <Text style={[styles.statLineValue, { color: themeColors.textPrimary }]}>63 Students Enrolled</Text>
+                ) : (
+                  <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                    <View style={styles.statLineRow}>
+                      <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Class & Section</Text>
+                      <Text style={[styles.statLineValue, { color: themeColors.textPrimary }]}>
+                        {teacherDossier.tutoredSection.className} • {teacherDossier.tutoredSection.sectionName}
+                      </Text>
+                    </View>
+                    <View style={styles.statLineRow}>
+                      <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Assigned Wards</Text>
+                      <Text style={[styles.statLineValue, { color: themeColors.textPrimary }]}>
+                        {teacherDossier.tutoredSection.totalStudents} Students Enrolled
+                      </Text>
+                    </View>
+                    <View style={styles.statLineRow}>
+                      <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Class Attendance Avg</Text>
+                      <Text style={[styles.statLineValue, { color: '#16A34A', fontWeight: '800' }]}>
+                        {teacherDossier.tutoredSection.averageAttendanceRate !== null
+                          ? `${teacherDossier.tutoredSection.averageAttendanceRate}%`
+                          : '—'}
+                      </Text>
+                    </View>
+                    <View style={styles.statLineRow}>
+                      <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Pending Leaves</Text>
+                      <Text style={[styles.statLineValue, { color: '#2563EB', fontWeight: '700' }]}>
+                        {teacherDossier.tutoredSection.pendingLeaves?.length ?? 0} Pending
+                      </Text>
+                    </View>
                   </View>
-                  <View style={styles.statLineRow}>
-                    <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Class Attendance Avg</Text>
-                    <Text style={[styles.statLineValue, { color: '#16A34A', fontWeight: '800' }]}>90.7% (Regular Track)</Text>
-                  </View>
-                  <View style={styles.statLineRow}>
-                    <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Counseling Sessions</Text>
-                    <Text style={[styles.statLineValue, { color: themeColors.textPrimary }]}>Every Tuesday 03:45 PM</Text>
-                  </View>
-                  <View style={styles.statLineRow}>
-                    <Text style={[styles.statLineLabel, { color: themeColors.textMuted }]}>Leave Approvals Role</Text>
-                    <Text style={[styles.statLineValue, { color: '#2563EB', fontWeight: '700' }]}>Stage 1 Recommending Authority</Text>
-                  </View>
-                </View>
+                )}
               </View>
             )}
 
@@ -597,178 +581,65 @@ export default function ProfileScreen() {
             {activeFacultyTab === 'SCHEDULE' && (
               <View style={styles.sectionBlock}>
                 <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>
-                  Weekly Autonomous Day Order Schedule
+                  Weekly Day Order Schedule
                 </Text>
 
                 <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-                  {[
-                    { day: 'Day Order I', period: 'Period 1 (08:15 - 09:15)', code: '23CS504', name: 'Cloud Infrastructure', room: 'IT-LH-301' },
-                    { day: 'Day Order II', period: 'Period 3 (10:45 - 11:45)', code: '23IT502', name: 'Applied Cryptography', room: 'IT-LH-301' },
-                    { day: 'Day Order III', period: 'Period 2 (09:15 - 10:15)', code: '23CS504', name: 'Cloud Infrastructure', room: 'IT-LH-301' },
-                    { day: 'Day Order IV', period: 'Period 4 (11:45 - 12:45)', code: '23IT502', name: 'Applied Cryptography', room: 'IT-LH-301' },
-                    { day: 'Day Order V', period: 'Period 1 (08:15 - 09:15)', code: '23CS504', name: 'Cloud Infrastructure', room: 'IT-LH-301' },
-                  ].map((s, idx) => (
-                    <View key={idx} style={[styles.scheduleItem, { borderBottomColor: themeColors.borderLight }]}>
-                      <View style={styles.scheduleLeft}>
-                        <Text style={[styles.scheduleDay, { color: themeColors.primary }]}>{s.day}</Text>
-                        <Text style={[styles.scheduleTime, { color: themeColors.textMuted }]}>{s.period}</Text>
-                      </View>
-                      <View style={styles.scheduleRight}>
-                        <Text style={[styles.scheduleCourse, { color: themeColors.textPrimary }]}>{s.code} • {s.name}</Text>
-                        <Text style={[styles.scheduleRoom, { color: themeColors.textSecondary }]}>Hall: {s.room}</Text>
-                      </View>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            )}
-
-            {/* Tab 4: Research, Publications & Patents */}
-            {activeFacultyTab === 'RESEARCH' && (
-              <View style={styles.sectionBlock}>
-                <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>
-                  Research Publications & Patents
-                </Text>
-
-                <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-                  <Text style={[styles.pubBadge, { color: '#2563EB', backgroundColor: 'rgba(37, 99, 235, 0.12)' }]}>
-                    Journal Publication (Scopus / SCI)
-                  </Text>
-                  <Text style={[styles.pubTitle, { color: themeColors.textPrimary }]}>
-                    "Scalable Fault-Tolerant Scheduling for Distributed Multi-Cloud Environments"
-                  </Text>
-                  <Text style={[styles.pubMeta, { color: themeColors.textMuted }]}>
-                    IEEE Transactions on Cloud Computing, Vol. 13, Issue 2, pp. 412–425, 2025.
-                  </Text>
-                </View>
-
-                <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, marginTop: 12 }]}>
-                  <Text style={[styles.pubBadge, { color: '#7C3AED', backgroundColor: 'rgba(124, 58, 237, 0.12)' }]}>
-                    Journal Publication (Elsevier)
-                  </Text>
-                  <Text style={[styles.pubTitle, { color: themeColors.textPrimary }]}>
-                    "Zero-Knowledge Authentication for Edge IoT Architectures"
-                  </Text>
-                  <Text style={[styles.pubMeta, { color: themeColors.textMuted }]}>
-                    Elsevier Journal of Information Security & Applications, 2024.
-                  </Text>
-                </View>
-
-                <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, marginTop: 12 }]}>
-                  <Text style={[styles.pubBadge, { color: '#D97706', backgroundColor: 'rgba(217, 119, 6, 0.12)' }]}>
-                    Published Patent
-                  </Text>
-                  <Text style={[styles.pubTitle, { color: themeColors.textPrimary }]}>
-                    "Adaptive Energy-Efficient Load Balancer for Autonomous Data Centers"
-                  </Text>
-                  <Text style={[styles.pubMeta, { color: themeColors.textMuted }]}>
-                    Indian Patent Office • App No. 202541012345 • Published Nov 2025.
-                  </Text>
-                </View>
-              </View>
-            )}
-
-            {/* Tab 5: Academic Qualifications & Certifications */}
-            {activeFacultyTab === 'QUAL' && (
-              <View style={styles.sectionBlock}>
-                <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>
-                  Academic Qualifications & Certifications
-                </Text>
-
-                <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-                  <View style={styles.qualItem}>
-                    <Text style={[styles.qualDegree, { color: themeColors.textPrimary }]}>Ph.D in Information & Communication</Text>
-                    <Text style={[styles.qualInst, { color: themeColors.primary }]}>Anna University, Chennai (Pursuing)</Text>
-                    <Text style={[styles.qualDetails, { color: themeColors.textMuted }]}>Specialization: Distributed Cloud Security & Cryptography</Text>
-                  </View>
-
-                  <View style={[styles.qualDivider, { backgroundColor: themeColors.borderLight }]} />
-
-                  <View style={styles.qualItem}>
-                    <Text style={[styles.qualDegree, { color: themeColors.textPrimary }]}>M.E. in Software Engineering</Text>
-                    <Text style={[styles.qualInst, { color: themeColors.primary }]}>Anna University Regional Campus, Coimbatore</Text>
-                    <Text style={[styles.qualDetails, { color: themeColors.textMuted }]}>First Class with Distinction • Department Gold Medalist</Text>
-                  </View>
-
-                  <View style={[styles.qualDivider, { backgroundColor: themeColors.borderLight }]} />
-
-                  <View style={styles.qualItem}>
-                    <Text style={[styles.qualDegree, { color: themeColors.textPrimary }]}>B.E. in Computer Science & Engineering</Text>
-                    <Text style={[styles.qualInst, { color: themeColors.primary }]}>Anna University Affiliated Institution</Text>
-                    <Text style={[styles.qualDetails, { color: themeColors.textMuted }]}>First Class with Distinction (CGPA: 8.85)</Text>
-                  </View>
-
-                  <View style={[styles.qualDivider, { backgroundColor: themeColors.borderLight }]} />
-
-                  <View style={styles.qualItem}>
-                    <Text style={[styles.qualDegree, { color: themeColors.textPrimary }]}>Professional Certifications</Text>
-                    <Text style={[styles.qualDetails, { color: themeColors.textSecondary, marginTop: 4 }]}>
-                      • AWS Certified Solutions Architect - Associate{'\n'}
-                      • Cloud Security Alliance CCSK v4{'\n'}
-                      • NPTEL Elite+Silver in Cryptography & Network Security
+                  {(teacherDossier?.timetable || []).length === 0 ? (
+                    <Text style={[styles.courseMeta, { color: themeColors.textMuted }]}>
+                      No weekly timetable entries assigned in database.
                     </Text>
-                  </View>
-                </View>
-              </View>
-            )}
-
-            {/* Tab 6: Institutional & Department Roles */}
-            {activeFacultyTab === 'ROLES' && (
-              <View style={styles.sectionBlock}>
-                <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>
-                  Institutional & Department Roles
-                </Text>
-
-                <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-                  {[
-                    { role: 'NBA Criteria 3 Coordinator', desc: 'Course Outcomes, Program Outcomes & Attainment Calculation for IT Department' },
-                    { role: 'Board of Studies (BoS) Member', desc: 'Curriculum & syllabus framing for Autonomous Regulations 2026' },
-                    { role: 'Technical Symposium Coordinator', desc: 'Staff in-charge for KRISHNECS 2026 National Level Hackathon' },
-                    { role: 'Semester Examination Valuation Board', desc: 'Chief Examiner for Autonomous Cryptography & Cloud Paper Valuation' },
-                  ].map((r, idx) => (
-                    <View key={idx} style={[styles.roleRow, { borderBottomColor: themeColors.borderLight }]}>
-                      <View style={[styles.roleBullet, { backgroundColor: themeColors.primary }]} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.roleTitle, { color: themeColors.textPrimary }]}>{r.role}</Text>
-                        <Text style={[styles.roleDesc, { color: themeColors.textMuted }]}>{r.desc}</Text>
+                  ) : (
+                    teacherDossier.timetable.map((s: any, idx: number) => (
+                      <View key={idx} style={[styles.scheduleItem, { borderBottomColor: themeColors.borderLight }]}>
+                        <View style={styles.scheduleLeft}>
+                          <Text style={[styles.scheduleDay, { color: themeColors.primary }]}>Day Order {s.day_order}</Text>
+                          <Text style={[styles.scheduleTime, { color: themeColors.textMuted }]}>Period {s.period_number}</Text>
+                        </View>
+                        <View style={styles.scheduleRight}>
+                          <Text style={[styles.scheduleCourse, { color: themeColors.textPrimary }]}>{s.subject_code} • {s.subject_name}</Text>
+                          <Text style={[styles.scheduleRoom, { color: themeColors.textSecondary }]}>
+                            {s.section_name}{s.room_name ? ` • ${s.room_name}` : ''}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
-                  ))}
+                    ))
+                  )}
                 </View>
               </View>
             )}
 
-            {/* Tab 7: Cabin, Office Hours & Contact */}
+            {/* Tab 4: Contact & Department Information */}
             {activeFacultyTab === 'CONTACT' && (
               <View style={styles.sectionBlock}>
                 <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>
-                  Cabin Location & Contact Information
+                  Department & Contact Information
                 </Text>
 
                 <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
                   <DetailRow
-                    icon={<MapPinIcon size={18} color="#EA580C" />}
-                    iconBgColor="rgba(234, 88, 12, 0.12)"
-                    label="Cabin Location"
-                    value={facultyRoom}
-                  />
-                  <DetailRow
-                    icon={<ClockIcon size={18} color="#0284C7" />}
-                    iconBgColor="rgba(2, 132, 199, 0.12)"
-                    label="Office Hours"
-                    value="Mon - Fri: 03:45 PM - 04:45 PM"
-                  />
-                  <DetailRow
-                    icon={<MailIcon size={18} color="#2563EB" />}
+                    icon={<BadgeIcon size={18} color="#2563EB" />}
                     iconBgColor="rgba(37, 99, 235, 0.12)"
+                    label="Employee ID"
+                    value={facultyEmployeeId}
+                  />
+                  <DetailRow
+                    icon={<BriefcaseIcon size={18} color="#7C3AED" />}
+                    iconBgColor="rgba(124, 58, 237, 0.12)"
+                    label="Department"
+                    value={facultyDept}
+                  />
+                  <DetailRow
+                    icon={<MailIcon size={18} color="#0284C7" />}
+                    iconBgColor="rgba(2, 132, 199, 0.12)"
                     label="Official Email"
                     value={facultyEmail}
                   />
                   <DetailRow
                     icon={<PhoneIcon size={18} color="#16A34A" />}
                     iconBgColor="rgba(22, 163, 74, 0.12)"
-                    label="Intercom & Phone"
-                    value={`${facultyIntercom} • ${facultyPhone}`}
+                    label="Phone"
+                    value={facultyPhone}
                     isLast
                   />
                 </View>

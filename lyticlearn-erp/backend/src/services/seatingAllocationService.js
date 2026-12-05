@@ -394,6 +394,9 @@ async function getStudentHallTicketData({ db, studentId, examId = null }) {
     WHERE e.id = $1
   `, [activeExamId]);
   const exam = examRes.rows[0];
+  if (!exam) {
+    throw new Error('Exam not found.');
+  }
 
   // Registered Exam Papers & Allocated Seats
   const papersRes = await db.query(`
@@ -421,43 +424,14 @@ async function getStudentHallTicketData({ db, studentId, examId = null }) {
     ORDER BY es.exam_date ASC, sub.subject_code ASC
   `, [student.id, activeExamId]);
 
-  let papers = papersRes.rows;
+  const papers = papersRes.rows;
   if (!student.register_no && student.admission_number) {
     student.register_no = student.admission_number;
   }
 
-  // If no registered exam papers in exam_registrations, load default semester papers
-  if (papers.length === 0) {
-    const subRes = await db.query("SELECT sub.id AS subject_id, sub.subject_code, sub.subject_name FROM subjects sub ORDER BY sub.subject_code ASC LIMIT 6");
-    const baseDates = ['2026-11-23', '2026-11-25', '2026-11-27', '2026-11-30', '2026-12-02', '2026-12-04'];
-    const rollNum = parseInt(String(student.roll_number || '1').replace(/[^0-9]/g, '') || '1', 10);
-    const hallNum = (rollNum % 2 === 0) ? 'IT-LH-02' : 'IT-LH-01';
-    const deskCode = 'DESK-' + String(rollNum).padStart(2, '0');
-
-    papers = subRes.rows.map((s, idx) => ({
-      subject_id: s.subject_id,
-      subject_code: s.subject_code,
-      subject_name: s.subject_name,
-      exam_date: baseDates[idx % baseDates.length],
-      session: idx % 2 === 0 ? 'FN' : 'AN',
-      hall_id: hallNum,
-      hall_name: hallNum === 'IT-LH-02' ? 'IT Lecture Hall 2' : 'IT Lecture Hall 1',
-      block: 'IT Block',
-      floor: '1st Floor',
-      seat_code: deskCode,
-      row_no: Math.ceil(rollNum / 6),
-      seat_no: (rollNum % 6) || 6,
-      allocation_status: 'ALLOCATED',
-    }));
-  }
-
   return {
     student,
-    exam: exam || {
-      id: activeExamId,
-      exam_name: 'Autonomous End Semester Examinations (Fall 2026)',
-      semester: 5,
-    },
+    exam,
     papers,
   };
 }
@@ -792,8 +766,8 @@ function streamExamTimetablePDF({ res, ticketData }) {
 
   drawInfo('Register No:', student.register_no || student.admission_number, 55, y + 10);
   drawInfo('Candidate:', (student.full_name || '').toUpperCase(), 55, y + 30);
-  drawInfo('Department:', student.department_name || 'Information Technology', 280, y + 10);
-  drawInfo('Class / Section:', `${student.class_name || 'III Year'} - ${student.section_name || 'Section E'}`, 280, y + 30);
+  drawInfo('Department:', student.department_name || '—', 280, y + 10);
+  drawInfo('Class / Section:', [student.class_name, student.section_name].filter(Boolean).join(' - ') || '—', 280, y + 30);
 
   y += 70;
 

@@ -25,41 +25,9 @@ export default function Notifications() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('CIRCULARS'); // 'CIRCULARS' | 'SMS_DISPATCHES'
 
-  // Circulars state
-  const [notifications, setNotifications] = useState([
-    {
-      id: '1',
-      title: 'End Semester Exam Schedule Released',
-      body: 'Autonomous End Semester Examinations for III Year IT (Section E) will commence from Nov 10, 2026. Hall tickets available for download.',
-      created_at: '2026-10-24T09:00:00.000Z',
-      read: false,
-      priority: 'HIGH'
-    },
-    {
-      id: '2',
-      title: 'Department Faculty Meeting',
-      body: 'Review of continuous internal assessment marks and laboratory record submissions scheduled for Friday at 3:30 PM in Seminar Hall.',
-      created_at: '2026-10-22T14:30:00.000Z',
-      read: true,
-      priority: 'MEDIUM'
-    },
-    {
-      id: '3',
-      title: 'Tuition & Van Fee Reconciliation Complete',
-      body: '100% of tuition and transport fee invoices for Odd Semester 2026-27 have been verified and reconciled.',
-      created_at: '2026-10-20T11:15:00.000Z',
-      read: true,
-      priority: 'NORMAL'
-    },
-    {
-      id: '4',
-      title: 'Hackathon Registration Open: KRISHNECS 2026',
-      body: 'Students of Information Technology are invited to submit project prototypes for the National Level 24-hr Hackathon.',
-      created_at: '2026-10-18T16:00:00.000Z',
-      read: true,
-      priority: 'NORMAL'
-    }
-  ]);
+  // Circulars & Notifications state fetched strictly from DB
+  const [notifications, setNotifications] = useState([]);
+  const [notifLoading, setNotifLoading] = useState(true);
 
   // SMS Dispatches State
   const [dispatches, setDispatches] = useState([]);
@@ -68,10 +36,49 @@ export default function Notifications() {
   const [expandedId, setExpandedId] = useState(null);
 
   useEffect(() => {
+    loadNotifications();
+  }, []);
+
+  useEffect(() => {
     if (activeTab === 'SMS_DISPATCHES') {
       loadSmsDispatches();
     }
   }, [activeTab]);
+
+  async function loadNotifications() {
+    try {
+      setNotifLoading(true);
+      const [nRes, aRes] = await Promise.all([
+        api.announcements.getNotifications().catch(() => ({ notifications: [] })),
+        api.announcements.getAll().catch(() => ({ announcements: [] })),
+      ]);
+
+      const dbNotifs = (nRes.notifications || []).map((n) => ({
+        id: n.id,
+        title: n.title || 'System Notification',
+        body: n.message || n.body || '',
+        created_at: n.created_at,
+        read: Boolean(n.is_read),
+        source: 'notification',
+      }));
+
+      const dbAnns = (aRes.announcements || []).map((a) => ({
+        id: `ann-${a.id}`,
+        title: a.title,
+        body: a.message,
+        created_at: a.published_at || a.created_at,
+        read: true,
+        source: 'announcement',
+      }));
+
+      setNotifications([...dbNotifs, ...dbAnns]);
+    } catch (err) {
+      console.error('Failed to load notifications:', err);
+      setNotifications([]);
+    } finally {
+      setNotifLoading(false);
+    }
+  }
 
   async function loadSmsDispatches() {
     try {
@@ -87,7 +94,9 @@ export default function Notifications() {
     }
   }
 
-  const markAllRead = () => {
+  const markAllRead = async () => {
+    const unread = notifications.filter((n) => !n.read && n.source === 'notification');
+    await Promise.all(unread.map((n) => api.announcements.markNotificationRead(n.id).catch(() => null)));
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
@@ -186,7 +195,15 @@ export default function Notifications() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {notifications.map((n) => (
+            {notifLoading ? (
+              <div style={{ padding: '40px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
+                Loading notifications from database...
+              </div>
+            ) : notifications.length === 0 ? (
+              <div style={{ padding: '40px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
+                No notifications or department circulars found in database.
+              </div>
+            ) : notifications.map((n) => (
               <div
                 key={n.id}
                 style={{

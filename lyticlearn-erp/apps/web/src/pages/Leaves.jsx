@@ -188,7 +188,7 @@ export default function Leaves() {
         <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '12px' }}>
           <AlertCircle size={20} color="var(--text-muted)" />
           <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-            <strong>Tutor-Managed Workflow:</strong> Leave and On-Duty (OD) applications are reviewed and sanctioned by the designated Section Tutor (<strong>Ms. B Narmatha for Section E</strong>) and the Head of Department (<strong>Dr. M. Sangeetha</strong>). You have view-only access to leave statuses.
+            <strong>Tutor-Managed Workflow:</strong> Leave and On-Duty (OD) applications are reviewed and sanctioned by the designated Class Tutor and the Head of Department. You have view-only access to leave statuses.
           </div>
         </div>
       )}

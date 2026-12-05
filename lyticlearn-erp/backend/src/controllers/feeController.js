@@ -67,11 +67,29 @@ async function getInvoices(req, res, next) {
     const { studentId, status, search } = req.query;
 
     let targetStudentId = studentId;
+    let parentStudentIds = null;
     if (req.user.role === 'STUDENT') {
       targetStudentId = req.user.studentId;
       if (!targetStudentId) {
         const sRes = await req.db.query('SELECT id FROM students WHERE user_id = $1 LIMIT 1', [req.user.id]);
         targetStudentId = sRes.rows[0]?.id;
+      }
+    } else if (req.user.role === 'PARENT') {
+      let pId = req.user.parentId;
+      if (!pId) {
+        const pRes = await req.db.query('SELECT id FROM parents WHERE user_id = $1 LIMIT 1', [req.user.id]);
+        pId = pRes.rows[0]?.id;
+      }
+      if (!pId) {
+        return res.json({ success: true, invoices: [] });
+      }
+      const psRes = await req.db.query('SELECT student_id FROM parent_students WHERE parent_id = $1', [pId]);
+      parentStudentIds = psRes.rows.map(r => r.student_id);
+      if (parentStudentIds.length === 0) {
+        return res.json({ success: true, invoices: [] });
+      }
+      if (targetStudentId && !parentStudentIds.includes(targetStudentId)) {
+        return res.status(403).json({ success: false, message: 'Access denied to student invoice.' });
       }
     }
 
@@ -95,6 +113,10 @@ async function getInvoices(req, res, next) {
     if (targetStudentId) {
       query += ` AND si.student_id = $${pIdx}`;
       params.push(targetStudentId);
+      pIdx++;
+    } else if (parentStudentIds) {
+      query += ` AND si.student_id = ANY($${pIdx})`;
+      params.push(parentStudentIds);
       pIdx++;
     }
 

@@ -78,15 +78,6 @@ async function getLeaveRequests(req, res, next) {
         query += ` AND se.section_id = $${pIdx}`;
         params.push(tutoredSectionId);
         pIdx++;
-      } else if ((req.user.fullName || '').toLowerCase().includes('narmatha')) {
-        isClassTutor = true;
-        const secE = await req.db.query("SELECT id FROM sections WHERE section_name LIKE '%E%' LIMIT 1");
-        if (secE.rows.length > 0) {
-          tutoredSectionId = secE.rows[0].id;
-          query += ` AND se.section_id = $${pIdx}`;
-          params.push(tutoredSectionId);
-          pIdx++;
-        }
       } else {
         return res.json({
           success: true,
@@ -212,8 +203,7 @@ async function reviewLeaveRequest(req, res, next) {
 
     // Role authorization check for TEACHER
     if (isTeacher) {
-      const isNarmatha = (req.user.fullName || '').toLowerCase().includes('narmatha');
-      if (!req.user.isClassTutor && !isNarmatha) {
+      if (!req.user.isClassTutor) {
         let teacherId = req.user.teacherId;
         if (!teacherId) {
           const tRes = await req.db.query('SELECT id FROM teachers WHERE user_id = $1', [req.user.id]);
@@ -250,18 +240,18 @@ async function reviewLeaveRequest(req, res, next) {
     if (isTeacher) {
       if (status === 'APPROVED' || status === 'FORWARDED_TO_HOD') {
         finalStatus = 'FORWARDED_TO_HOD';
-        reviewerNote = remarks || `Endorsed by Class Tutor (${req.user.fullName || 'Ms. B Narmatha'}) • Forwarded to HOD for sanction`;
+        reviewerNote = remarks || `Endorsed by Class Tutor (${req.user.fullName || 'Class Tutor'}) • Forwarded to HOD for sanction`;
       } else {
         finalStatus = 'REJECTED';
-        reviewerNote = remarks || `Rejected by Class Tutor (${req.user.fullName || 'Tutor'})`;
+        reviewerNote = remarks || `Rejected by Class Tutor (${req.user.fullName || 'Class Tutor'})`;
       }
     } else if (isHodOrAdmin) {
       if (status === 'APPROVED') {
         finalStatus = 'APPROVED';
-        reviewerNote = remarks || `Sanctioned by Head of Department (${req.user.fullName || 'Dr. M. Sangeetha'})`;
+        reviewerNote = remarks || `Sanctioned by ${req.user.fullName || 'Head of Department'}`;
       } else {
         finalStatus = 'REJECTED';
-        reviewerNote = remarks || `Rejected by Head of Department (${req.user.fullName || 'Dr. M. Sangeetha'})`;
+        reviewerNote = remarks || `Rejected by ${req.user.fullName || 'Head of Department'}`;
       }
     }
 

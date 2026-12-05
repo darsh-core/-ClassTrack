@@ -42,26 +42,42 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
     { label: 'Autonomous CIA Mark Matrix (20M Weightage)', shortLabel: 'CIA Matrix (20M)', value: 'CIA_MATRIX', maxMarks: 20, passMarks: 10 },
   ];
 
-  // Filter 2: Subject Options
-  const subjectOptions = [
-    { code: '23CS504', name: 'Cloud Infrastructure and Services Management', shortName: 'Cloud Infrastructure', label: '23CS504 • Cloud Infrastructure' },
-    { code: '23IT502', name: 'Applied Cryptography', shortName: 'Applied Cryptography', label: '23IT502 • Applied Cryptography' },
-    { code: '23ITC03', name: 'Distributed Computing', shortName: 'Distributed Computing', label: '23ITC03 • Distributed Computing' },
-    { code: '23CS502', name: 'Software Testing', shortName: 'Software Testing', label: '23CS502 • Software Testing' },
-    { code: '23IT505', name: 'Full Stack Development', shortName: 'Full Stack Dev', label: '23IT505 • Full Stack Dev' },
-  ];
-
-  // Filter 3: Class & Section Options
-  const sectionOptions = [
-    { id: '1f8361fc-ab2c-473d-92c4-451c8e26b8ea', label: 'III Year IT • Section E', shortLabel: 'III IT - Sec E', tutor: 'Ms. B Narmatha' },
-    { id: '731ca881-7aef-42ac-983c-0e34e59b27cd', label: 'III Year IT • Section G', shortLabel: 'III IT - Sec G', tutor: 'Mr Crown' },
-    { id: 'f94f44ff-50ce-4dbe-a3f3-bdcf2fc4402d', label: 'II Year IT • Section A', shortLabel: 'II IT - Sec A', tutor: 'Dr. G Edwin Prem Kumar' },
-  ];
-
-  // Active Filter Selections
+  // Active Filter Selections & DB Data
   const [selectedExamComponent, setSelectedExamComponent] = useState('CIA_1');
-  const [selectedSubject, setSelectedSubject] = useState('23CS504');
-  const [selectedSection, setSelectedSection] = useState('1f8361fc-ab2c-473d-92c4-451c8e26b8ea');
+  const [examsList, setExamsList] = useState<any[]>([]);
+  const [sectionsList, setSectionsList] = useState<any[]>([]);
+  const [examSubjects, setExamSubjects] = useState<any[]>([]);
+  const [selectedSection, setSelectedSection] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState('');
+
+  const sectionOptions = sectionsList.map((sec) => ({
+    id: sec.id,
+    label: `${sec.class_name || ''} • ${sec.section_name || ''}`,
+    shortLabel: `${sec.class_name || ''} - ${sec.section_name || ''}`,
+    tutor: sec.class_teacher_name || 'Not Assigned',
+  }));
+
+  // Build unique subjects from exam_subjects (filtered by section if applicable)
+  const subjectOptions = React.useMemo(() => {
+    const filtered = selectedSection
+      ? examSubjects.filter((es) => es.section_id === selectedSection)
+      : examSubjects;
+    const list = filtered.length > 0 ? filtered : examSubjects;
+    const seen = new Set<string>();
+    const opts: any[] = [];
+    for (const es of list) {
+      if (seen.has(es.subject_code)) continue;
+      seen.add(es.subject_code);
+      opts.push({
+        examSubjectId: es.id,
+        code: es.subject_code,
+        name: es.subject_name,
+        shortName: es.subject_name,
+        label: `${es.subject_code} • ${es.subject_name}`,
+      });
+    }
+    return opts;
+  }, [examSubjects, selectedSection]);
 
   // Dropdown Modal Visibility
   const [isExamModalOpen, setIsExamModalOpen] = useState(false);
@@ -83,63 +99,113 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
   const [successBanner, setSuccessBanner] = useState('');
 
   const currentExamObj = examComponentOptions.find((e) => e.value === selectedExamComponent) || examComponentOptions[0];
-  const currentSubjectObj = subjectOptions.find((s) => s.code === selectedSubject) || subjectOptions[0];
-  const currentSectionObj = sectionOptions.find((sec) => sec.id === selectedSection) || sectionOptions[0];
+  const currentSubjectObj = subjectOptions.find((s) => s.code === selectedSubject) || subjectOptions[0] || { examSubjectId: '', code: '—', name: 'No Subject Scheduled', shortName: '—', label: 'No Subject Scheduled' };
+  const currentSectionObj = sectionOptions.find((sec) => sec.id === selectedSection) || sectionOptions[0] || { id: '', label: 'Select Section', shortLabel: 'Section', tutor: '—' };
 
-  // Fallback Verified SKCT Students
-  const defaultStudents = [
-    { id: 's1', roll_number: '01', admission_number: '727824TUIT001', full_name: 'ABDUL SHIYAM A' },
-    { id: 's2', roll_number: '01', admission_number: '727824TUIT201', full_name: 'Advika Sree S' },
-    { id: 's3', roll_number: '02', admission_number: '727824TUIT002', full_name: 'Abhinav barath SS' },
-    { id: 's4', roll_number: '02', admission_number: '727824TUIT202', full_name: 'Vividhan L' },
-    { id: 's5', roll_number: '03', admission_number: '727824TUIT203', full_name: 'ABISHA CS' },
-    { id: 's6', roll_number: '03', admission_number: '727824TUIT003', full_name: 'ABISHA CS' },
-    { id: 's7', roll_number: '04', admission_number: '727824TUIT004', full_name: 'ABISHEK B' },
-    { id: 's8', roll_number: '04', admission_number: '727824TUIT204', full_name: 'Vaibhav B' },
-    { id: 's9', roll_number: '05', admission_number: '727824TUIT005', full_name: 'ABISHEK R' },
-    { id: 's10', roll_number: '05', admission_number: '727824TUIT205', full_name: 'Magilan H' },
-    { id: 's11', roll_number: '06', admission_number: '727824TUIT006', full_name: 'ADEEB AHAMED M' },
-    { id: 's12', roll_number: '06', admission_number: '727824TUIT206', full_name: 'Naren Adhitya S M' },
-    { id: 's13', roll_number: '07', admission_number: '727824TUIT007', full_name: 'ADHITYA N' },
-    { id: 's14', roll_number: '07', admission_number: '727824TUIT207', full_name: 'Priyadharshini M' },
-    { id: 's15', roll_number: '08', admission_number: '727824TUIT008', full_name: 'AJAY K' },
-    { id: 's16', roll_number: '08', admission_number: '727824TUIT208', full_name: 'SanthanaLakshmi D' },
-    { id: 's17', roll_number: '09', admission_number: '727824TUIT009', full_name: 'Alagumaris G' },
-    { id: 's18', roll_number: '09', admission_number: '727824TUIT209', full_name: 'Balachandaran S' },
-    { id: 's19', roll_number: '10', admission_number: '727824TUIT010', full_name: 'Amrisha J' },
-    { id: 's20', roll_number: '10', admission_number: '727824TUIT210', full_name: 'Senthil Kumar S' },
-  ];
+  // Load initial exams & sections from DB
+  useEffect(() => {
+    (async () => {
+      try {
+        const [secRes, exRes] = await Promise.all([
+          mobileApi.academics.getSections().catch(() => ({ sections: [] })),
+          mobileApi.examinations.getExams().catch(() => ({ exams: [] })),
+        ]);
+        const secs = secRes?.sections || [];
+        setSectionsList(secs);
+        if (secs.length > 0) {
+          const defSec = user?.teacher?.tutoredSectionId
+            ? secs.find((s: any) => s.id === user.teacher?.tutoredSectionId) || secs[0]
+            : secs[0];
+          setSelectedSection(defSec.id);
+        }
 
-  // Load Students and Existing Marks
+        const exs = exRes?.exams || [];
+        setExamsList(exs);
+        if (exs.length > 0) {
+          const esRes = await mobileApi.examinations.getExamSubjects(exs[0].id).catch(() => ({ examSubjects: [] }));
+          const esList = esRes?.examSubjects || [];
+          setExamSubjects(esList);
+          if (esList.length > 0) {
+            setSelectedSubject(esList[0].subject_code);
+          }
+        }
+      } catch (err) {
+        console.error('Error initializing examinations metadata:', err);
+      }
+    })();
+  }, []);
+
+  // Load Students and Existing DB Marks
   const loadMarksData = async () => {
+    if (!selectedSection) {
+      setStudents([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
-      const res = await mobileApi.students.getAll({ sectionId: selectedSection });
-      const studentList = res && res.students && res.students.length > 0 ? res.students : defaultStudents;
-      setStudents(studentList);
+      const matchedEs = examSubjects.find(
+        (es) => es.section_id === selectedSection && es.subject_code === selectedSubject
+      );
 
-      // Pre-fill realistic seeded marks for this combination
-      const initialMarks: Record<string, string> = {};
-      const initialRemarks: Record<string, string> = {};
-      const initialCiaGrid: Record<string, { cia1: string; cia2: string; model: string }> = {};
-
-      studentList.forEach((st: any, idx: number) => {
-        const base = 78 + ((idx * 17) % 19);
-        initialMarks[st.id] = String(Math.min(100, base));
-        initialRemarks[st.id] = base >= 85 ? 'Excellent' : 'Good Performance';
-
-        initialCiaGrid[st.id] = {
-          cia1: String(Math.min(100, base + (idx % 4))),
-          cia2: String(Math.min(100, base + 2 - (idx % 3))),
-          model: String(Math.min(100, base + 3)),
-        };
-      });
-
-      setMarksMap(initialMarks);
-      setRemarksMap(initialRemarks);
-      setCiaGridScores(initialCiaGrid);
+      if (matchedEs?.id) {
+        if (selectedExamComponent === 'CIA_MATRIX') {
+          const [c1, c2, mod] = await Promise.all([
+            mobileApi.examinations.getSubjectMarks(matchedEs.id, 'CIA_1').catch(() => ({ students: [] })),
+            mobileApi.examinations.getSubjectMarks(matchedEs.id, 'CIA_2').catch(() => ({ students: [] })),
+            mobileApi.examinations.getSubjectMarks(matchedEs.id, 'MODEL_EXAM').catch(() => ({ students: [] })),
+          ]);
+          const list = c1?.students || [];
+          setStudents(list.map((s: any) => ({
+            id: s.student_id || s.id,
+            roll_number: s.roll_number,
+            admission_number: s.admission_number,
+            full_name: s.full_name,
+          })));
+          const c2Map: Record<string, string> = {};
+          (c2?.students || []).forEach((s: any) => { c2Map[s.student_id] = s.marks_obtained !== null && s.marks_obtained !== undefined ? String(s.marks_obtained) : ''; });
+          const mMap: Record<string, string> = {};
+          (mod?.students || []).forEach((s: any) => { mMap[s.student_id] = s.marks_obtained !== null && s.marks_obtained !== undefined ? String(s.marks_obtained) : ''; });
+          const nextGrid: Record<string, { cia1: string; cia2: string; model: string }> = {};
+          list.forEach((s: any) => {
+            const sid = s.student_id || s.id;
+            nextGrid[sid] = {
+              cia1: s.marks_obtained !== null && s.marks_obtained !== undefined ? String(s.marks_obtained) : '',
+              cia2: c2Map[sid] ?? '',
+              model: mMap[sid] ?? '',
+            };
+          });
+          setCiaGridScores(nextGrid);
+        } else {
+          const mRes = await mobileApi.examinations.getSubjectMarks(matchedEs.id, selectedExamComponent);
+          const list = mRes?.students || [];
+          setStudents(list.map((s: any) => ({
+            id: s.student_id || s.id,
+            roll_number: s.roll_number,
+            admission_number: s.admission_number,
+            full_name: s.full_name,
+          })));
+          const initialMarks: Record<string, string> = {};
+          const initialRemarks: Record<string, string> = {};
+          list.forEach((s: any) => {
+            const sid = s.student_id || s.id;
+            initialMarks[sid] = s.marks_obtained !== null && s.marks_obtained !== undefined ? String(s.marks_obtained) : '';
+            initialRemarks[sid] = s.remarks || '';
+          });
+          setMarksMap(initialMarks);
+          setRemarksMap(initialRemarks);
+        }
+      } else {
+        const res = await mobileApi.students.getAll({ sectionId: selectedSection });
+        const studentList = res?.students || [];
+        setStudents(studentList);
+        setMarksMap({});
+        setRemarksMap({});
+        setCiaGridScores({});
+      }
     } catch (err) {
       console.error('Error loading marks:', err);
+      setStudents([]);
     } finally {
       setLoading(false);
     }
@@ -147,7 +213,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
 
   useEffect(() => {
     loadMarksData();
-  }, [selectedSection, selectedSubject, selectedExamComponent]);
+  }, [selectedSection, selectedSubject, selectedExamComponent, examSubjects]);
 
   // Compute Grade and Color for given score
   const resolveGrade = (scoreNum: number, max: number) => {
@@ -181,27 +247,60 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
 
   // Save All Marks Handler
   const handleSaveAllMarks = async () => {
+    const matchedEs = examSubjects.find(
+      (es) => es.section_id === selectedSection && es.subject_code === selectedSubject
+    );
+    if (!matchedEs?.id) {
+      Alert.alert('Not Configured', 'This subject has not been scheduled under an examination in the database yet.');
+      return;
+    }
+
     try {
       setSaving(true);
-      // Attempt backend API call if endpoint available
-      try {
-        await (mobileApi as any).examinations?.saveMarks({
-          sectionId: selectedSection,
-          subjectCode: selectedSubject,
+      if (selectedExamComponent === 'CIA_MATRIX') {
+        const saveBatch = async (comp: string, getter: (g: { cia1: string; cia2: string; model: string }) => string) => {
+          const payloadMarks = students
+            .map((st) => {
+              const raw = getter(ciaGridScores[st.id] || { cia1: '', cia2: '', model: '' });
+              if (raw === '' || isNaN(Number(raw))) return null;
+              return { studentId: st.id, marksObtained: Number(raw) };
+            })
+            .filter(Boolean);
+          if (payloadMarks.length > 0) {
+            await mobileApi.examinations.recordMarks(matchedEs.id, { component: comp, marks: payloadMarks });
+          }
+        };
+        await Promise.all([
+          saveBatch('CIA_1', (g) => g.cia1),
+          saveBatch('CIA_2', (g) => g.cia2),
+          saveBatch('MODEL_EXAM', (g) => g.model),
+        ]);
+      } else {
+        const payloadMarks = students
+          .map((st) => {
+            const raw = marksMap[st.id];
+            if (raw === undefined || raw === '' || isNaN(Number(raw))) return null;
+            return { studentId: st.id, marksObtained: Number(raw), remarks: remarksMap[st.id] || null };
+          })
+          .filter(Boolean);
+
+        if (payloadMarks.length === 0) {
+          Alert.alert('No Marks Entered', 'Enter at least one student mark before saving.');
+          return;
+        }
+
+        const res = await mobileApi.examinations.recordMarks(matchedEs.id, {
           component: selectedExamComponent,
-          marks: marksMap,
-          ciaGrid: ciaGridScores,
+          marks: payloadMarks,
         });
-      } catch (e) {
-        // Fallback local persistence
+        if (!res?.success) {
+          Alert.alert('Save Error', res?.message || 'Failed to save marks.');
+          return;
+        }
       }
 
-      setSuccessBanner(`Marks saved successfully for ${currentSubjectObj.code} (${currentExamObj.shortLabel})!`);
-      Alert.alert(
-        'Marks Recorded Successfully',
-        `Evaluated marks for ${students.length} students have been locked and synchronized with SKCT Autonomous Academic ERP.`,
-        [{ text: 'OK' }]
-      );
+      setSuccessBanner(`Marks saved to database for ${currentSubjectObj.code} (${currentExamObj.shortLabel}).`);
+      Alert.alert('Marks Recorded', `Marks saved for ${currentSubjectObj.code}.`);
       setTimeout(() => setSuccessBanner(''), 4500);
     } catch (err: any) {
       Alert.alert('Save Error', err.message || 'Failed to save examination marks.');
@@ -233,7 +332,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
           'Result',
         ];
         const rows = students.map((s) => {
-          const grid = ciaGridScores[s.id] || { cia1: '85', cia2: '88', model: '86' };
+          const grid = ciaGridScores[s.id] || { cia1: '', cia2: '', model: '' };
           const comp = computeInternal20(grid);
           return [
             s.roll_number || '',
@@ -293,9 +392,9 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
           const parts = line.split(/[\t,]+/).map((p) => p.trim());
           const stId = students[idx].id;
           updatedGrid[stId] = {
-            cia1: parts[0] || updatedGrid[stId]?.cia1 || '85',
-            cia2: parts[1] || updatedGrid[stId]?.cia2 || '88',
-            model: parts[2] || updatedGrid[stId]?.model || '86',
+            cia1: parts[0] ?? updatedGrid[stId]?.cia1 ?? '',
+            cia2: parts[1] ?? updatedGrid[stId]?.cia2 ?? '',
+            model: parts[2] ?? updatedGrid[stId]?.model ?? '',
           };
         }
       });
@@ -504,7 +603,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
             {students.map((st, index) => {
               if (isMatrixView) {
                 // CIA Matrix View: 3 inputs (CIA-1, CIA-2, Model)
-                const grid = ciaGridScores[st.id] || { cia1: '85', cia2: '88', model: '86' };
+                const grid = ciaGridScores[st.id] || { cia1: '', cia2: '', model: '' };
                 const comp = computeInternal20(grid);
 
                 return (

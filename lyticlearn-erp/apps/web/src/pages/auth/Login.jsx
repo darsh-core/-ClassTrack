@@ -7,9 +7,9 @@ import skctLogo from '../../assets/skct_logo.jpeg';
 import skctCampusBg from '../../assets/SKCT-College-background.webp';
 
 export default function Login() {
-  const [email, setEmail] = useState('727824tuit001@skct.edu.in');
-  const [password, setPassword] = useState('Admin@Lytic2026!');
-  const [instituteCode, setInstituteCode] = useState('SKCT26');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [instituteCode, setInstituteCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searchParams] = useSearchParams();
@@ -18,13 +18,6 @@ export default function Login() {
   const navigate = useNavigate();
 
   const isExpired = searchParams.get('expired') === 'true';
-
-  const setPreset = (code, em) => {
-    setInstituteCode(code);
-    setEmail(em);
-    setPassword('Admin@Lytic2026!');
-    setError('');
-  };
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -106,119 +99,6 @@ export default function Login() {
         )}
 
         <ErrorMessage message={error} />
-
-        {/* Quick Demo Role Selector */}
-        <div style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8, textAlign: 'center', textShadow: '0 1px 1px rgba(255, 255, 255, 0.9)' }}>
-            Quick Demo Logins (SKCT Autonomous)
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
-            <button
-              type="button"
-              onClick={() => setPreset('SKCT26', 'narmadha@skct.edu.in')}
-              style={{
-                padding: '9px 10px',
-                borderRadius: 16,
-                border: email.includes('narmadha') ? '1.5px solid rgba(37, 99, 235, 0.90)' : '1.5px solid rgba(255, 255, 255, 0.88)',
-                background: email.includes('narmadha')
-                  ? 'linear-gradient(135deg, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0.14) 100%)'
-                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.22) 100%)',
-                backdropFilter: 'blur(16px) saturate(190%)',
-                WebkitBackdropFilter: 'blur(16px) saturate(190%)',
-                color: email.includes('narmadha') ? '#1D4ED8' : '#0F172A',
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: 'pointer',
-                textAlign: 'center',
-                transition: 'all 0.18s ease',
-                textShadow: '0 1px 1px rgba(255, 255, 255, 0.9)',
-                boxShadow: email.includes('narmadha')
-                  ? '0 6px 16px rgba(37, 99, 235, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(37, 99, 235, 0.3)'
-                  : '0 3px 8px rgba(0, 0, 0, 0.04), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(255, 255, 255, 0.35)',
-              }}
-            >
-              👩‍🏫 Class Tutor (Narmatha)
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreset('SKCT26', 'edwinpremkumar.it@skct.edu.in')}
-              style={{
-                padding: '9px 10px',
-                borderRadius: 16,
-                border: email.includes('edwin') ? '1.5px solid rgba(37, 99, 235, 0.90)' : '1.5px solid rgba(255, 255, 255, 0.88)',
-                background: email.includes('edwin')
-                  ? 'linear-gradient(135deg, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0.14) 100%)'
-                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.22) 100%)',
-                backdropFilter: 'blur(16px) saturate(190%)',
-                WebkitBackdropFilter: 'blur(16px) saturate(190%)',
-                color: email.includes('edwin') ? '#1D4ED8' : '#0F172A',
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: 'pointer',
-                textAlign: 'center',
-                transition: 'all 0.18s ease',
-                textShadow: '0 1px 1px rgba(255, 255, 255, 0.9)',
-                boxShadow: email.includes('edwin')
-                  ? '0 6px 16px rgba(37, 99, 235, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(37, 99, 235, 0.3)'
-                  : '0 3px 8px rgba(0, 0, 0, 0.04), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(255, 255, 255, 0.35)',
-              }}
-            >
-              👨‍🏫 Subject Faculty (Edwin)
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreset('SKCT26', 'sangeetha.it@skct.edu.in')}
-              style={{
-                padding: '9px 10px',
-                borderRadius: 16,
-                border: email.includes('sangeetha') ? '1.5px solid rgba(37, 99, 235, 0.90)' : '1.5px solid rgba(255, 255, 255, 0.88)',
-                background: email.includes('sangeetha')
-                  ? 'linear-gradient(135deg, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0.14) 100%)'
-                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.22) 100%)',
-                backdropFilter: 'blur(16px) saturate(190%)',
-                WebkitBackdropFilter: 'blur(16px) saturate(190%)',
-                color: email.includes('sangeetha') ? '#1D4ED8' : '#0F172A',
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: 'pointer',
-                textAlign: 'center',
-                transition: 'all 0.18s ease',
-                textShadow: '0 1px 1px rgba(255, 255, 255, 0.9)',
-                boxShadow: email.includes('sangeetha')
-                  ? '0 6px 16px rgba(37, 99, 235, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(37, 99, 235, 0.3)'
-                  : '0 3px 8px rgba(0, 0, 0, 0.04), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(255, 255, 255, 0.35)',
-              }}
-            >
-              🏛️ HOD (Dr. M Sangeetha)
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreset('SKCT26', '727824tuit001@skct.edu.in')}
-              style={{
-                padding: '9px 10px',
-                borderRadius: 16,
-                border: email.includes('727824tuit001') ? '1.5px solid rgba(37, 99, 235, 0.90)' : '1.5px solid rgba(255, 255, 255, 0.88)',
-                background: email.includes('727824tuit001')
-                  ? 'linear-gradient(135deg, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0.14) 100%)'
-                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.22) 100%)',
-                backdropFilter: 'blur(16px) saturate(190%)',
-                WebkitBackdropFilter: 'blur(16px) saturate(190%)',
-                color: email.includes('727824tuit001') ? '#1D4ED8' : '#0F172A',
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: 'pointer',
-                textAlign: 'center',
-                transition: 'all 0.18s ease',
-                textShadow: '0 1px 1px rgba(255, 255, 255, 0.9)',
-                boxShadow: email.includes('727824tuit001')
-                  ? '0 6px 16px rgba(37, 99, 235, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(37, 99, 235, 0.3)'
-                  : '0 3px 8px rgba(0, 0, 0, 0.04), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(255, 255, 255, 0.35)',
-              }}
-            >
-              🎓 Student (727824TUIT001)
-            </button>
-          </div>
-        </div>
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">

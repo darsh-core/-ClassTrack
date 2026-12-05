@@ -332,7 +332,7 @@ async function getMyAttendance(req, res, next) {
     const present = parseInt(stats.present_count, 10) || 0;
     const absent = parseInt(stats.absent_count, 10) || 0;
     const late = parseInt(stats.late_count, 10) || 0;
-    const percentage = totalSessions > 0 ? Number(((present / totalSessions) * 100).toFixed(1)) : 100.0;
+    const percentage = totalSessions > 0 ? Number(((present / totalSessions) * 100).toFixed(1)) : 0.0;
 
     // 2. Subject-wise breakdown for Section E
     const subjectRes = await req.db.query(`
@@ -355,7 +355,7 @@ async function getMyAttendance(req, res, next) {
     const subjectWise = subjectRes.rows.map(sub => {
       const conducted = parseInt(sub.total_conducted, 10) || 0;
       const att = parseInt(sub.attended, 10) || 0;
-      const pct = conducted > 0 ? Number(((att / conducted) * 100).toFixed(1)) : 100.0;
+      const pct = conducted > 0 ? Number(((att / conducted) * 100).toFixed(1)) : 0.0;
       return {
         ...sub,
         total_conducted: conducted,
@@ -766,7 +766,7 @@ async function exportAttendanceCSV(req, res, next) {
                st.admission_number, st.full_name, COALESCE(se.roll_number, '01') as roll_number,
                c.class_name, sec.section_name,
                ar.status, ar.remarks,
-               COALESCE(st.emergency_contact, '8072654818') as parent_phone
+               st.emergency_contact as parent_phone
         FROM attendance_records ar
         JOIN attendance_sessions sess ON ar.session_id = sess.id
         JOIN students st ON ar.student_id = st.id
@@ -817,11 +817,11 @@ async function exportAttendanceCSV(req, res, next) {
           r.roll_number,
           r.admission_number,
           r.full_name,
-          r.class_name || 'III Year IT',
-          r.section_name || 'Section G',
+          r.class_name || '',
+          r.section_name || '',
           r.status,
-          r.remarks || 'Absent for session',
-          r.parent_phone,
+          r.remarks || '',
+          r.parent_phone || '',
         ];
         csvContent += toCsvRow(row) + '\r\n';
       });
@@ -834,7 +834,7 @@ async function exportAttendanceCSV(req, res, next) {
                COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) as present_count,
                COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) as absent_count,
                COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) as late_count,
-               COALESCE(st.emergency_contact, '8072654818') as parent_phone
+               st.emergency_contact as parent_phone
         FROM students st
         JOIN student_enrollments se ON st.id = se.student_id AND se.status = 'ACTIVE'
         JOIN sections sec ON se.section_id = sec.id
@@ -898,8 +898,8 @@ async function exportAttendanceCSV(req, res, next) {
           r.roll_number,
           r.admission_number,
           r.full_name,
-          r.class_name || 'III Year IT',
-          r.section_name || 'Section G',
+          r.class_name || '',
+          r.section_name || '',
           total,
           present,
           absent,
@@ -907,7 +907,7 @@ async function exportAttendanceCSV(req, res, next) {
           `-${deficit}%`,
           needed,
           reco,
-          r.parent_phone,
+          r.parent_phone || '',
         ];
         csvContent += toCsvRow(row) + '\r\n';
       });
@@ -921,7 +921,7 @@ async function exportAttendanceCSV(req, res, next) {
                COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) as present_count,
                COUNT(CASE WHEN ar.status = 'ABSENT' THEN 1 END) as absent_count,
                COUNT(CASE WHEN ar.status = 'LATE' THEN 1 END) as late_count,
-               COALESCE(st.emergency_contact, '8072654818') as parent_phone
+               st.emergency_contact as parent_phone
         FROM students st
         JOIN student_enrollments se ON st.id = se.student_id AND se.status = 'ACTIVE'
         JOIN sections sec ON se.section_id = sec.id
@@ -988,15 +988,15 @@ async function exportAttendanceCSV(req, res, next) {
           r.roll_number,
           r.admission_number,
           r.full_name,
-          r.class_name || 'III Year IT',
-          r.section_name || 'Section G',
+          r.class_name || '',
+          r.section_name || '',
           total,
           present,
           absent,
           late,
           total > 0 ? `${pctNum}%` : 'N/A',
           statusStr,
-          r.parent_phone,
+          r.parent_phone || '',
         ];
         csvContent += toCsvRow(row) + '\r\n';
       });

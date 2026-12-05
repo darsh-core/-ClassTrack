@@ -30,7 +30,6 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
   const isClassTutor = Boolean(
     user?.teacher?.isClassTutor ||
     (user as any)?.isClassTutor ||
-    (user?.fullName || '').includes('Narmatha') ||
     isHod
   );
 
@@ -68,79 +67,15 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
       if (res.success && Array.isArray(res.leaveRequests)) {
         setLeaves(res.leaveRequests);
       } else {
-        // Fallback realistic records for demonstration
-        setLeaves(getSampleLeaves());
+        setLeaves([]);
       }
     } catch (err) {
-      console.log('Using default leaves dataset:', err);
-      setLeaves(getSampleLeaves());
+      console.error('Failed to load leaves:', err);
+      setLeaves([]);
     } finally {
       setLoading(false);
     }
   };
-
-  const getSampleLeaves = () => [
-    {
-      id: 'leave-101',
-      student_name: 'Abdul Shiyam A',
-      admission_number: '727824TUIT001',
-      roll_number: '01',
-      section_name: 'Section E',
-      leave_type: 'OD',
-      event_name: 'Smart India Hackathon 2026 Grand Finale at IIT Madras',
-      start_date: '2026-11-20',
-      end_date: '2026-11-22',
-      reason: 'Representing SKCT in National Grand Finale round as team lead.',
-      status: 'FORWARDED_TO_HOD',
-      reviewer_remarks: 'Endorsed & Approved by Class Tutor (Ms. B Narmatha) • Forwarded to HOD for sanction',
-      created_at: '2026-11-19',
-    },
-    {
-      id: 'leave-102',
-      student_name: 'Advika Sree S',
-      admission_number: '727824TUIT201',
-      roll_number: '01',
-      section_name: 'Section E',
-      leave_type: 'LEAVE',
-      event_name: '',
-      start_date: '2026-11-24',
-      end_date: '2026-11-25',
-      reason: 'Suffering from high viral fever. Medical prescription attached.',
-      status: 'SUBMITTED',
-      reviewer_remarks: null,
-      created_at: '2026-11-23',
-    },
-    {
-      id: 'leave-103',
-      student_name: 'Abhinav barath SS',
-      admission_number: '727824TUIT002',
-      roll_number: '02',
-      section_name: 'Section E',
-      leave_type: 'OD',
-      event_name: 'Anna University Inter-Collegiate Basketball Tournament',
-      start_date: '2026-11-24',
-      end_date: '2026-11-25',
-      reason: 'Selected for college basketball team at Zone 9 competitions.',
-      status: 'SUBMITTED',
-      reviewer_remarks: null,
-      created_at: '2026-11-22',
-    },
-    {
-      id: 'leave-104',
-      student_name: 'Abisha CS',
-      admission_number: '727824TUIT203',
-      roll_number: '03',
-      section_name: 'Section E',
-      leave_type: 'OD',
-      event_name: 'Google Developer Group DevFest 2026 Coimbatore',
-      start_date: '2026-12-05',
-      end_date: '2026-12-05',
-      reason: 'Invited student speaker on WebAssembly and Modern React Performance.',
-      status: 'APPROVED',
-      reviewer_remarks: 'Sanctioned by Head of Department Dr. M. Sangeetha',
-      created_at: '2026-11-18',
-    },
-  ];
 
   // Submit Leave (Student)
   const handleStudentSubmit = async () => {
@@ -186,8 +121,8 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
     setReviewRemarks(
       action === 'APPROVE'
         ? isTeacher
-          ? `Endorsed & Approved by Class Tutor (${user?.fullName || 'Ms. B Narmatha'}) • Forwarded to HOD for sanction`
-          : `Sanctioned by Head of Department (${user?.fullName || 'Dr. M. Sangeetha'})`
+          ? `Endorsed & Approved by Class Tutor (${user?.fullName || 'Class Tutor'}) • Forwarded to HOD for sanction`
+          : `Sanctioned by ${user?.fullName || 'Head of Department'}`
         : `Rejected by ${isTeacher ? 'Class Tutor' : 'Head of Department'}`
     );
     setReviewModalOpen(true);
@@ -206,6 +141,10 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
           : 'REJECTED';
 
       const res = await mobileApi.leaves.review(selectedLeave.id, statusToSend, reviewRemarks);
+      if (!res?.success) {
+        Alert.alert('Error', res?.message || 'Failed to update leave request.');
+        return;
+      }
       setReviewModalOpen(false);
 
       const message =
@@ -214,38 +153,9 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
           : `Leave request for ${selectedLeave.student_name} ${statusToSend.toLowerCase()} successfully.`;
 
       Alert.alert('Status Updated', message);
-
-      // Local optimistic update
-      setLeaves((prev) =>
-        prev.map((item) =>
-          item.id === selectedLeave.id
-            ? { ...item, status: statusToSend, reviewer_remarks: reviewRemarks }
-            : item
-        )
-      );
+      await loadLeaves();
     } catch (err: any) {
-      // Local fallback for offline simulation
-      const statusToSend =
-        reviewAction === 'APPROVE'
-          ? isTeacher
-            ? 'FORWARDED_TO_HOD'
-            : 'APPROVED'
-          : 'REJECTED';
-
-      setReviewModalOpen(false);
-      setLeaves((prev) =>
-        prev.map((item) =>
-          item.id === selectedLeave.id
-            ? { ...item, status: statusToSend, reviewer_remarks: reviewRemarks }
-            : item
-        )
-      );
-
-      const message =
-        isTeacher && statusToSend === 'FORWARDED_TO_HOD'
-          ? `Leave application approved for ${selectedLeave.student_name} and forwarded to HOD for final sanction.`
-          : `Leave request updated successfully.`;
-      Alert.alert('Status Updated', message);
+      Alert.alert('Error', err.message || 'Failed to update leave status.');
     } finally {
       setReviewing(false);
     }
@@ -330,7 +240,7 @@ export default function LeaveScreen({ onBack }: LeaveScreenProps) {
         {isClassTutor && !isStudent && (
           <View style={styles.tutorNotice}>
             <Text style={styles.tutorNoticeText}>
-              ⭐ <Text style={{ fontWeight: '800' }}>Approval Workflow:</Text> When you approve a student's request, it will be automatically forwarded to the Head of Department (HOD Dr. M. Sangeetha) for official institutional sanctioning.
+              <Text style={{ fontWeight: '800' }}>Approval Workflow:</Text> When you endorse a student's request, it will be automatically forwarded to the Head of Department (HOD) for final sanctioning.
             </Text>
           </View>
         )}

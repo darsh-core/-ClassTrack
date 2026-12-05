@@ -226,9 +226,9 @@ function MainNavigator() {
         role={user?.role}
         userName={user?.fullName}
         instituteName={user?.institute?.name}
-        isClassTutor={Boolean(user?.teacher?.isClassTutor || (user as any)?.isClassTutor || (user?.fullName || '').includes('Narmatha'))}
-        studentName={user?.role === 'STUDENT' ? user?.fullName : 'Darshini B'}
-        studentClass={user?.role === 'STUDENT' ? 'Class 10 • Section A' : undefined}
+        isClassTutor={Boolean(user?.teacher?.isClassTutor || (user as any)?.isClassTutor)}
+        studentName={user?.fullName}
+        studentClass={user?.role === 'STUDENT' ? ([user?.student?.className, user?.student?.sectionName].filter(Boolean).join(' • ') || undefined) : undefined}
       />
     </SafeAreaView>
   );

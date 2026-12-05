@@ -227,37 +227,14 @@ export default function DashboardScreen({
   }
 
   const metrics = data?.metrics || {};
-  const student = data?.student || {
-    full_name: user?.fullName || 'ABDUL SHIYAM A',
-    admission_number: '727824TUIT001',
-    roll_number: '01',
-    class_name: 'III Year IT',
-    section_name: 'Section E',
-    academic_year: '2026-2027',
-    class_teacher: 'Ms. B Narmatha',
-  };
+  const student = data?.student || {};
 
   const now = new Date();
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const formattedDate = `${now.getDate()} ${months[now.getMonth()]}, ${now.getFullYear()}`;
 
-  // Subject attendance for student fallback
-  const subjectAttendance = data?.subjectAttendance || [
-    { subject_code: '23ITC03', subject_name: 'Distributed Systems', teacher_name: 'Dr. T Rajesh Kumar', total: 32, present: 30, percentage: 93.8 },
-    { subject_code: '23IT502', subject_name: 'Applied Cryptography', teacher_name: 'Ms. B Narmatha', total: 34, present: 31, percentage: 91.2 },
-    { subject_code: '23CS502', subject_name: 'Quality Assurance & Testing', teacher_name: 'Mr. Edwin', total: 32, present: 29, percentage: 90.6 },
-    { subject_code: '23CS504', subject_name: 'Cloud Infrastructure & DevOps', teacher_name: 'Dr. Priya', total: 33, present: 30, percentage: 90.9 },
-    { subject_code: '23IT505', subject_name: 'Mobile & Web Engineering', teacher_name: 'Ms. B Narmatha', total: 32, present: 29, percentage: 90.6 },
-  ];
-
-  // Today's schedule periods for student fallback
-  const studentPeriods = data?.todaySchedule?.periods || [
-    { period_number: 1, subject_code: '23ITC03', subject_name: 'Distributed Systems', room_number: 'LH-302', start_time: '08:45 AM', end_time: '09:40 AM', teacher_name: 'Dr. T Rajesh Kumar' },
-    { period_number: 2, subject_code: '23IT502', subject_name: 'Applied Cryptography', room_number: 'LH-302', start_time: '09:40 AM', end_time: '10:35 AM', teacher_name: 'Ms. B Narmatha' },
-    { period_number: 3, subject_code: '23CS502', subject_name: 'Quality Assurance & Testing', room_number: 'LH-302', start_time: '10:55 AM', end_time: '11:50 AM', teacher_name: 'Mr. Edwin' },
-    { period_number: 4, subject_code: '23CS504', subject_name: 'Cloud Infrastructure', room_number: 'Cloud Lab 2', start_time: '12:45 PM', end_time: '01:40 PM', teacher_name: 'Dr. Priya' },
-    { period_number: 5, subject_code: '23IT505', subject_name: 'Mobile App Development Lab', room_number: 'Software Lab 3', start_time: '01:40 PM', end_time: '03:30 PM', teacher_name: 'Ms. B Narmatha' },
-  ];
+  const subjectAttendance = metrics?.subjectAttendance || [];
+  const studentPeriods = data?.todaySchedule?.periods || [];
 
   return (
     <ScrollView
@@ -310,22 +287,22 @@ export default function DashboardScreen({
             <View style={styles.studentAvatarContainer}>
               <View style={styles.studentAvatarFallback}>
                 <Text style={styles.studentAvatarText}>
-                  {getInitials(user?.fullName || (isHod ? 'Dr. M Sangeetha' : isTeacher ? 'Ms. B Narmatha' : 'ABDUL SHIYAM A'))}
+                  {getInitials(user?.fullName || 'User')}
                 </Text>
               </View>
             </View>
             <View style={styles.welcomeTextGroup}>
               <Text style={styles.welcomeGreeting}>Welcome,</Text>
               <Text style={styles.studentName} numberOfLines={1}>
-                {user?.fullName || (isHod ? 'Dr. M Sangeetha' : isTeacher ? 'Ms. B Narmatha' : 'ABDUL SHIYAM A')}
+                {user?.fullName || 'User'}
               </Text>
               <Text style={styles.studentClassSec}>
                 {isHod
-                  ? 'Head of Department • Information Technology'
+                  ? `Head of Department${user?.teacher?.department ? ` • ${user.teacher.department}` : ''}`
                   : isTeacher
-                  ? 'Department of IT • Faculty Instructor'
+                  ? `Faculty Instructor${user?.teacher?.department ? ` • ${user.teacher.department}` : ''}`
                   : isStudent
-                  ? `${student.class_name || 'III Year IT'} • ${student.section_name || 'Section E'}`
+                  ? ([student.class_name, student.section_name].filter(Boolean).join(' • ') || 'Student')
                   : 'Institutional Administrator'}
               </Text>
             </View>
@@ -356,57 +333,55 @@ export default function DashboardScreen({
           {/* Top 4 KPI Cards */}
           <View style={styles.grid}>
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
-              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Department Students</Text>
-              <Text style={[styles.kpiValue, { color: colors.primary }]}>{metrics.totalStudents || 108}</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>108 Enrolled IT Candidates</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Students</Text>
+              <Text style={[styles.kpiValue, { color: colors.primary }]}>{metrics.totalStudents ?? 0}</Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>{metrics.totalStudents ?? 0} Active Enrolled</Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Teaching Faculty</Text>
-              <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.totalTeachers || 16}</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>16 IT Faculty & Staff</Text>
+              <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.totalTeachers ?? 0}</Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>{metrics.totalTeachers ?? 0} Active Faculty</Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
-              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Academic Sections</Text>
-              <Text style={[styles.kpiValue, { color: '#7C3AED' }]}>{metrics.totalClasses || 2}</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Section E & G Active</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Academic Classes</Text>
+              <Text style={[styles.kpiValue, { color: '#7C3AED' }]}>{metrics.totalClasses ?? 0}</Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>{data.sectionsSummary?.length ?? 0} Active Sections</Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Today's Attendance</Text>
-              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{metrics.todayAttendance?.percentage || 100}%</Text>
+              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{metrics.todayAttendance?.percentage ?? 0}%</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {metrics.todayAttendance?.presentCount || 63} Present / {metrics.todayAttendance?.totalMarked || 63} Marked
+                {metrics.todayAttendance?.presentCount ?? 0} Present / {metrics.todayAttendance?.totalMarked ?? 0} Marked
               </Text>
             </View>
           </View>
 
           {/* Department Academic Sections Quick Summary */}
-          <View style={[styles.sectionsSummaryBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
-            <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Department Academic Sections</Text>
-            <View style={styles.sectionSummaryList}>
-              <View style={[styles.sectionSummaryItem, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
-                <View>
-                  <Text style={[styles.secName, { color: colors.textPrimary }]}>III Year IT • Section E</Text>
-                  <Text style={[styles.secMeta, { color: colors.textSecondary }]}>Class Tutor: Ms. B Narmatha • 63 Students</Text>
-                </View>
-                <View style={[styles.secBadge, { backgroundColor: '#DCFCE7' }]}>
-                  <Text style={[styles.secBadgeText, { color: '#166534' }]}>90.7% Att.</Text>
-                </View>
-              </View>
-
-              <View style={[styles.sectionSummaryItem, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
-                <View>
-                  <Text style={[styles.secName, { color: colors.textPrimary }]}>III Year IT • Section G</Text>
-                  <Text style={[styles.secMeta, { color: colors.textSecondary }]}>Faculty In-Charge: Mr. Edwin • 45 Students</Text>
-                </View>
-                <View style={[styles.secBadge, { backgroundColor: '#DCFCE7' }]}>
-                  <Text style={[styles.secBadgeText, { color: '#166534' }]}>88.9% Att.</Text>
-                </View>
+          {(data.sectionsSummary || []).length > 0 && (
+            <View style={[styles.sectionsSummaryBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+              <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Academic Sections</Text>
+              <View style={styles.sectionSummaryList}>
+                {data.sectionsSummary.map((sec: any) => (
+                  <View key={sec.sectionId} style={[styles.sectionSummaryItem, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
+                    <View style={{ flex: 1, marginRight: 8 }}>
+                      <Text style={[styles.secName, { color: colors.textPrimary }]}>{sec.className} • {sec.sectionName}</Text>
+                      <Text style={[styles.secMeta, { color: colors.textSecondary }]}>
+                        {sec.tutorName ? `Tutor: ${sec.tutorName} • ` : ''}{sec.totalStudents} Students
+                      </Text>
+                    </View>
+                    <View style={[styles.secBadge, { backgroundColor: '#DCFCE7' }]}>
+                      <Text style={[styles.secBadgeText, { color: '#166534' }]}>
+                        {sec.attendancePercentage !== null ? `${sec.attendancePercentage}% Att.` : 'No Att.'}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
               </View>
             </View>
-          </View>
+          )}
 
           {/* Today's Attendance Overview Card with Pie Chart & Class Filter */}
           <View style={[styles.hodAttendanceCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
@@ -526,10 +501,10 @@ export default function DashboardScreen({
             <View style={styles.actionStripTop}>
               <View>
                 <Text style={[styles.teacherStatusTitle, { color: colors.textPrimary }]}>
-                  Faculty Instructor • Odd Semester
+                  {data.teacherProfile?.full_name || user?.fullName || 'Faculty Instructor'}
                 </Text>
                 <Text style={[styles.teacherStatusSub, { color: colors.textSecondary }]}>
-                  Day Order III Active • Academic Year 2026-2027
+                  {data.todayCal?.dayOrder ? `Day Order ${data.todayCal.dayOrder} • ` : ''}{data.teacherProfile?.department || user?.institute?.name || 'Academic Portal'}
                 </Text>
               </View>
             </View>
@@ -553,25 +528,31 @@ export default function DashboardScreen({
           <View style={styles.grid}>
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Today's Schedule</Text>
-              <Text style={[styles.kpiValue, { color: colors.primary }]}>{data.todayTimetable?.length || 4} Periods</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Day Order III</Text>
+              <Text style={[styles.kpiValue, { color: colors.primary }]}>{data.todayTimetable?.length ?? 0} Periods</Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
+                {data.todayCal?.dayOrder ? `Day Order ${data.todayCal.dayOrder}` : 'Schedule'}
+              </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Assigned Classes</Text>
-              <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.assignedClassesCount || 2} Sections</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Section E & Section G</Text>
+              <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.assignedClassesCount ?? 0} Sections</Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                {Array.from(new Set((data.assignments || []).map((a: any) => a.section_name))).join(' & ') || 'None'}
+              </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Class Tutor</Text>
-              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>Section E</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>63 Students • 30 Mentees</Text>
+              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{data.tutoredSection?.sectionName || '—'}</Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
+                {data.tutoredSection ? `${data.tutoredSection.totalStudents} Students` : 'Not Assigned'}
+              </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Pending Leaves</Text>
-              <Text style={[styles.kpiValue, { color: '#EA580C' }]}>{data.tutoredSection?.pendingLeavesCount || 2} Requests</Text>
+              <Text style={[styles.kpiValue, { color: '#EA580C' }]}>{data.tutoredSection?.pendingLeavesCount ?? metrics.pendingLeavesCount ?? 0} Requests</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Review OD / Medical</Text>
             </View>
           </View>
@@ -579,41 +560,50 @@ export default function DashboardScreen({
           {/* Today's Teaching Schedule */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
             <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Today's Teaching Schedule</Text>
-            {(data.todayTimetable?.length > 0 ? data.todayTimetable : studentPeriods).map((tt: any, idx: number) => (
-              <View key={tt.id || idx} style={[styles.timetableRow, { borderBottomColor: colors.border }]}>
-                <View style={styles.periodCol}>
-                  <Text style={[styles.periodNum, { color: colors.primary }]}>P{tt.period_number}</Text>
-                  <Text style={[styles.periodTime, { color: colors.textSecondary }]}>{tt.formatted_start_time || tt.start_time?.slice(0, 5)}</Text>
+            {(data.todayTimetable || []).length === 0 ? (
+              <Text style={[styles.secMeta, { color: colors.textSecondary, paddingVertical: 12 }]}>
+                No lecture periods scheduled for today in database.
+              </Text>
+            ) : (
+              data.todayTimetable.map((tt: any, idx: number) => (
+                <View key={tt.id || idx} style={[styles.timetableRow, { borderBottomColor: colors.border }]}>
+                  <View style={styles.periodCol}>
+                    <Text style={[styles.periodNum, { color: colors.primary }]}>P{tt.period_number}</Text>
+                    <Text style={[styles.periodTime, { color: colors.textSecondary }]}>{tt.formatted_start_time || tt.start_time?.slice(0, 5)}</Text>
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 10 }}>
+                    <Text style={[styles.periodSub, { color: colors.textPrimary }]}>{tt.subject_name}</Text>
+                    <Text style={[styles.periodDetails, { color: colors.textSecondary }]}>
+                      {tt.subject_code} • {[tt.class_name, tt.section_name].filter(Boolean).join(' - ')}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={[styles.smallActionBtn, { backgroundColor: colors.primary }]}
+                    onPress={() => onNavigate && onNavigate('attendance')}
+                  >
+                    <Text style={styles.smallActionBtnText}>Attendance</Text>
+                  </TouchableOpacity>
                 </View>
-                <View style={{ flex: 1, marginLeft: 10 }}>
-                  <Text style={[styles.periodSub, { color: colors.textPrimary }]}>{tt.subject_name}</Text>
-                  <Text style={[styles.periodDetails, { color: colors.textSecondary }]}>
-                    {tt.subject_code} • {tt.class_name || 'III Year IT'} - {tt.section_name || 'Section E'}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  style={[styles.smallActionBtn, { backgroundColor: colors.primary }]}
-                  onPress={() => onNavigate && onNavigate('attendance')}
-                >
-                  <Text style={styles.smallActionBtnText}>Attendance</Text>
-                </TouchableOpacity>
-              </View>
-            ))}
+              ))
+            )}
           </View>
 
           {/* Tutored Section Banner */}
-          <View style={[styles.sectionsSummaryBox, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
-            <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Class Tutor Mentorship</Text>
-            <View style={[styles.sectionSummaryItem, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
-              <View>
-                <Text style={[styles.secName, { color: colors.textPrimary }]}>III Year IT • Section E</Text>
-                <Text style={[styles.secMeta, { color: colors.textSecondary }]}>Tutor: Ms. B Narmatha • 63 Enrolled Students</Text>
-              </View>
-              <View style={[styles.secBadge, { backgroundColor: '#DCFCE7' }]}>
-                <Text style={[styles.secBadgeText, { color: '#166534' }]}>90.7% Avg Att.</Text>
+          {data.tutoredSection && (
+            <View style={[styles.sectionsSummaryBox, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
+              <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Class Tutor Mentorship</Text>
+              <View style={[styles.sectionSummaryItem, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
+                <View>
+                  <Text style={[styles.secName, { color: colors.textPrimary }]}>
+                    {data.tutoredSection.className} • {data.tutoredSection.sectionName}
+                  </Text>
+                  <Text style={[styles.secMeta, { color: colors.textSecondary }]}>
+                    {data.tutoredSection.totalStudents} Enrolled Students • {data.tutoredSection.pendingLeavesCount} Pending Leaves
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
+          )}
         </View>
       )}
 
@@ -625,16 +615,17 @@ export default function DashboardScreen({
           {/* Student Profile Info Card */}
           <View style={[styles.studentProfileCard, { backgroundColor: colors.primaryDeep }]}>
             <View style={styles.studentProfileHeader}>
-              <Text style={styles.studentProfileName}>{student.full_name}</Text>
+              <Text style={styles.studentProfileName}>{student.full_name || user?.fullName || '—'}</Text>
               <View style={styles.regBadge}>
-                <Text style={styles.regBadgeText}>REG: {student.admission_number}</Text>
+                <Text style={styles.regBadgeText}>REG: {student.admission_number || '—'}</Text>
               </View>
               <View style={styles.rollBadgeWhite}>
-                <Text style={styles.rollBadgeWhiteText}>ROLL: #{student.roll_number || '01'}</Text>
+                <Text style={styles.rollBadgeWhiteText}>ROLL: #{student.roll_number || '—'}</Text>
               </View>
             </View>
             <Text style={styles.studentProfileMeta}>
-              Program: {student.class_name} • {student.section_name} • Tutor: {student.class_teacher}
+              {[student.class_name, student.section_name].filter(Boolean).join(' • ') || '—'}
+              {student.class_teacher ? ` • Tutor: ${student.class_teacher}` : ''}
             </Text>
             <TouchableOpacity
               style={styles.myProfileBtn}
@@ -648,44 +639,58 @@ export default function DashboardScreen({
           <View style={styles.grid}>
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Individual Attendance</Text>
-              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{metrics.attendancePercentage ?? 91.4}%</Text>
+              <Text style={[styles.kpiValue, { color: metrics.isExamEligible ? '#16A34A' : '#DC2626' }]}>{metrics.attendancePercentage ?? 0}%</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {metrics.presentCount ?? 149}/{metrics.totalSessions ?? 163} Sessions (Eligible)
+                {metrics.presentCount ?? 0}/{metrics.totalSessions ?? 0} Sessions
               </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Today's Schedule</Text>
-              <Text style={[styles.kpiValue, { color: colors.primary }]}>Day V</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>5 Periods (Monday)</Text>
+              <Text style={[styles.kpiValue, { color: colors.primary }]}>
+                {data.todaySchedule?.dayOrder ? `Day ${data.todaySchedule.dayOrder}` : '—'}
+              </Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
+                {studentPeriods.length} Periods{data.todaySchedule?.dayName ? ` (${data.todaySchedule.dayName})` : ''}
+              </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Academic Standing</Text>
-              <Text style={[styles.kpiValue, { color: '#7C3AED' }]}>8.82 CGPA</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Semester 5 Active</Text>
+              <Text style={[styles.kpiValue, { color: '#7C3AED' }]}>
+                {metrics.latestGpa !== null && metrics.latestGpa !== undefined ? `${metrics.latestGpa} SGPA` : '—'}
+              </Text>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
+                {data.latestExam?.exam_name || 'No exams recorded'}
+              </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
-              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Fee Balance</Text>
-              <Text style={[styles.kpiValue, { color: '#0D9488' }]}>₹0 Due</Text>
-              <Text style={[styles.kpiSub, { color: '#16A34A', fontWeight: '700' }]}>Paid in Full</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Fee Invoices</Text>
+              <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.pendingFeesCount ?? 0} Due</Text>
+              <Text style={[styles.kpiSub, { color: (metrics.pendingFeesCount ?? 0) === 0 ? '#16A34A' : '#DC2626', fontWeight: '700' }]}>
+                {(metrics.pendingFeesCount ?? 0) === 0 ? 'All Clear' : 'Payment Pending'}
+              </Text>
             </View>
           </View>
 
           {/* Today's Schedule Periods */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
             <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Today's Class Timetable</Text>
-            {studentPeriods.map((p: any) => (
+            {studentPeriods.length === 0 ? (
+              <Text style={[styles.secMeta, { color: colors.textSecondary, paddingVertical: 12 }]}>
+                No periods scheduled for today in database.
+              </Text>
+            ) : studentPeriods.map((p: any) => (
               <View key={p.period_number} style={[styles.timetableRow, { borderBottomColor: colors.border }]}>
                 <View style={styles.periodCol}>
                   <Text style={[styles.periodNum, { color: colors.primary }]}>P{p.period_number}</Text>
-                  <Text style={[styles.periodTime, { color: colors.textSecondary }]}>{p.start_time?.slice(0, 5)}</Text>
+                  <Text style={[styles.periodTime, { color: colors.textSecondary }]}>{p.start_time || ''}</Text>
                 </View>
                 <View style={{ flex: 1, marginLeft: 10 }}>
                   <Text style={[styles.periodSub, { color: colors.textPrimary }]}>{p.subject_name}</Text>
                   <Text style={[styles.periodDetails, { color: colors.textSecondary }]}>
-                    {p.subject_code} • {p.room_number || 'LH-302'} • {p.teacher_name}
+                    {p.subject_code}{p.room_name ? ` • ${p.room_name}` : ''}{p.teacher_name ? ` • ${p.teacher_name}` : ''}
                   </Text>
                 </View>
               </View>
@@ -695,15 +700,19 @@ export default function DashboardScreen({
           {/* Subject-Wise Attendance Breakdown */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
             <Text style={[styles.boxHeading, { color: colors.textPrimary }]}>Subject-Wise Attendance Status</Text>
-            {subjectAttendance.map((sub: any) => {
-              const isEligible = sub.percentage >= 75;
+            {subjectAttendance.length === 0 ? (
+              <Text style={[styles.secMeta, { color: colors.textSecondary, paddingVertical: 12 }]}>
+                No subject-wise attendance sessions recorded yet.
+              </Text>
+            ) : subjectAttendance.map((sub: any) => {
+              const isEligible = Number(sub.percentage) >= 75;
               return (
                 <View key={sub.subject_code} style={[styles.subjectAttRow, { borderBottomColor: colors.border }]}>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.subjectAttCode, { color: colors.primary }]}>{sub.subject_code}</Text>
                     <Text style={[styles.subjectAttName, { color: colors.textPrimary }]}>{sub.subject_name}</Text>
                     <Text style={[styles.subjectAttTeacher, { color: colors.textSecondary }]}>
-                      {sub.teacher_name} • {sub.present}/{sub.total} Classes
+                      {sub.present}/{sub.total} Classes
                     </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end', gap: 4 }}>
@@ -732,28 +741,28 @@ export default function DashboardScreen({
           <View style={styles.grid}>
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Enrolled Students</Text>
-              <Text style={[styles.kpiValue, { color: colors.primary }]}>{metrics.totalStudents || 108}</Text>
+              <Text style={[styles.kpiValue, { color: colors.primary }]}>{metrics.totalStudents ?? 0}</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Active Enrollment</Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Teaching Faculty</Text>
-              <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.totalTeachers || 16}</Text>
+              <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.totalTeachers ?? 0}</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Instructors & Staff</Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Today's Attendance</Text>
-              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{metrics.todayAttendance?.percentage || 100}%</Text>
+              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{metrics.todayAttendance?.percentage ?? 0}%</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {metrics.todayAttendance?.presentCount || 63} Present Today
+                {metrics.todayAttendance?.presentCount ?? 0} Present Today
               </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Collected Fees</Text>
               <Text style={[styles.kpiValue, { color: '#D97706' }]}>
-                ₹{(metrics.fees?.totalCollected || 1580000).toLocaleString()}
+                ₹{(metrics.fees?.totalCollected ?? 0).toLocaleString()}
               </Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>Institutional Ledger</Text>
             </View>

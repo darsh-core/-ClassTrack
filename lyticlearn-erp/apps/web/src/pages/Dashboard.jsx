@@ -215,7 +215,7 @@ export default function Dashboard() {
                   borderRadius: '12px',
                   letterSpacing: '0.5px'
                 }}>
-                  REG: {data.student?.admission_number || user?.student?.admission_number || '727824TUIT001'}
+                  REG: {data.student?.admission_number || user?.student?.admissionNumber || '—'}
                 </span>
                 <span style={{
                   backgroundColor: 'rgba(255, 255, 255, 0.15)',
@@ -225,13 +225,13 @@ export default function Dashboard() {
                   padding: '2px 10px',
                   borderRadius: '12px'
                 }}>
-                  ROLL NO: {data.student?.roll_number || user?.student?.roll_number || '01'}
+                  ROLL NO: {data.student?.roll_number || user?.student?.roll_number || '—'}
                 </span>
               </div>
               <div style={{ color: '#94A3B8', fontSize: '13px', marginTop: '6px', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-                <span><strong>Program:</strong> {data.student?.class_name || 'III Year IT'} • {data.student?.section_name || 'Section E'}</span>
-                <span><strong>Academic Year:</strong> {data.student?.academic_year || '2026-2027'}</span>
-                <span><strong>Class Tutor:</strong> {data.student?.class_teacher || 'Ms. B Narmatha'}</span>
+                <span><strong>Program:</strong> {data.student?.class_name || '—'} • {data.student?.section_name || '—'}</span>
+                <span><strong>Academic Year:</strong> {data.student?.academic_year || '—'}</span>
+                <span><strong>Class Tutor:</strong> {data.student?.class_teacher || '—'}</span>
               </div>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
@@ -245,47 +245,48 @@ export default function Dashboard() {
           <div className="stats-grid">
             <DashboardCard
               title="Individual Attendance"
-              value={`${metrics?.attendancePercentage ?? 91.4}%`}
-              subtext={`${metrics?.presentCount ?? 149}/${metrics?.totalSessions ?? 163} Sessions (${(metrics?.isExamEligible ?? true) ? 'Exam Eligible' : 'Shortage'})`}
+              value={`${metrics?.attendancePercentage ?? 0}%`}
+              subtext={`${metrics?.presentCount ?? 0}/${metrics?.totalSessions ?? 0} Sessions (${metrics?.isExamEligible ? 'Exam Eligible' : 'Below 75%'})`}
               icon={CalendarCheck}
-              color={(metrics?.isExamEligible ?? true) ? 'teal' : 'rose'}
+              color={metrics?.isExamEligible ? 'teal' : 'rose'}
             />
             <DashboardCard
               title="Today's Schedule"
-              value={`Day ${data.todaySchedule?.dayOrder || 'V'}`}
-              subtext={`${data.todaySchedule?.periods?.length || 5} Periods (${data.todaySchedule?.dayName || 'Monday'})`}
+              value={data.todaySchedule?.dayOrder ? `Day ${data.todaySchedule.dayOrder}` : '—'}
+              subtext={`${data.todaySchedule?.periods?.length ?? 0} Periods (${data.todaySchedule?.dayName || 'Today'})`}
               icon={Clock}
               color="blue"
             />
             <DashboardCard
               title="Campus Bulletins"
-              value={`${data.announcements?.length || 0} Bulletins`}
+              value={`${data.announcements?.length ?? 0} Bulletins`}
               subtext="College & Dept Circulars"
               icon={Megaphone}
               color="purple"
             />
             <DashboardCard
               title="Academic Standing"
-              value={`${metrics?.latestGpa || '8.64'} CGPA`}
-              subtext="Semester SGPA (Distinction)"
+              value={metrics?.latestGpa !== null && metrics?.latestGpa !== undefined ? `${metrics.latestGpa} SGPA` : '—'}
+              subtext={metrics?.academicPerformance?.standing || 'No exam results recorded'}
               icon={Award}
               color="amber"
             />
           </div>
 
-          {/* SEMESTER-WISE CGPA & ACADEMIC PERFORMANCE BREAKDOWN (REPLACING PORTAL SERVICES GRID) */}
+          {/* SEMESTER-WISE CGPA & ACADEMIC PERFORMANCE BREAKDOWN */}
           {(() => {
-            const semesterHistory = metrics?.academicPerformance?.semesterHistory || [
-              { semester: 'Semester 1', code: 'SEM I', term: 'Odd 2024', sgpa: 8.42, credits: 22, earnedCredits: 22, coursesCount: 7, status: 'PASS', standing: 'First Class with Distinction', color: 'linear-gradient(180deg, #60A5FA 0%, #2563EB 100%)' },
-              { semester: 'Semester 2', code: 'SEM II', term: 'Even 2025', sgpa: 8.55, credits: 24, earnedCredits: 24, coursesCount: 8, status: 'PASS', standing: 'First Class with Distinction', color: 'linear-gradient(180deg, #38BDF8 0%, #0284C7 100%)' },
-              { semester: 'Semester 3', code: 'SEM III', term: 'Odd 2025', sgpa: 8.78, credits: 23, earnedCredits: 23, coursesCount: 7, status: 'PASS', standing: 'First Class with Distinction', color: 'linear-gradient(180deg, #34D399 0%, #059669 100%)' },
-              { semester: 'Semester 4', code: 'SEM IV', term: 'Even 2026', sgpa: 8.82, credits: 24, earnedCredits: 24, coursesCount: 8, status: 'PASS', standing: 'First Class with Distinction (Peak)', color: 'linear-gradient(180deg, #F59E0B 0%, #D97706 100%)' },
-              { semester: 'Semester 5', code: 'SEM V', term: 'Fall 2026', sgpa: 8.64, credits: 21, earnedCredits: 21, coursesCount: 5, status: 'PASS', standing: 'First Class with Distinction', isCurrent: true, color: 'linear-gradient(180deg, #818CF8 0%, #4F46E5 100%)' }
-            ];
+            const semesterHistory = metrics?.academicPerformance?.semesterHistory || [];
+            if (semesterHistory.length === 0) {
+              return (
+                <div className="card" style={{ padding: '24px', borderRadius: '18px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  No semester examination marks recorded in database yet.
+                </div>
+              );
+            }
 
-            const cumulativeCgpa = metrics?.academicPerformance?.cumulativeCgpa || 8.64;
-            const totalCredits = metrics?.academicPerformance?.totalCreditsEarned || 114;
-            const highestSgpa = metrics?.academicPerformance?.highestSgpa || 8.82;
+            const cumulativeCgpa = metrics.academicPerformance.cumulativeCgpa ?? 0;
+            const totalCredits = metrics.academicPerformance.totalCreditsEarned ?? 0;
+            const highestSgpa = metrics.academicPerformance.highestSgpa ?? 0;
 
             // Capsule gradient fill matching user's design image (cyan/sky blue at top down to deep royal blue at bottom)
             const capsuleGradient = 'linear-gradient(180deg, #38BDF8 0%, #2563EB 55%, #1D4ED8 100%)';
@@ -740,10 +741,10 @@ export default function Dashboard() {
                 <div>
                   <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Clock size={18} color="#2563EB" />
-                    <span>Today's Sessions • Day Order {data.todaySchedule?.dayOrder || 'V'}</span>
+                    <span>Today's Sessions • Day Order {data.todaySchedule?.dayOrder || '—'}</span>
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    {data.todaySchedule?.dayName || 'Monday'} • {data.todaySchedule?.activity || 'Regular Class Working Day'}
+                    {[data.todaySchedule?.dayName, data.todaySchedule?.activity].filter(Boolean).join(' • ') || 'No calendar entry for today'}
                   </div>
                 </div>
                 <Link to="/timetable" className="btn btn-secondary btn-sm" style={{ fontWeight: '700' }}>
@@ -833,10 +834,10 @@ export default function Dashboard() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', flexWrap: 'wrap', gap: '20px' }}>
                   {/* Gauge */}
                   <AttendancePieChart
-                    present={metrics?.presentCount ?? 149}
-                    absent={metrics?.absentCount ?? 6}
-                    late={metrics?.lateCount ?? 8}
-                    total={metrics?.totalSessions ?? 163}
+                    present={metrics?.presentCount ?? 0}
+                    absent={metrics?.absentCount ?? 0}
+                    late={metrics?.lateCount ?? 0}
+                    total={metrics?.totalSessions ?? 0}
                     size={170}
                     strokeWidth={22}
                   />
@@ -845,22 +846,22 @@ export default function Dashboard() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: '180px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(22, 163, 74, 0.15)', border: '1px solid rgba(22, 163, 74, 0.3)' }}>
                       <span style={{ fontSize: '12px', fontWeight: '700', color: '#22C55E' }}>Attended</span>
-                      <strong style={{ fontSize: '13px', color: '#22C55E' }}>{metrics?.presentCount ?? 149} hrs</strong>
+                      <strong style={{ fontSize: '13px', color: '#22C55E' }}>{metrics?.presentCount ?? 0} hrs</strong>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)' }}>
                       <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--status-danger-text)' }}>Absent</span>
-                      <strong style={{ fontSize: '13px', color: 'var(--status-danger-text)' }}>{metrics?.absentCount ?? 6} hrs</strong>
+                      <strong style={{ fontSize: '13px', color: 'var(--status-danger-text)' }}>{metrics?.absentCount ?? 0} hrs</strong>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'var(--status-warning-bg)', border: '1px solid var(--status-warning-border)' }}>
                       <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--status-warning-text)' }}>Late</span>
-                      <strong style={{ fontSize: '13px', color: 'var(--status-warning-text)' }}>{metrics?.lateCount ?? 8} hrs</strong>
+                      <strong style={{ fontSize: '13px', color: 'var(--status-warning-text)' }}>{metrics?.lateCount ?? 0} hrs</strong>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
                       <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>Total Conducted</span>
-                      <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>{metrics?.totalSessions ?? 163} hrs</strong>
+                      <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>{metrics?.totalSessions ?? 0} hrs</strong>
                     </div>
                   </div>
                 </div>
@@ -870,21 +871,23 @@ export default function Dashboard() {
                   marginTop: '20px',
                   padding: '12px 14px',
                   borderRadius: '10px',
-                  backgroundColor: (metrics?.isExamEligible ?? true) ? '#F0FDF4' : '#FEF2F2',
-                  border: `1px solid ${(metrics?.isExamEligible ?? true) ? '#BBF7D0' : '#FECACA'}`,
+                  backgroundColor: metrics?.isExamEligible ? '#F0FDF4' : '#FEF2F2',
+                  border: `1px solid ${metrics?.isExamEligible ? '#BBF7D0' : '#FECACA'}`,
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px'
                 }}>
-                  {(metrics?.isExamEligible ?? true) ? (
+                  {metrics?.isExamEligible ? (
                     <CheckCircle2 size={18} color="#16A34A" style={{ flexShrink: 0 }} />
                   ) : (
                     <AlertTriangle size={18} color="#DC2626" style={{ flexShrink: 0 }} />
                   )}
-                  <span style={{ fontSize: '12.5px', color: (metrics?.isExamEligible ?? true) ? '#166534' : '#991B1B', fontWeight: '600' }}>
-                    {(metrics?.isExamEligible ?? true)
-                      ? `Eligible for End Semester Autonomous Examinations. Your attendance is ${metrics?.attendancePercentage ?? 91.4}%, comfortably above the regulation minimum of 75.0%.`
-                      : `Attendance Shortage Notice: Your attendance is ${metrics?.attendancePercentage}%, which is below the mandatory 75.0% autonomous threshold.`
+                  <span style={{ fontSize: '12.5px', color: metrics?.isExamEligible ? '#166534' : '#991B1B', fontWeight: '600' }}>
+                    {metrics?.totalSessions === 0
+                      ? 'No attendance sessions recorded yet.'
+                      : metrics?.isExamEligible
+                        ? `Eligible for End Semester Autonomous Examinations. Your attendance is ${metrics?.attendancePercentage ?? 0}%, comfortably above the regulation minimum of 75.0%.`
+                        : `Attendance Shortage Notice: Your attendance is ${metrics?.attendancePercentage ?? 0}%, which is below the mandatory 75.0% threshold.`
                     }
                   </span>
                 </div>
@@ -911,13 +914,13 @@ export default function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(metrics?.subjectAttendance || [
-                      { subject_code: '23IT502', subject_name: 'Applied Cryptography', present: 28, total: 32, percentage: 87.5 },
-                      { subject_code: '23ITC03', subject_name: 'Distributed Computing', present: 29, total: 32, percentage: 90.6 },
-                      { subject_code: '23CS502', subject_name: 'Software Testing', present: 27, total: 32, percentage: 84.4 },
-                      { subject_code: '23CS504', subject_name: 'Cloud Infrastructure', present: 26, total: 32, percentage: 81.3 },
-                      { subject_code: '23IT505', subject_name: 'Application Development', present: 28, total: 32, percentage: 87.5 },
-                    ]).map((s, idx) => (
+                    {(metrics?.subjectAttendance || []).length === 0 ? (
+                      <tr>
+                        <td colSpan={4} style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
+                          No subject-wise attendance sessions recorded yet.
+                        </td>
+                      </tr>
+                    ) : (metrics.subjectAttendance).map((s, idx) => (
                       <tr key={idx}>
                         <td>
                           <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>{s.subject_code}</div>
@@ -1046,61 +1049,62 @@ export default function Dashboard() {
           {/* Top KPI row */}
           <div className="stats-grid">
             <DashboardCard
-              title="Department Students"
-              value={metrics.totalStudents || 108}
-              subtext="108 Enrolled IT Candidates"
+              title="Students"
+              value={metrics.totalStudents ?? 0}
+              subtext={`${metrics.totalStudents ?? 0} Active Enrolled`}
               icon={GraduationCap}
               color="blue"
             />
             <DashboardCard
               title="Teaching Faculty"
-              value={metrics.totalTeachers || 16}
-              subtext="16 IT Faculty & Staff"
+              value={metrics.totalTeachers ?? 0}
+              subtext={`${metrics.totalTeachers ?? 0} Active Faculty`}
               icon={Users}
               color="teal"
             />
             <DashboardCard
-              title="Academic Sections"
-              value={metrics.totalClasses || 2}
-              subtext="Section E & G Active"
+              title="Academic Classes"
+              value={metrics.totalClasses ?? 0}
+              subtext={`${data.sectionsSummary?.length ?? 0} Sections Active`}
               icon={BookOpen}
               color="purple"
             />
             <DashboardCard
               title="Today's Attendance"
-              value={`${metrics.todayAttendance?.percentage || 100}%`}
-              subtext={`${metrics.todayAttendance?.presentCount || 63} Present / ${metrics.todayAttendance?.totalMarked || 63} Marked`}
+              value={`${metrics.todayAttendance?.percentage ?? 0}%`}
+              subtext={`${metrics.todayAttendance?.presentCount ?? 0} Present / ${metrics.todayAttendance?.totalMarked ?? 0} Marked`}
               icon={CalendarCheck}
               color="teal"
             />
           </div>
 
           {/* Department Academic Sections Quick Summary */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '14px',
-            backgroundColor: 'var(--bg-card)',
-            padding: '16px 20px',
-            borderRadius: '14px',
-            border: '1px solid var(--border-color)',
-            boxShadow: 'var(--shadow-sm)'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: 'var(--bg-subtle)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div>
-                <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>III Year IT • Section E</div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>Class Tutor: Ms. B Narmatha • 63 Students</div>
-              </div>
-              <span style={{ fontSize: '12px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '3px 8px', borderRadius: '6px' }}>90.7% Att.</span>
+          {(data.sectionsSummary || []).length > 0 && (
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gap: '14px',
+              backgroundColor: 'var(--bg-card)',
+              padding: '16px 20px',
+              borderRadius: '14px',
+              border: '1px solid var(--border-color)',
+              boxShadow: 'var(--shadow-sm)'
+            }}>
+              {data.sectionsSummary.map((sec) => (
+                <div key={sec.sectionId} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: 'var(--bg-subtle)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+                  <div>
+                    <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>{sec.className} • {sec.sectionName}</div>
+                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {sec.tutorName ? `Class Tutor: ${sec.tutorName} • ` : ''}{sec.totalStudents} Students
+                    </div>
+                  </div>
+                  <span style={{ fontSize: '12px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '3px 8px', borderRadius: '6px' }}>
+                    {sec.attendancePercentage !== null ? `${sec.attendancePercentage}% Att.` : 'No Att.'}
+                  </span>
+                </div>
+              ))}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: 'var(--bg-subtle)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div>
-                <div style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--text-primary)' }}>III Year IT • Section G</div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>Faculty In-Charge: Mr. Edwin • 45 Students</div>
-              </div>
-              <span style={{ fontSize: '12px', fontWeight: '800', color: '#166534', backgroundColor: '#DCFCE7', padding: '3px 8px', borderRadius: '6px' }}>88.9% Att.</span>
-            </div>
-          </div>
+          )}
 
           {/* Today's Attendance Overview Card with Pie Chart & Choose Class Filter */}
           <div className="card" style={{ padding: '24px', backgroundColor: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
@@ -1432,14 +1436,16 @@ export default function Dashboard() {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                    Welcome, Ms. B Narmatha
+                    Welcome, {data.teacherProfile?.full_name || user?.fullName || 'Faculty'}
                   </span>
-                  <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--brand-l20)', backgroundColor: 'rgba(37, 99, 235, 0.15)', padding: '2px 8px', borderRadius: '6px' }}>
-                    Day Order III Active
-                  </span>
+                  {data.todayCal?.dayOrder && (
+                    <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--brand-l20)', backgroundColor: 'rgba(37, 99, 235, 0.15)', padding: '2px 8px', borderRadius: '6px' }}>
+                      Day Order {data.todayCal.dayOrder} Active
+                    </span>
+                  )}
                 </div>
                 <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                  Sri Krishna College of Technology • Odd Semester 2026-2027
+                  {user?.institute?.name || 'Academic Portal'} {data.teacherProfile?.department ? `• ${data.teacherProfile.department}` : ''}
                 </div>
               </div>
             </div>
@@ -1466,28 +1472,28 @@ export default function Dashboard() {
           <div className="stats-grid">
             <DashboardCard
               title="Today's Schedule"
-              value={`${data.todayTimetable?.length || 0} Periods`}
-              subtext="Day Order III (Instructional Day)"
+              value={`${data.todayTimetable?.length ?? 0} Periods`}
+              subtext={data.todayCal?.dayOrder ? `Day Order ${data.todayCal.dayOrder}` : 'Current Schedule'}
               icon={Clock}
               color="blue"
             />
             <DashboardCard
               title="Assigned Classes"
-              value={metrics.assignedClassesCount || 2}
-              subtext="Section E & Section G"
+              value={metrics.assignedClassesCount ?? 0}
+              subtext={Array.from(new Set((data.assignments || []).map(a => a.section_name))).join(' & ') || 'No assignments'}
               icon={BookOpen}
               color="teal"
             />
             <DashboardCard
               title="Class Tutor"
-              value="Section E"
-              subtext="63 Candidates • 30 Mentees"
+              value={data.tutoredSection?.sectionName || '—'}
+              subtext={data.tutoredSection ? `${data.tutoredSection.totalStudents} Students` : 'Not Assigned'}
               icon={Users}
               color="emerald"
             />
             <DashboardCard
               title="Pending Leaves"
-              value={`${data.tutoredSection?.pendingLeavesCount || 2} Requests`}
+              value={`${data.tutoredSection?.pendingLeavesCount ?? metrics.pendingLeavesCount ?? 0} Requests`}
               subtext="Review OD / Medical"
               icon={AlertCircle}
               color="amber"
@@ -1524,13 +1530,21 @@ export default function Dashboard() {
               }}>
                 <CheckCircle2 size={16} color="#16A34A" />
                 <div style={{ fontSize: '12px', color: '#166534', fontWeight: '600' }}>
-                  No scheduled lecture periods for Day Order III. Next lecture: <strong style={{ color: '#15803D' }}>Day Order IV • Period 1 (08:15 AM)</strong>
+                  {(data.todayTimetable?.length || 0) > 0
+                    ? `${data.todayTimetable.length} scheduled lecture period(s) today.`
+                    : `No scheduled lecture periods today.${data.todayCal?.dayOrder ? ` (Day Order ${data.todayCal.dayOrder})` : ''}`}
                 </div>
               </div>
 
               {/* Clean Sections List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {data.assignments?.map((a) => (
+                {(data.assignments || []).length === 0 ? (
+                  <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+                    No course assignments found in database.
+                  </div>
+                ) : data.assignments.map((a) => {
+                  const isTutoredSec = data.tutoredSection && a.section_name === data.tutoredSection.sectionName;
+                  return (
                   <div
                     key={a.id}
                     style={{
@@ -1553,10 +1567,10 @@ export default function Dashboard() {
                           fontWeight: '800',
                           padding: '1px 6px',
                           borderRadius: '4px',
-                          backgroundColor: a.section_name === 'Section E' ? '#DCFCE7' : '#DBEAFE',
-                          color: a.section_name === 'Section E' ? '#166534' : '#1E40AF'
+                          backgroundColor: isTutoredSec ? '#DCFCE7' : '#DBEAFE',
+                          color: isTutoredSec ? '#166534' : '#1E40AF'
                         }}>
-                          {a.section_name === 'Section E' ? 'Class Tutor' : 'Course Faculty'}
+                          {isTutoredSec ? 'Class Tutor' : 'Course Faculty'}
                         </span>
                       </div>
                       <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
@@ -1581,7 +1595,8 @@ export default function Dashboard() {
                       </Link>
                     </div>
                   </div>
-                ))}
+                );
+                })}
               </div>
             </div>
 
@@ -1618,7 +1633,7 @@ export default function Dashboard() {
                           {a.title}
                         </span>
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                          {a.created_at ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Nov 16'}
+                          {a.created_at ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}
                         </span>
                       </div>
                       <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0', lineHeight: '1.4', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
@@ -1646,7 +1661,7 @@ export default function Dashboard() {
                     Faculty Profile & Mentorship
                   </div>
                   <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    View your research, teaching load & cabin details
+                    View your assigned courses & schedule
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
@@ -1655,7 +1670,7 @@ export default function Dashboard() {
                     className="btn btn-secondary btn-sm"
                     style={{ fontSize: '11.5px', fontWeight: '700', color: '#B45309', backgroundColor: '#FEF3C7', borderColor: '#FDE68A' }}
                   >
-                    Leaves (2)
+                    Leaves ({data.tutoredSection?.pendingLeavesCount ?? metrics.pendingLeavesCount ?? 0})
                   </Link>
                   <Link
                     to="/profile"

@@ -50,60 +50,11 @@ export default function ClassroomScreen({ onBack }: { onBack?: () => void }) {
       if (res.success && Array.isArray(res.courses)) {
         setCourses(res.courses);
       } else {
-        // Fallback realistic course list
-        setCourses([
-          {
-            id: 'c1',
-            subject_code: '23ITC03',
-            subject_name: 'Distributed Systems',
-            section_name: 'Section E',
-            teacher_name: 'Dr. T Rajesh Kumar',
-            assignment_count: 2,
-          },
-          {
-            id: 'c2',
-            subject_code: '23IT502',
-            subject_name: 'Applied Cryptography',
-            section_name: 'Section E',
-            teacher_name: 'Ms. B Narmatha',
-            assignment_count: 3,
-          },
-          {
-            id: 'c3',
-            subject_code: '23CS502',
-            subject_name: 'Quality Assurance & Testing',
-            section_name: 'Section E',
-            teacher_name: 'Mr. Edwin',
-            assignment_count: 1,
-          },
-          {
-            id: 'c4',
-            subject_code: '23CS504',
-            subject_name: 'Cloud Infrastructure & DevOps',
-            section_name: 'Section E',
-            teacher_name: 'Dr. Priya',
-            assignment_count: 2,
-          },
-          {
-            id: 'c5',
-            subject_code: '23IT505',
-            subject_name: 'Mobile & Web Engineering',
-            section_name: 'Section E',
-            teacher_name: 'Ms. B Narmatha',
-            assignment_count: 2,
-          },
-          {
-            id: 'c6',
-            subject_code: 'TWM',
-            subject_name: 'Tutor Ward Mentorship',
-            section_name: 'Section E',
-            teacher_name: 'Ms. B Narmatha',
-            assignment_count: 0,
-          },
-        ]);
+        setCourses([]);
       }
     } catch (err) {
-      console.log('Error loading courses:', err);
+      console.error('Error loading courses:', err);
+      setCourses([]);
     } finally {
       setLoading(false);
     }
@@ -122,48 +73,27 @@ export default function ClassroomScreen({ onBack }: { onBack?: () => void }) {
     try {
       const [postsRes, peopleRes] = await Promise.all([
         mobileApi.classroom.getPosts({ subjectId: course.subject_id || course.id }),
-        mobileApi.classroom.getPeople({ subjectId: course.subject_id || course.id }),
+        mobileApi.classroom.getPeople({ subjectId: course.subject_id || course.id, sectionId: course.section_id }),
       ]);
 
-      if (postsRes.success && postsRes.posts) {
+      if (postsRes.success && Array.isArray(postsRes.posts)) {
         setPosts(postsRes.posts);
       } else {
-        // Fallback realistic stream posts
-        setPosts([
-          {
-            id: 'p1',
-            title: 'Week 12: Laboratory Module & Instructions',
-            content: 'Complete exercises 1 to 4 from the distributed systems lab manual. Submit your source zip before Thursday 5 PM.',
-            post_type: 'ASSIGNMENT',
-            created_at: new Date().toISOString(),
-            due_date: '2026-11-26',
-            max_points: 100,
-            author_name: course.teacher_name || 'Department Faculty',
-          },
-          {
-            id: 'p2',
-            title: 'Lecture Slides: Unit IV Consensus Algorithms',
-            content: 'Please find attached lecture notes covering Paxos and Raft protocols with implementation diagrams.',
-            post_type: 'MATERIAL',
-            created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
-            author_name: course.teacher_name || 'Department Faculty',
-          },
-        ]);
+        setPosts([]);
       }
 
       if (peopleRes.success) {
-        setPeople(peopleRes);
-      } else {
         setPeople({
-          teachers: [{ id: 't1', full_name: course.teacher_name || 'Course Instructor' }],
-          students: [
-            { id: 's1', full_name: 'ABDUL SHIYAM A', roll_number: '01', admission_number: '727824TUIT001' },
-            { id: 's2', full_name: 'Darshini B', roll_number: '02', admission_number: '727824TUIT002' },
-          ],
+          teachers: peopleRes.teachers || [],
+          students: peopleRes.students || [],
         });
+      } else {
+        setPeople({ teachers: [], students: [] });
       }
     } catch (err) {
-      console.log('Error loading course details:', err);
+      console.error('Error loading course details:', err);
+      setPosts([]);
+      setPeople({ teachers: [], students: [] });
     } finally {
       setLoadingPosts(false);
     }
@@ -176,7 +106,6 @@ export default function ClassroomScreen({ onBack }: { onBack?: () => void }) {
       setSubmitting(true);
       const res = await mobileApi.classroom.submitAssignment(selectedAssignment.id, {
         submissionText,
-        attachmentUrl: 'https://files.skct.edu.in/assignments/submission_code.zip',
       });
       if (res.success) {
         Alert.alert('Submitted', 'Your assignment has been submitted successfully.');

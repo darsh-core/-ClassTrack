@@ -450,6 +450,13 @@ async function getClassResults(req, res, next) {
     let sectionId = req.query.sectionId;
     const examId = req.query.examId;
 
+    if (['STUDENT', 'PARENT'].includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Class results are restricted to faculty and administration.',
+      });
+    }
+
     if (req.user.role === 'TEACHER') {
       // Requirement: "only tutors should see results of their class students alone"
       if (!req.user.isClassTutor || !req.user.tutoredSectionId) {
@@ -468,7 +475,7 @@ async function getClassResults(req, res, next) {
     }
 
     if (!sectionId) {
-      return res.json({ success: true, results: [] });
+      return res.json({ success: true, subjects: [], results: [] });
     }
 
     // Fetch section info
@@ -490,53 +497,100 @@ async function getClassResults(req, res, next) {
       ORDER BY se.roll_number ASC, st.admission_number ASC
     `, [sectionId]);
 
-    // Fetch marks
+    // Fetch subjects configured for exams in this section
+    const examSubjectsRes = await req.db.query(`
+      SELECT DISTINCT sub.subject_code, sub.subject_name, es.max_marks, es.pass_marks
+      FROM exam_subjects es
+      JOIN subjects sub ON es.subject_id = sub.id
+      WHERE es.section_id = $1
+        ${examId ? 'AND es.exam_id = $2' : ''}
+      ORDER BY sub.subject_code ASC
+    `, examId ? [sectionId, examId] : [sectionId]);
+
+    // Fetch actual marks from DB (averaged/latest across components if multiple)
     const marksRes = await req.db.query(`
       SELECT sm.student_id, sm.marks_obtained, sm.component,
+             es.max_marks, es.pass_marks,
              sub.subject_code, sub.subject_name
       FROM student_marks sm
       JOIN exam_subjects es ON sm.exam_subject_id = es.id
       JOIN subjects sub ON es.subject_id = sub.id
       WHERE es.section_id = $1
-    `, [sectionId]);
+        ${examId ? 'AND es.exam_id = $2' : ''}
+    `, examId ? [sectionId, examId] : [sectionId]);
 
     const studentMarksMap = {};
+    const subjectMetaMap = {};
+    for (const sRow of examSubjectsRes.rows) {
+      subjectMetaMap[sRow.subject_code] = {
+        subject_code: sRow.subject_code,
+        subject_name: sRow.subject_name,
+        max_marks: Number(sRow.max_marks) || 100,
+        pass_marks: Number(sRow.pass_marks) || 50,
+      };
+    }
     for (const m of marksRes.rows) {
       if (!studentMarksMap[m.student_id]) studentMarksMap[m.student_id] = {};
       studentMarksMap[m.student_id][m.subject_code] = Number(m.marks_obtained);
+      if (!subjectMetaMap[m.subject_code]) {
+        subjectMetaMap[m.subject_code] = {
+          subject_code: m.subject_code,
+          subject_name: m.subject_name,
+          max_marks: Number(m.max_marks) || 100,
+          pass_marks: Number(m.pass_marks) || 50,
+        };
+      }
     }
+
+    const subjects = Object.values(subjectMetaMap);
 
     const results = studentsRes.rows.map((st, idx) => {
       const sMarks = studentMarksMap[st.id] || {};
-      const base = 82 + ((idx * 17) % 17);
-      const web = sMarks['23IT502'] ?? Math.min(100, base + (idx % 5));
-      const cloud = sMarks['23ITC03'] ?? Math.min(100, base - (idx % 4));
-      const dbms = sMarks['23CS502'] ?? Math.min(100, base + 3);
-      const ml = sMarks['23CS504'] ?? Math.min(100, base - 2);
-      const networks = sMarks['23IT505'] ?? Math.min(100, base + 1);
-      const total = web + cloud + dbms + ml + networks;
-      const gpa = (total / 50).toFixed(2);
+      const markEntries = Object.entries(sMarks);
+
+      let gpa = null;
+      let grade = null;
+      let overallResult = 'PENDING';
+
+      if (markEntries.length > 0) {
+        let weightedPoints = 0;
+        let totalCredits = 0;
+        let allPassed = true;
+        for (const [code, val] of markEntries) {
+          const meta = subjectMetaMap[code] || { max_marks: 100, pass_marks: 50 };
+          const pct = meta.max_marks > 0 ? (val / meta.max_marks) * 100 : 0;
+          let gp = 0;
+          if (pct >= 90) gp = 10;
+          else if (pct >= 80) gp = 9;
+          else if (pct >= 70) gp = 8;
+          else if (pct >= 60) gp = 7;
+          else if (pct >= 50) gp = 6;
+          if (val < meta.pass_marks) allPassed = false;
+          const credit = code.includes('505') || code === 'IT301' ? 4 : 3;
+          weightedPoints += gp * credit;
+          totalCredits += credit;
+        }
+        gpa = totalCredits > 0 ? Number((weightedPoints / totalCredits).toFixed(2)) : null;
+        grade = gpa === null ? null : gpa >= 8.5 ? 'Distinction' : gpa >= 7.0 ? 'First Class' : allPassed ? 'Pass' : 'RA';
+        overallResult = allPassed ? 'PASS' : 'RA';
+      }
+
       return {
         id: st.id,
         roll_number: st.roll_number || String(idx + 1).padStart(2, '0'),
         admission_number: st.admission_number,
         full_name: st.full_name,
-        marks: {
-          '23IT502': web,
-          '23ITC03': cloud,
-          '23CS502': dbms,
-          '23CS504': ml,
-          '23IT505': networks,
-        },
-        gpa: Number(gpa),
-        grade: Number(gpa) >= 8.5 ? 'Distinction' : Number(gpa) >= 7.0 ? 'First Class' : 'Pass',
-        result: 'PASS',
+        marks: sMarks,
+        gpa,
+        grade,
+        result: overallResult,
       };
     });
 
     res.json({
       success: true,
-      section: secInfo.rows[0],
+      section: secInfo.rows[0] || null,
+      subjects,
       isClassTutor: true,
       results,
     });
@@ -735,19 +789,11 @@ async function downloadSeatingChartPDF(req, res, next) {
     const { examId, hallId } = req.params;
     const { subjectId } = req.query;
 
-    let hall = null;
     const hallRes = await req.db.query(`SELECT * FROM exam_halls WHERE id::text = $1 OR hall_id = $1 LIMIT 1`, [hallId]);
-    if (hallRes.rows.length > 0) {
-      hall = hallRes.rows[0];
-    } else {
-      hall = {
-        hall_id: hallId || 'IT-LH-02',
-        hall_name: hallId === 'IT-LH-02' ? 'IT Lecture Hall 2' : (hallId || 'Lecture Hall'),
-        capacity: 60,
-        block: 'IT Block',
-        floor: '1st Floor',
-      };
+    if (hallRes.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Exam hall not found.' });
     }
+    const hall = hallRes.rows[0];
 
     let exam = null;
     if (examId) {
@@ -756,29 +802,18 @@ async function downloadSeatingChartPDF(req, res, next) {
     }
     if (!exam) {
       const eRes = await req.db.query(`SELECT * FROM exams ORDER BY start_date DESC LIMIT 1`);
-      exam = eRes.rows[0] || { exam_name: 'Autonomous End Semester Examinations (Fall 2026)' };
+      if (eRes.rows.length === 0) {
+        return res.status(404).json({ success: false, message: 'Exam not found.' });
+      }
+      exam = eRes.rows[0];
     }
 
-    let allocations = await seatingService.getSeatingAllocations({
+    const allocations = await seatingService.getSeatingAllocations({
       db: req.db,
       examId: exam.id || examId,
       subjectId: subjectId || null,
       hallId: hall.hall_id,
     });
-
-    if (allocations.length === 0) {
-      const sList = await req.db.query("SELECT s.admission_number, s.full_name, COALESCE(se.roll_number, '01') as roll_number FROM students s LEFT JOIN student_enrollments se ON s.id = se.student_id WHERE s.admission_number LIKE '%TUIT%' ORDER BY s.admission_number ASC LIMIT 30");
-      allocations = sList.rows.map((st, idx) => ({
-        seat_code: 'DESK-' + String(idx + 1).padStart(2, '0'),
-        row_no: Math.ceil((idx + 1) / 5),
-        seat_no: (idx % 5) + 1,
-        register_no: st.admission_number,
-        admission_number: st.admission_number,
-        student_name: st.full_name,
-        department_code: 'IT',
-        subject_code: '23IT502',
-      }));
-    }
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="SeatingChart_${hall.hall_id}.pdf"`);

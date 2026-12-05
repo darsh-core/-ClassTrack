@@ -626,7 +626,7 @@ export default function Attendance() {
               My Attendance Dashboard & Calendar
             </h1>
             <p style={{ color: '#64748B', fontSize: '14px', marginTop: '4px' }}>
-              Sri Krishna College of Technology • {studentInfo.class_name || 'III Year IT'} - {studentInfo.section_name || 'Section E'}
+              {user?.institute?.name || 'Academic Portal'} • {[studentInfo.class_name, studentInfo.section_name].filter(Boolean).join(' - ') || '—'}
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

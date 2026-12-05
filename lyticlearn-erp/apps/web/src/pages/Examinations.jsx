@@ -397,11 +397,11 @@ export default function Examinations() {
           const parts = line.split(/[\t,]+/).map(p => p.trim());
           const stId = marksData[idx].studentId;
           updatedGrid[stId] = {
-            cia1: parts[0] || updatedGrid[stId]?.cia1 || '85',
-            cia2: parts[1] || updatedGrid[stId]?.cia2 || '88',
-            cia3: parts[2] || updatedGrid[stId]?.cia3 || '82',
-            model: parts[3] || updatedGrid[stId]?.model || '86',
-            assignment: parts[4] || updatedGrid[stId]?.assignment || '9',
+            cia1: parts[0] ?? updatedGrid[stId]?.cia1 ?? '',
+            cia2: parts[1] ?? updatedGrid[stId]?.cia2 ?? '',
+            cia3: parts[2] ?? updatedGrid[stId]?.cia3 ?? '',
+            model: parts[3] ?? updatedGrid[stId]?.model ?? '',
+            assignment: parts[4] ?? updatedGrid[stId]?.assignment ?? '',
           };
         }
       });
@@ -1175,11 +1175,11 @@ export default function Examinations() {
                         <tbody>
                           {marksData.map((m) => {
                             const stGrid = ciaGridScores[m.studentId] || {
-                              cia1: m.marksObtained || '85',
-                              cia2: '88',
-                              cia3: '82',
-                              model: '86',
-                              assignment: '9',
+                              cia1: m.marksObtained ?? '',
+                              cia2: '',
+                              cia3: '',
+                              model: '',
+                              assignment: '',
                             };
                             const comp = computeStudentInternal(stGrid, ciaScale);
 
@@ -1763,26 +1763,26 @@ export default function Examinations() {
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Candidate Register No</div>
                 <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace', marginTop: 2 }}>
-                  {myTicketData?.student?.register_no || user?.admissionNumber || '727824TUIT001'}
+                  {myTicketData?.student?.register_no || user?.student?.admissionNumber || user?.admissionNumber || '—'}
                 </div>
               </div>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Candidate Name</div>
                 <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', marginTop: 2 }}>
-                  {myTicketData?.student?.full_name || user?.fullName}
+                  {myTicketData?.student?.full_name || user?.fullName || '—'}
                 </div>
               </div>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Department & Section</div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginTop: 2 }}>
-                  {myTicketData?.student?.department_name || 'Information Technology'} ({myTicketData?.student?.section_name || 'Section E'})
+                  {myTicketData?.student?.department_name || myTicketData?.student?.class_name || '—'} {myTicketData?.student?.section_name ? `(${myTicketData.student.section_name})` : ''}
                 </div>
               </div>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Seating Status</div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: '#16A34A', display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                  <CheckCircle2 size={16} color="#16A34A" />
-                  <span>{myTicketData?.papers?.length || 5} / {myTicketData?.papers?.length || 5} Desks Confirmed</span>
+                <div style={{ fontSize: 14, fontWeight: 800, color: (myTicketData?.papers?.length || 0) > 0 ? '#16A34A' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                  <CheckCircle2 size={16} color={(myTicketData?.papers?.length || 0) > 0 ? '#16A34A' : '#94A3B8'} />
+                  <span>{myTicketData?.papers?.length || 0} Paper(s) Confirmed</span>
                 </div>
               </div>
             </div>

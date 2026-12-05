@@ -105,6 +105,8 @@ export const mobileApi = {
   academics: {
     getClasses: () => request('/academics/classes'),
     getSections: () => request('/academics/sections'),
+    getSubjects: () => request('/academics/subjects'),
+    getAcademicYears: () => request('/academics/academic-years'),
   },
   students: {
     getAll: (params: Record<string, any> = {}) => {
@@ -112,9 +114,15 @@ export const mobileApi = {
       return request(`/students${q ? `?${q}` : ''}`);
     },
     getById: (id: string) => request(`/students/${id}`),
+    getMyProfile: () => request('/students/profile/me'),
   },
   teachers: {
     getAll: () => request('/teachers'),
+    getMyProfile: () => request('/teachers/my-profile'),
+    getAssignments: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/teachers/assignments${q ? `?${q}` : ''}`);
+    },
   },
   attendance: {
     getSessions: (params: Record<string, any> = {}) => {
@@ -148,6 +156,9 @@ export const mobileApi = {
     },
     create: (data: { title: string; message: string; targetType?: string; sectionId?: string }) =>
       request('/announcements', { method: 'POST', body: JSON.stringify(data) }),
+    getNotifications: () => request('/announcements/notifications'),
+    markNotificationRead: (id: string) =>
+      request(`/announcements/notifications/${id}/read`, { method: 'PUT' }),
   },
   calendar: {
     get: (params = '') => request(`/academics/calendar${params ? `?${params}` : ''}`),
@@ -158,9 +169,17 @@ export const mobileApi = {
     getExamSubjects: (examId: string) => request(`/examinations/${examId}/subjects`),
     getSubjectMarks: (examSubjectId: string, component?: string) =>
       request(`/examinations/subjects/${examSubjectId}/marks${component ? `?component=${component}` : ''}`),
-    saveMarks: (data: any) => request('/examinations/marks', { method: 'POST', body: JSON.stringify(data) }),
+    recordMarks: (examSubjectId: string, data: any) =>
+      request(`/examinations/subjects/${examSubjectId}/marks`, { method: 'POST', body: JSON.stringify(data) }),
     getMyResults: () => request('/examinations/my-results'),
-    getHallTicket: (studentId: string, examId: string) => request(`/examinations/halltickets/${studentId}?examId=${examId}`),
+    getClassResults: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/examinations/class-results${q ? `?${q}` : ''}`);
+    },
+    getMyHallTicket: (examId?: string) =>
+      request(`/examinations/my-hallticket${examId ? `?examId=${examId}` : ''}`),
+    getHallTicket: (studentId: string, examId?: string) =>
+      request(`/examinations/halltickets/${studentId}${examId ? `?examId=${examId}` : ''}`),
   },
   classroom: {
     getCourses: (params: Record<string, any> = {}) => {
@@ -187,7 +206,18 @@ export const mobileApi = {
     },
     submit: (data: any) => request('/leaves', { method: 'POST', body: JSON.stringify(data) }),
     review: (id: string, status: string, remarks?: string) =>
-      request(`/leaves/${id}/review`, { method: 'PATCH', body: JSON.stringify({ status, remarks }) }),
+      request(`/leaves/${id}/status`, { method: 'PUT', body: JSON.stringify({ status, remarks }) }),
+  },
+  reports: {
+    getStudents: () => request('/reports/students'),
+    getAttendance: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/reports/attendance${q ? `?${q}` : ''}`);
+    },
+    getFees: () => request('/reports/fees'),
+  },
+  settings: {
+    get: () => request('/settings'),
   },
   parents: {
     getAll: (params: Record<string, any> = {}) => {

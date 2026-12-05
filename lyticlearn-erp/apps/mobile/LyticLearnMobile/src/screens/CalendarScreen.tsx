@@ -61,15 +61,21 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
     loadData();
   };
 
-  // Dropdown 1: Month Options
-  const monthOptions = [
-    { label: 'All Months', shortLabel: 'All', value: 'ALL' },
-    { label: 'Jan (2027)', shortLabel: 'Jan', value: '2027-01' },
-    { label: 'Feb (2027)', shortLabel: 'Feb', value: '2027-02' },
-    { label: 'Mar (2027)', shortLabel: 'Mar', value: '2027-03' },
-    { label: 'Apr (2027)', shortLabel: 'Apr', value: '2027-04' },
-    { label: 'Dec (2026)', shortLabel: 'Dec', value: '2026-12' },
-  ];
+  // Dropdown 1: Month Options derived dynamically from calendarDays
+  const monthOptions = React.useMemo(() => {
+    const ymList = Array.from(
+      new Set(calendarDays.map((d) => String(d.calendar_date || '').slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)))
+    ).sort();
+    return [
+      { label: 'All Months', shortLabel: 'All', value: 'ALL' },
+      ...ymList.map((ym) => {
+        const [y, m] = ym.split('-');
+        const dt = new Date(Number(y), Number(m) - 1, 1);
+        const shortLabel = dt.toLocaleDateString('en-US', { month: 'short' });
+        return { label: `${shortLabel} (${y})`, shortLabel, value: ym };
+      }),
+    ];
+  }, [calendarDays]);
 
   // Dropdown 2: Type Options
   const typeOptions: { label: string; shortLabel: string; value: 'ALL' | 'WORKING' | 'HOLIDAY' | 'EXAM' }[] = [
@@ -129,31 +135,35 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
             </View>
           </View>
           <Text style={[styles.bannerSub, { color: themeColors.textPrimary }]}>
-            {user?.institute?.name || 'Sri Krishna College of Technology'}
+            {user?.institute?.name || 'Academic Portal'}
           </Text>
-          <Text style={[styles.bannerRange, { color: themeColors.textSecondary }]}>01-Dec-2026 to 30-Apr-2027</Text>
+          <Text style={[styles.bannerRange, { color: themeColors.textSecondary }]}>
+            {calendarDays.length > 0
+              ? `${calendarDays[0].calendar_date} to ${calendarDays[calendarDays.length - 1].calendar_date}`
+              : 'Database Academic Calendar'}
+          </Text>
         </View>
 
         {/* KPI Metrics */}
         <View style={styles.metricsRow}>
           <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
             <Text style={[styles.metricLabel, { color: themeColors.textSecondary }]}>Total Days</Text>
-            <Text style={[styles.metricVal, { color: themeColors.textPrimary }]}>{summary?.total_days || calendarDays.length || 151}</Text>
+            <Text style={[styles.metricVal, { color: themeColors.textPrimary }]}>{summary?.totalDays ?? summary?.total_days ?? calendarDays.length}</Text>
           </View>
 
           <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
             <Text style={[styles.metricLabel, { color: '#16A34A' }]}>Working</Text>
-            <Text style={[styles.metricVal, { color: '#16A34A' }]}>{summary?.working_days || 84}</Text>
+            <Text style={[styles.metricVal, { color: '#16A34A' }]}>{summary?.workingDays ?? summary?.working_days ?? calendarDays.filter(d => d.is_working_day).length}</Text>
           </View>
 
           <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
             <Text style={[styles.metricLabel, { color: '#D97706' }]}>Holidays</Text>
-            <Text style={[styles.metricVal, { color: '#D97706' }]}>{summary?.holidays || 67}</Text>
+            <Text style={[styles.metricVal, { color: '#D97706' }]}>{summary?.holidays ?? calendarDays.filter(d => d.is_holiday).length}</Text>
           </View>
 
           <View style={[styles.metricCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
             <Text style={[styles.metricLabel, { color: '#9333EA' }]}>Exams</Text>
-            <Text style={[styles.metricVal, { color: '#9333EA' }]}>{summary?.exam_days || 4}</Text>
+            <Text style={[styles.metricVal, { color: '#9333EA' }]}>{summary?.examDays ?? summary?.exam_days ?? calendarDays.filter(d => d.is_exam_day).length}</Text>
           </View>
         </View>
 

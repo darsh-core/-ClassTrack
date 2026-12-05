@@ -23,6 +23,15 @@ interface AuthUser {
     tutoredSectionId?: string;
   };
   isClassTutor?: boolean;
+  student?: {
+    id?: string;
+    admissionNumber?: string;
+    rollNumber?: string;
+    className?: string;
+    sectionName?: string;
+    classId?: string;
+    sectionId?: string;
+  };
   parent?: any;
   children?: any[];
 }
@@ -49,7 +58,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setApiToken(token);
   }, [token]);
 
-  const login = async (email: string, password: string, instituteCode = 'VIVIDARSH001') => {
+  const login = async (email: string, password: string, instituteCode?: string) => {
     setLoading(true);
     try {
       const res = await mobileApi.auth.login({ email, password, instituteCode });

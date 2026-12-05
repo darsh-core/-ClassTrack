@@ -1,71 +1,135 @@
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 
 export default function ReportsScreen() {
-  const { isDark, colors: themeColors } = useTheme();
+  const { colors: themeColors } = useTheme();
   const { user } = useAuth();
+  const [studentReport, setStudentReport] = useState<any>(null);
+  const [attendanceReport, setAttendanceReport] = useState<any>(null);
+  const [feeReport, setFeeReport] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const reportItems = [
-    {
-      title: 'Student Attendance Summary Report',
-      period: 'Fall Semester 2026',
-      metric: '90.5% Average Attendance',
-      highlight: '#16A34A',
-      desc: 'Complete audit of student roll calls, present ratios, and long leaves.',
-    },
-    {
-      title: 'Course-wise Academic Pass Percentages',
-      period: 'Continuous Assessment - 2',
-      metric: '97.2% Pass Percentage',
-      highlight: '#0284C7',
-      desc: 'Subject analytics across Web Dev, Cloud, DBMS, ML, and Networks.',
-    },
-    {
-      title: 'Department Fee Reconciliation Report',
-      period: 'Academic Year 2026-27',
-      metric: '100% Reconciled',
-      highlight: '#7C3AED',
-      desc: 'All 63 student tuition and van fee invoices fully cleared.',
-    },
-    {
-      title: 'Faculty Teaching & Workload Report',
-      period: 'Fall Semester 2026',
-      metric: '18 Contact Hours / Week',
-      highlight: '#D97706',
-      desc: 'Faculty lecture schedules, laboratory batches, and mentoring assignments.',
-    },
-  ];
+  const loadReports = useCallback(async () => {
+    try {
+      const [sRes, aRes, fRes] = await Promise.all([
+        mobileApi.reports.getStudents().catch(() => null),
+        mobileApi.reports.getAttendance().catch(() => null),
+        mobileApi.reports.getFees().catch(() => null),
+      ]);
+      setStudentReport(sRes?.report || null);
+      setAttendanceReport(aRes?.report || null);
+      setFeeReport(fRes?.report || null);
+    } catch (err) {
+      console.error('Failed to load reports:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadReports();
+  }, [loadReports]);
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: themeColors.bgLight, justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  const classDistribution = studentReport?.classDistribution || [];
+  const sectionAttendance = attendanceReport?.sectionAttendance || [];
+  const feeBreakdown = feeReport?.classFeeBreakdown || [];
+
+  const totalStudents = classDistribution.reduce((acc: number, c: any) => acc + Number(c.student_count || 0), 0);
+  const avgAtt = sectionAttendance.length > 0
+    ? Math.round(sectionAttendance.reduce((acc: number, r: any) => acc + Number(r.percentage || 0), 0) / sectionAttendance.length)
+    : 0;
+  const totalInvoiced = feeBreakdown.reduce((acc: number, r: any) => acc + Number(r.invoiced || 0), 0);
+  const totalCollected = feeBreakdown.reduce((acc: number, r: any) => acc + Number(r.collected || 0), 0);
+  const totalOutstanding = Math.max(0, totalInvoiced - totalCollected);
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: themeColors.bgLight }]}
+      contentContainerStyle={[styles.content, { paddingBottom: 110 }]}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            loadReports();
+          }}
+          tintColor={colors.primary}
+        />
+      }
+    >
       <View style={styles.banner}>
         <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>Executive & Academic Reports</Text>
         <Text style={styles.bannerSub}>
-          {user?.institute?.name || 'Sri Krishna College of Technology'} • Official Audits
+          {user?.institute?.name || 'Academic Portal'} • Live Database Analytics
         </Text>
       </View>
 
-      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Generated Reports</Text>
+      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Database Summary</Text>
       <View style={styles.list}>
-        {reportItems.map((r, idx) => (
-          <View key={idx} style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-            <View style={styles.topRow}>
-              <Text style={[styles.reportTitle, { color: themeColors.textPrimary }]}>{r.title}</Text>
-              <Text style={[styles.metricText, { color: r.highlight }]}>{r.metric}</Text>
-            </View>
-            <Text style={styles.periodText}>{r.period}</Text>
-            <Text style={[styles.descText, { color: themeColors.textSecondary }]}>{r.desc}</Text>
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+          <View style={styles.topRow}>
+            <Text style={[styles.reportTitle, { color: themeColors.textPrimary }]}>Student Enrollment Summary</Text>
+            <Text style={[styles.metricText, { color: '#0284C7' }]}>{totalStudents} Students</Text>
           </View>
-        ))}
+          {classDistribution.length === 0 ? (
+            <Text style={[styles.descText, { color: themeColors.textSecondary }]}>No class enrollment records available.</Text>
+          ) : (
+            classDistribution.map((c: any, idx: number) => (
+              <Text key={idx} style={[styles.descText, { color: themeColors.textSecondary }]}>
+                {c.class_name}: {c.student_count} enrolled
+              </Text>
+            ))
+          )}
+        </View>
+
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+          <View style={styles.topRow}>
+            <Text style={[styles.reportTitle, { color: themeColors.textPrimary }]}>Section Attendance Breakdown</Text>
+            <Text style={[styles.metricText, { color: '#16A34A' }]}>{avgAtt}% Avg</Text>
+          </View>
+          {sectionAttendance.length === 0 ? (
+            <Text style={[styles.descText, { color: themeColors.textSecondary }]}>No attendance sessions recorded yet.</Text>
+          ) : (
+            sectionAttendance.map((s: any, idx: number) => (
+              <Text key={idx} style={[styles.descText, { color: themeColors.textSecondary }]}>
+                {s.class_name} - {s.section_name}: {s.percentage}% ({s.present_count}/{s.total_records})
+              </Text>
+            ))
+          )}
+        </View>
+
+        {feeReport && (
+          <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+            <View style={styles.topRow}>
+              <Text style={[styles.reportTitle, { color: themeColors.textPrimary }]}>Fee Reconciliation Summary</Text>
+              <Text style={[styles.metricText, { color: '#7C3AED' }]}>₹{totalCollected.toLocaleString()}</Text>
+            </View>
+            <Text style={[styles.descText, { color: themeColors.textSecondary }]}>
+              Total Invoiced: ₹{totalInvoiced.toLocaleString()} • Outstanding: ₹{totalOutstanding.toLocaleString()}
+            </Text>
+          </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -130,12 +194,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Roboto',
     fontSize: 12.5,
     fontWeight: '800',
-  },
-  periodText: {
-    fontFamily: 'Roboto',
-    fontSize: 11.5,
-    color: '#0284C7',
-    marginTop: 4,
   },
   descText: {
     fontFamily: 'Roboto',

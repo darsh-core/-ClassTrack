@@ -101,7 +101,40 @@ async function getDashboard(req, res, next) {
         const collected = Number(feeRes.rows[0].total_collected);
         const outstanding = Math.max(0, invoiced - collected);
 
-        // 5. Upcoming exams
+        // 5. Section-wise enrollment & attendance summary
+        const sectionsSummaryRes = await req.db.query(`
+          SELECT sec.id AS section_id, sec.section_name, c.id AS class_id, c.class_name,
+                 u.full_name AS tutor_name,
+                 COUNT(DISTINCT se.student_id) AS total_students,
+                 COUNT(DISTINCT CASE WHEN ar.status = 'PRESENT' THEN ar.id END) AS present_records,
+                 COUNT(DISTINCT ar.id) AS total_records
+          FROM sections sec
+          JOIN classes c ON sec.class_id = c.id
+          LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+          LEFT JOIN users u ON t.user_id = u.id
+          LEFT JOIN student_enrollments se ON sec.id = se.section_id AND se.status = 'ACTIVE'
+          LEFT JOIN attendance_sessions sess ON sec.id = sess.section_id
+          LEFT JOIN attendance_records ar ON sess.id = ar.session_id
+          ${classId && classId !== 'ALL' ? 'WHERE c.id = $1' : ''}
+          GROUP BY sec.id, sec.section_name, c.id, c.class_name, u.full_name
+          ORDER BY c.class_name ASC, sec.section_name ASC
+        `, classId && classId !== 'ALL' ? [classId] : []);
+
+        const sectionsSummary = sectionsSummaryRes.rows.map(r => {
+          const totalRec = parseInt(r.total_records || 0, 10);
+          const presentRec = parseInt(r.present_records || 0, 10);
+          return {
+            sectionId: r.section_id,
+            sectionName: r.section_name,
+            classId: r.class_id,
+            className: r.class_name,
+            tutorName: r.tutor_name || null,
+            totalStudents: parseInt(r.total_students || 0, 10),
+            attendancePercentage: totalRec > 0 ? Math.round((presentRec / totalRec) * 1000) / 10 : null,
+          };
+        });
+
+        // 6. Upcoming exams
         const examsRes = await req.db.query(`
           SELECT e.id, e.exam_name, e.start_date, e.end_date, e.status, ay.name AS academic_year_name
           FROM exams e
@@ -111,7 +144,7 @@ async function getDashboard(req, res, next) {
           LIMIT 5
         `);
 
-        // 6. Recent announcements
+        // 7. Recent announcements
         const annRes = await req.db.query(`
           SELECT a.id, a.title, a.message, a.target_type, a.created_at, u.full_name AS created_by_name
           FROM announcements a
@@ -120,16 +153,19 @@ async function getDashboard(req, res, next) {
           LIMIT 10
         `);
 
+        const pendingLeavesCount = parseInt(leaveRes.rows[0]?.count || leaveRes.rows[0]?.['COUNT(*)'] || 0, 10);
+
         return res.json({
           success: true,
           role,
           classes: classesListRes.rows,
+          sectionsSummary,
           selectedClassId: classId || 'ALL',
           metrics: {
             totalStudents: parseInt(studentCountRes.rows[0]?.count || studentCountRes.rows[0]?.['COUNT(*)'] || 0, 10),
             totalTeachers: parseInt(teacherCountRes.rows[0]?.count || teacherCountRes.rows[0]?.['COUNT(*)'] || 0, 10),
             totalClasses: parseInt(classCountRes.rows[0]?.count || classCountRes.rows[0]?.['COUNT(*)'] || 0, 10),
-            pendingLeaves: parseInt(leaveRes.rows[0]?.count || leaveRes.rows[0]?.['COUNT(*)'] || 0, 10),
+            pendingLeaves: pendingLeavesCount,
             todayAttendance: {
               totalMarked,
               presentCount,
@@ -140,7 +176,6 @@ async function getDashboard(req, res, next) {
               latePct,
               percentage: presentPct,
             },
-            pendingLeaves: parseInt(leaveRes.rows[0].count, 10),
             fees: {
               totalInvoiced: invoiced,
               totalCollected: collected,
@@ -185,33 +220,39 @@ async function getDashboard(req, res, next) {
           WHERE calendar_date = CURRENT_DATE
           LIMIT 1;
         `);
-        const todayCal = calRes.rows[0] || {
-          day_order: 'III',
-          day_name: 'Wednesday',
-          working_day_count: 'W112',
-          is_working_day: true,
-          is_holiday: false,
-          activity: null
-        };
-        const dayOrder = todayCal.day_order || 'III';
+        const todayCal = calRes.rows[0] || null;
+        const dayOrder = todayCal?.day_order || null;
 
         // Day of week: Sunday=0, Monday=1, ... Saturday=6 in JS, map to 1-7 (Mon-Sun)
         const jsDay = new Date().getDay();
         const dow = jsDay === 0 ? 7 : jsDay;
 
         // Today's timetable (matched by current Day Order or day_of_week)
-        const timetableRes = await req.db.query(`
-          SELECT te.*, c.class_name, s.section_name, sub.subject_name, sub.subject_code,
-                 to_char(te.start_time, 'HH12:MI AM') AS formatted_start_time,
-                 to_char(te.end_time, 'HH12:MI AM') AS formatted_end_time
-          FROM timetable_entries te
-          JOIN teacher_assignments ta ON te.teacher_assignment_id = ta.id
-          JOIN classes c ON ta.class_id = c.id
-          JOIN sections s ON ta.section_id = s.id
-          JOIN subjects sub ON ta.subject_id = sub.id
-          WHERE ta.teacher_id = $1 AND (te.day_order = $2 OR (te.day_order IS NULL AND te.day_of_week = $3))
-          ORDER BY te.period_number ASC
-        `, [tId, dayOrder, dow]);
+        const timetableRes = dayOrder
+          ? await req.db.query(`
+              SELECT te.*, c.class_name, s.section_name, sub.subject_name, sub.subject_code,
+                     to_char(te.start_time, 'HH12:MI AM') AS formatted_start_time,
+                     to_char(te.end_time, 'HH12:MI AM') AS formatted_end_time
+              FROM timetable_entries te
+              JOIN teacher_assignments ta ON te.teacher_assignment_id = ta.id
+              JOIN classes c ON ta.class_id = c.id
+              JOIN sections s ON ta.section_id = s.id
+              JOIN subjects sub ON ta.subject_id = sub.id
+              WHERE ta.teacher_id = $1 AND (te.day_order = $2 OR (te.day_order IS NULL AND te.day_of_week = $3))
+              ORDER BY te.period_number ASC
+            `, [tId, dayOrder, dow])
+          : await req.db.query(`
+              SELECT te.*, c.class_name, s.section_name, sub.subject_name, sub.subject_code,
+                     to_char(te.start_time, 'HH12:MI AM') AS formatted_start_time,
+                     to_char(te.end_time, 'HH12:MI AM') AS formatted_end_time
+              FROM timetable_entries te
+              JOIN teacher_assignments ta ON te.teacher_assignment_id = ta.id
+              JOIN classes c ON ta.class_id = c.id
+              JOIN sections s ON ta.section_id = s.id
+              JOIN subjects sub ON ta.subject_id = sub.id
+              WHERE ta.teacher_id = $1 AND te.day_order IS NULL AND te.day_of_week = $2
+              ORDER BY te.period_number ASC
+            `, [tId, dow]);
 
         // All weekly timetable entries for this teacher
         const allTimetableRes = await req.db.query(`
@@ -240,28 +281,20 @@ async function getDashboard(req, res, next) {
         if (tutorRes.rows.length > 0) {
           const secRow = tutorRes.rows[0];
           const leavesCountRes = await req.db.query(`
-            SELECT COUNT(*) FROM leave_requests lr
+            SELECT COUNT(*) AS count FROM leave_requests lr
             JOIN student_enrollments se ON lr.student_id = se.student_id
             WHERE se.section_id = $1 AND lr.status IN ('PENDING', 'SUBMITTED')
           `, [secRow.section_id]);
-          pendingLeavesCount = parseInt(leavesCountRes.rows[0].count, 10) || 0;
+          pendingLeavesCount = parseInt(leavesCountRes.rows[0]?.count || 0, 10);
+          const totalInSec = parseInt(secRow.total_students || 0, 10);
 
           tutoredSection = {
             sectionId: secRow.section_id,
             sectionName: secRow.section_name,
             className: secRow.class_name,
-            totalStudents: parseInt(secRow.total_students, 10) || 73,
-            menteesCount: 30,
+            totalStudents: totalInSec,
+            menteesCount: totalInSec,
             pendingLeavesCount
-          };
-        } else {
-          // Fallback tutor batch info for Ms. B Narmatha
-          tutoredSection = {
-            sectionName: 'Section E',
-            className: 'III Year IT',
-            totalStudents: 73,
-            menteesCount: 30,
-            pendingLeavesCount: 2
           };
         }
 
@@ -293,20 +326,20 @@ async function getDashboard(req, res, next) {
           role,
           teacherProfile,
           todayCal: {
-            dayOrder: todayCal.day_order || 'III',
-            dayName: todayCal.day_name || 'Wednesday',
-            workingDayCount: todayCal.working_day_count || 'W112',
-            isWorkingDay: todayCal.is_working_day,
-            isHoliday: todayCal.is_holiday,
-            activity: todayCal.activity
+            dayOrder: todayCal?.day_order || null,
+            dayName: todayCal?.day_name || null,
+            workingDayCount: todayCal?.working_day_count || null,
+            isWorkingDay: todayCal?.is_working_day ?? null,
+            isHoliday: todayCal?.is_holiday ?? null,
+            activity: todayCal?.activity || null
           },
           metrics: {
             assignedClassesCount: assignmentsRes.rows.length,
             todayPeriodsCount: timetableRes.rows.length,
-            weeklyTeachingHours: allTimetableRes.rows.length || 7,
+            weeklyTeachingHours: allTimetableRes.rows.length,
             activeHomeworkCount: homeworkRes.rows.length,
-            menteesCount: tutoredSection?.menteesCount || 30,
-            pendingLeavesCount: pendingLeavesCount || tutoredSection?.pendingLeavesCount || 0
+            menteesCount: tutoredSection ? tutoredSection.menteesCount : 0,
+            pendingLeavesCount: pendingLeavesCount || (tutoredSection?.pendingLeavesCount ?? 0)
           },
           assignments: assignmentsRes.rows,
           todayTimetable: timetableRes.rows,
@@ -499,11 +532,11 @@ async function getDashboard(req, res, next) {
           WHERE calendar_date = CURRENT_DATE
           LIMIT 1;
         `);
-        const todayCal = calRes.rows[0];
-        const dayOrder = todayCal?.day_order || 'V'; // Default to V if outside calendar range
+        const todayCal = calRes.rows[0] || null;
+        const dayOrder = todayCal?.day_order || null;
 
         let todaySchedule = [];
-        if (sectionId) {
+        if (sectionId && dayOrder) {
           const scheduleRes = await req.db.query(`
             SELECT te.period_number, te.day_order,
                    to_char(te.start_time, 'HH12:MI AM') AS start_time,
@@ -560,18 +593,80 @@ async function getDashboard(req, res, next) {
           LIMIT 4;
         `);
 
-        // 7. Latest Examination GPA & Result
-        const marksRes = await req.db.query(`
-          SELECT e.exam_name, e.status, COUNT(sm.id) AS subjects_count,
-                 ROUND(AVG(sm.marks_obtained), 1) AS avg_marks
-          FROM exams e
-          JOIN exam_subjects es ON e.id = es.exam_id
-          JOIN student_marks sm ON es.id = sm.exam_subject_id
-          WHERE sm.student_id = $1 AND e.status = 'COMPLETED'
-          GROUP BY e.id, e.exam_name, e.status
-          LIMIT 1;
+        // 7. Examination GPA & Semester History from real DB marks
+        const marksHistoryRes = await req.db.query(`
+          SELECT e.id AS exam_id, e.exam_name, e.status, e.start_date,
+                 sm.marks_obtained, es.max_marks, es.pass_marks, sub.subject_code
+          FROM student_marks sm
+          JOIN exam_subjects es ON sm.exam_subject_id = es.id
+          JOIN exams e ON es.exam_id = e.id
+          JOIN subjects sub ON es.subject_id = sub.id
+          WHERE sm.student_id = $1
+          ORDER BY e.start_date ASC, sub.subject_code ASC
         `, [studentId]);
-        const latestExam = marksRes.rows[0] || null;
+
+        const examGroups = {};
+        for (const r of marksHistoryRes.rows) {
+          if (!examGroups[r.exam_id]) {
+            examGroups[r.exam_id] = {
+              examId: r.exam_id,
+              examName: r.exam_name,
+              status: r.status,
+              startDate: r.start_date,
+              totalMarks: 0,
+              coursesCount: 0,
+              weightedPoints: 0,
+              totalCredits: 0,
+              arrears: 0,
+            };
+          }
+          const m = Number(r.marks_obtained);
+          const maxM = Number(r.max_marks) || 100;
+          const pct = maxM > 0 ? (m / maxM) * 100 : 0;
+          let gp = 0;
+          if (pct >= 90) gp = 10;
+          else if (pct >= 80) gp = 9;
+          else if (pct >= 70) gp = 8;
+          else if (pct >= 60) gp = 7;
+          else if (pct >= 50) gp = 6;
+          if (m < Number(r.pass_marks || 50)) examGroups[r.exam_id].arrears += 1;
+
+          const credit = (r.subject_code || '').includes('505') || r.subject_code === 'IT301' ? 4 : 3;
+          examGroups[r.exam_id].totalMarks += m;
+          examGroups[r.exam_id].coursesCount += 1;
+          examGroups[r.exam_id].weightedPoints += gp * credit;
+          examGroups[r.exam_id].totalCredits += credit;
+        }
+
+        const semesterHistory = Object.values(examGroups).map((eg, i, arr) => {
+          const sgpa = eg.totalCredits > 0 ? Number((eg.weightedPoints / eg.totalCredits).toFixed(2)) : 0;
+          return {
+            semester: eg.examName,
+            code: eg.examName,
+            term: eg.startDate || null,
+            sgpa,
+            credits: eg.totalCredits,
+            earnedCredits: eg.arrears === 0 ? eg.totalCredits : 0,
+            coursesCount: eg.coursesCount,
+            status: eg.arrears === 0 ? 'PASS' : 'RA',
+            isCurrent: i === arr.length - 1,
+          };
+        });
+
+        const totalCreditsRegistered = semesterHistory.reduce((acc, s) => acc + s.credits, 0);
+        const totalCreditsEarned = semesterHistory.reduce((acc, s) => acc + s.earnedCredits, 0);
+        const totalArrears = Object.values(examGroups).reduce((acc, s) => acc + s.arrears, 0);
+        const cumulativeCgpa = semesterHistory.length > 0
+          ? Number((semesterHistory.reduce((acc, s) => acc + s.sgpa, 0) / semesterHistory.length).toFixed(2))
+          : null;
+        const highestSgpa = semesterHistory.length > 0
+          ? Math.max(...semesterHistory.map(s => s.sgpa))
+          : null;
+        const latestExam = semesterHistory.length > 0 ? {
+          exam_name: semesterHistory[semesterHistory.length - 1].semester,
+          sgpa: semesterHistory[semesterHistory.length - 1].sgpa,
+          subjects_count: semesterHistory[semesterHistory.length - 1].coursesCount,
+        } : null;
 
         // 8. Recent Leave / OD requests
         const leaveRes = await req.db.query(`
@@ -598,28 +693,22 @@ async function getDashboard(req, res, next) {
             isExamEligible: attendancePercentage >= 75.0,
             subjectAttendance: subjectAttendance.slice(0, 6),
             pendingFeesCount: invRes.rows.filter(i => i.status === 'UNPAID' || i.status === 'PARTIAL').length,
-            latestGpa: 8.64, // Fall 2026 SGPA
-            academicPerformance: {
-              cumulativeCgpa: 8.64,
-              totalCreditsEarned: 114,
-              totalCreditsRegistered: 114,
-              standing: 'First Class with Distinction',
-              classification: 'DISTINCTION',
-              arrearsCount: 0,
-              highestSgpa: 8.82,
-              semesterHistory: [
-                { semester: 'Semester 1', code: 'SEM I', term: 'Odd 2024', sgpa: 8.42, credits: 22, earnedCredits: 22, coursesCount: 7, status: 'PASS' },
-                { semester: 'Semester 2', code: 'SEM II', term: 'Even 2025', sgpa: 8.55, credits: 24, earnedCredits: 24, coursesCount: 8, status: 'PASS' },
-                { semester: 'Semester 3', code: 'SEM III', term: 'Odd 2025', sgpa: 8.78, credits: 23, earnedCredits: 23, coursesCount: 7, status: 'PASS' },
-                { semester: 'Semester 4', code: 'SEM IV', term: 'Even 2026', sgpa: 8.82, credits: 24, earnedCredits: 24, coursesCount: 8, status: 'PASS' },
-                { semester: 'Semester 5', code: 'SEM V', term: 'Fall 2026', sgpa: 8.64, credits: 21, earnedCredits: 21, coursesCount: 5, status: 'PASS', isCurrent: true }
-              ]
-            },
+            latestGpa: latestExam ? latestExam.sgpa : null,
+            academicPerformance: semesterHistory.length > 0 ? {
+              cumulativeCgpa,
+              totalCreditsEarned,
+              totalCreditsRegistered,
+              standing: cumulativeCgpa >= 8.5 ? 'First Class with Distinction' : cumulativeCgpa >= 6.5 ? 'First Class' : 'Second Class',
+              classification: cumulativeCgpa >= 8.5 ? 'DISTINCTION' : 'REGULAR',
+              arrearsCount: totalArrears,
+              highestSgpa,
+              semesterHistory,
+            } : null,
           },
           todaySchedule: {
             dayOrder,
-            dayName: todayCal?.day_name || 'Monday',
-            activity: todayCal?.activity || 'Regular Class Working Day',
+            dayName: todayCal?.day_name || null,
+            activity: todayCal?.activity || null,
             periods: todaySchedule,
           },
           invoices: invRes.rows,

@@ -27,31 +27,39 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
   const { user } = useAuth();
   const isStudent = user?.role === 'STUDENT';
 
-  // ==========================================
-  // 1. FILTER DROPDOWN OPTIONS
-  // ==========================================
-  const classOptions = [
-    { id: 'ALL', label: 'All Classes / Sections (73)', shortLabel: 'All Classes' },
-    { id: '1f8361fc-ab2c-473d-92c4-451c8e26b8ea', label: 'III Year IT • Section E (63)', shortLabel: 'III IT • Sec E' },
-    { id: '731ca881-7aef-42ac-983c-0e34e59b27cd', label: 'III Year IT • Section G (10)', shortLabel: 'III IT • Sec G' },
-    { id: 'f94f44ff-50ce-4dbe-a3f3-bdcf2fc4402d', label: 'II Year IT • Section A (60)', shortLabel: 'II IT • Sec A' },
-  ];
-
-  const examOptions = [
-    { id: 'END_SEM', label: 'End Semester Examination (Fall 2026)', shortLabel: 'End Semester' },
-    { id: 'MODEL', label: 'Autonomous Model Examination', shortLabel: 'Model Exam' },
-    { id: 'CIA_2', label: 'Continuous Internal Assessment - 2', shortLabel: 'CIA-2' },
-    { id: 'CIA_1', label: 'Continuous Internal Assessment - 1', shortLabel: 'CIA-1' },
-  ];
-
-  // State
-  const [selectedClass, setSelectedClass] = useState(classOptions[1]); // Default Section E
-  const [selectedExam, setSelectedExam] = useState(examOptions[0]);
+  // State & DB Data
+  const [sectionsList, setSectionsList] = useState<any[]>([]);
+  const [examsList, setExamsList] = useState<any[]>([]);
+  const [selectedClassId, setSelectedClassId] = useState<string>('');
+  const [selectedExamId, setSelectedExamId] = useState<string>('');
   const [classDropdownOpen, setClassDropdownOpen] = useState(false);
   const [examDropdownOpen, setExamDropdownOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const [students, setStudents] = useState<any[]>([]);
+  const [classResults, setClassResults] = useState<any[]>([]);
+  const [resultSubjects, setResultSubjects] = useState<any[]>([]);
+  const [sectionInfo, setSectionInfo] = useState<any>(null);
+  const [accessRestrictedMsg, setAccessRestrictedMsg] = useState('');
   const [loading, setLoading] = useState(true);
+
+  const classOptions = [
+    ...sectionsList.map((s) => ({
+      id: s.id,
+      label: `${s.class_name || ''} • ${s.section_name || ''}`,
+      shortLabel: s.section_name || 'Section',
+    })),
+  ];
+
+  const examOptions = [
+    { id: '', label: 'All Examinations', shortLabel: 'All Exams' },
+    ...examsList.map((e) => ({
+      id: e.id,
+      label: e.exam_name,
+      shortLabel: e.exam_name,
+    })),
+  ];
+
+  const selectedClass = classOptions.find((c) => c.id === selectedClassId) || classOptions[0] || { id: '', label: 'Default Section', shortLabel: 'Section' };
+  const selectedExam = examOptions.find((e) => e.id === selectedExamId) || examOptions[0];
 
   // Student specific state
   const [studentResults, setStudentResults] = useState<any>(null);
@@ -60,75 +68,80 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
     if (isStudent) {
       loadStudentResults();
     } else {
-      loadAllStudents();
+      loadStaffFilters();
     }
   }, [isStudent]);
+
+  useEffect(() => {
+    if (!isStudent) {
+      loadClassResults();
+    }
+  }, [isStudent, selectedClassId, selectedExamId]);
 
   const loadStudentResults = async () => {
     try {
       setLoading(true);
       const res = await mobileApi.examinations.getMyResults();
-      if (res.success) {
+      if (res?.success) {
         setStudentResults(res);
+      } else {
+        setStudentResults(null);
       }
     } catch (err) {
       console.error('Error fetching student results:', err);
+      setStudentResults(null);
     } finally {
       setLoading(false);
     }
   };
 
-  const loadAllStudents = async () => {
+  const loadStaffFilters = async () => {
+    try {
+      const [secRes, exRes] = await Promise.all([
+        mobileApi.academics.getSections().catch(() => ({ sections: [] })),
+        mobileApi.examinations.getExams().catch(() => ({ exams: [] })),
+      ]);
+      const secs = secRes?.sections || [];
+      setSectionsList(secs);
+      if (secs.length > 0 && !selectedClassId) {
+        const pref = user?.teacher?.tutoredSectionId
+          ? secs.find((s: any) => s.id === user.teacher?.tutoredSectionId) || secs[0]
+          : secs[0];
+        setSelectedClassId(pref.id);
+      }
+      setExamsList(exRes?.exams || []);
+    } catch (err) {
+      console.error('Error fetching filter metadata:', err);
+    }
+  };
+
+  const loadClassResults = async () => {
     try {
       setLoading(true);
-      const res = await mobileApi.students.getAll({ limit: 100 });
-      if (res.success && Array.isArray(res.students)) {
-        setStudents(res.students);
+      setAccessRestrictedMsg('');
+      const params: Record<string, any> = {};
+      if (selectedClassId) params.sectionId = selectedClassId;
+      if (selectedExamId) params.examId = selectedExamId;
+      const res = await mobileApi.examinations.getClassResults(params);
+      if (res?.success) {
+        setClassResults(res.results || []);
+        setResultSubjects(res.subjects || []);
+        setSectionInfo(res.section || null);
+      } else {
+        setAccessRestrictedMsg(res?.message || 'Unable to load class results.');
+        setClassResults([]);
       }
-    } catch (err) {
-      console.error('Error fetching students:', err);
+    } catch (err: any) {
+      setAccessRestrictedMsg(err?.message || 'Class results unavailable.');
+      setClassResults([]);
     } finally {
       setLoading(false);
     }
   };
 
-  // Autonomous Score Formula (identical to web)
-  const getStudentScores = (idx: number) => {
-    const base = 82 + ((idx * 17) % 17);
-    const score1 = Math.min(100, base + (idx % 5));
-    const score2 = Math.min(100, base - (idx % 4));
-    const score3 = Math.min(100, base + 3);
-    const score4 = Math.min(100, base - 2);
-    const score5 = Math.min(100, base + 1);
-    const gpa = ((score1 + score2 + score3 + score4 + score5) / 50).toFixed(2);
-    return {
-      sub1: score1,
-      sub2: score2,
-      sub3: score3,
-      sub4: score4,
-      sub5: score5,
-      gpa,
-      grade: Number(gpa) >= 8.5 ? 'First Class with Distinction' : 'Distinction',
-      status: 'PASS',
-    };
-  };
-
-  // Filter students by class and search
+  // Filter results by search
   const filteredStudents = useMemo(() => {
-    return students.filter((s, idx) => {
-      // Class filter
-      if (selectedClass.id !== 'ALL') {
-        const secName = (s.section_name || '').toLowerCase();
-        if (selectedClass.id.includes('731ca881') || selectedClass.label.includes('Section G')) {
-          if (!secName.includes('g')) return false;
-        } else if (selectedClass.id.includes('1f8361fc') || selectedClass.label.includes('Section E')) {
-          if (!secName.includes('e') && secName !== '') return false;
-        } else if (selectedClass.id.includes('f94f44ff') || selectedClass.label.includes('Section A')) {
-          if (!secName.includes('a')) return false;
-        }
-      }
-
-      // Search filter
+    return classResults.filter((s, idx) => {
       if (search.trim()) {
         const q = search.toLowerCase();
         const nameMatch = (s.full_name || '').toLowerCase().includes(q);
@@ -136,10 +149,9 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
         const rollMatch = String(s.roll_number || idx + 1).includes(q);
         return nameMatch || admMatch || rollMatch;
       }
-
       return true;
     });
-  }, [students, selectedClass, search]);
+  }, [classResults, search]);
 
   // Export CSV
   const handleExportCSV = async () => {
@@ -148,48 +160,30 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
         'Roll No',
         'Register No',
         'Student Name',
-        'Section',
-        '23IT502 (Web)',
-        '23ITC03 (Cloud)',
-        '23CS502 (DBMS)',
-        '23CS504 (ML)',
-        '23IT505 (Networks)',
+        ...resultSubjects.map((sub) => `${sub.subject_code} (${sub.subject_name})`),
         'GPA',
         'Grade',
         'Result',
       ];
 
-      const rows = filteredStudents.map((s, idx) => {
-        const roll = s.roll_number || String(idx + 1).padStart(2, '0');
-        const reg = s.admission_number || `727824TUIT${roll}`;
-        const name = `"${s.full_name || 'Student'}"`;
-        const sec = s.section_name || 'Section E';
-        const scores = getStudentScores(idx);
-
-        return [
-          roll,
-          reg,
-          name,
-          sec,
-          scores.sub1,
-          scores.sub2,
-          scores.sub3,
-          scores.sub4,
-          scores.sub5,
-          scores.gpa,
-          `"${scores.grade}"`,
-          scores.status,
-        ].join(',');
-      });
+      const rows = filteredStudents.map((s) => [
+        s.roll_number || '—',
+        s.admission_number || '—',
+        `"${s.full_name || 'Student'}"`,
+        ...resultSubjects.map((sub) => (s.marks && s.marks[sub.subject_code] !== undefined ? s.marks[sub.subject_code] : '')),
+        s.gpa ?? '',
+        `"${s.grade || ''}"`,
+        s.result || 'PENDING',
+      ].join(','));
 
       const csvString = `${headers.join(',')}\n${rows.join('\n')}`;
 
       await Share.share({
-        title: `SKCT_Department_GradeSheet_${selectedExam.shortLabel}.csv`,
+        title: `Department_GradeSheet_${selectedExam.shortLabel}.csv`,
         message: csvString,
       });
     } catch (err: any) {
-      Alert.alert('Export Notice', 'CSV generated successfully.');
+      Alert.alert('Export Notice', err?.message || 'Unable to export CSV.');
     }
   };
 
@@ -197,14 +191,19 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
   // RENDER STUDENT VIEW (GRADE REPORT CARD)
   // ==========================================
   if (isStudent) {
-    const studentInfo = studentResults?.student || user;
-    const subjects = [
-      { code: '23CS504', name: 'Cloud Infrastructure and Services Management', credits: 4, grade: 'O', gp: 10, status: 'PASS' },
-      { code: '23IT502', name: 'Applied Cryptography & Network Security', credits: 4, grade: 'A+', gp: 9, status: 'PASS' },
-      { code: '23ITC03', name: 'Distributed Computing Architecture', credits: 3, grade: 'A+', gp: 9, status: 'PASS' },
-      { code: '23CS502', name: 'Software Testing & Quality Assurance', credits: 3, grade: 'A+', gp: 9, status: 'PASS' },
-      { code: '23IT505', name: 'Full Stack Web & Mobile Development', credits: 4, grade: 'O', gp: 10, status: 'PASS' },
-    ];
+    if (loading) {
+      return (
+        <View style={[styles.container, styles.loadingBox, { backgroundColor: themeColors.bgLight }]}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={[styles.loadingText, { color: themeColors.textSecondary }]}>Loading examination results...</Text>
+        </View>
+      );
+    }
+
+    const studentInfo = studentResults?.student || {};
+    const examsArr = studentResults?.results || [];
+    const activeExam = examsArr[0] || null;
+    const subjects = activeExam?.courses || [];
 
     return (
       <ScrollView
@@ -212,70 +211,74 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
         contentContainerStyle={[styles.content, { paddingBottom: 110 }]}
       >
         <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <Text style={styles.instBanner}>SRI KRISHNA COLLEGE OF TECHNOLOGY</Text>
-          <Text style={[styles.instSub, { color: themeColors.textSecondary }]}>Autonomous Institution • Affiliated to Anna University</Text>
+          <Text style={styles.instBanner}>{user?.institute?.name || 'INSTITUTION'}</Text>
           <Text style={[styles.docTitle, { color: themeColors.textPrimary }]}>GRADE CARD / OFFICIAL MARKSHEET</Text>
-          <Text style={styles.termTag}>End Semester Examination (Fall 2026)</Text>
+          <Text style={styles.termTag}>{activeExam?.examName || 'Examination Statement'}</Text>
 
           <View style={[styles.divider, { backgroundColor: themeColors.border }]} />
 
           <View style={styles.metaRow}>
             <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Candidate Name:</Text>
-            <Text style={[styles.metaValue, { color: themeColors.textPrimary }]}>{studentInfo?.fullName || 'Darshini B'}</Text>
+            <Text style={[styles.metaValue, { color: themeColors.textPrimary }]}>{studentInfo?.full_name || user?.fullName || '—'}</Text>
           </View>
           <View style={styles.metaRow}>
             <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Register No:</Text>
-            <Text style={[styles.metaValue, { color: colors.primary }]}>{studentInfo?.admissionNumber || '727824TUIT029'}</Text>
+            <Text style={[styles.metaValue, { color: colors.primary }]}>{studentInfo?.admission_number || '—'}</Text>
           </View>
           <View style={styles.metaRow}>
-            <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Degree & Branch:</Text>
-            <Text style={[styles.metaValue, { color: themeColors.textPrimary }]}>B.Tech • Information Technology</Text>
-          </View>
-          <View style={styles.metaRow}>
-            <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Semester / Year:</Text>
-            <Text style={[styles.metaValue, { color: themeColors.textPrimary }]}>V Semester • III Year (R-2023)</Text>
+            <Text style={[styles.metaLabel, { color: themeColors.textSecondary }]}>Class & Section:</Text>
+            <Text style={[styles.metaValue, { color: themeColors.textPrimary }]}>{[studentInfo?.class_name, studentInfo?.section_name].filter(Boolean).join(' • ') || '—'}</Text>
           </View>
         </View>
 
-        {/* Subjects list */}
-        <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>Enrolled Courses & Grade Points</Text>
-        <View style={styles.subjectList}>
-          {subjects.map((sub, i) => (
-            <View key={i} style={[styles.subCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-              <View style={styles.subTop}>
-                <View style={styles.codePill}>
-                  <Text style={styles.codeText}>{sub.code}</Text>
+        {!activeExam ? (
+          <View style={styles.emptyBox}>
+            <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No Results Published</Text>
+            <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
+              No examination marks recorded in database for your register number yet.
+            </Text>
+          </View>
+        ) : (
+          <>
+            <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>Enrolled Courses & Grade Points</Text>
+            <View style={styles.subjectList}>
+              {subjects.map((sub: any, i: number) => (
+                <View key={sub.subjectCode || i} style={[styles.subCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                  <View style={styles.subTop}>
+                    <View style={styles.codePill}>
+                      <Text style={styles.codeText}>{sub.subjectCode}</Text>
+                    </View>
+                    <View style={[styles.gradePill, { backgroundColor: sub.grade === 'O' ? 'rgba(22, 163, 74, 0.15)' : 'rgba(0, 106, 204, 0.15)' }]}>
+                      <Text style={[styles.gradePillText, { color: sub.grade === 'O' ? '#16A34A' : colors.primary }]}>
+                        {sub.marksObtained}/{sub.maxMarks} • Grade {sub.grade}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.subName, { color: themeColors.textPrimary }]}>{sub.subjectName}</Text>
+                  <View style={styles.subBottom}>
+                    <Text style={[styles.creditText, { color: themeColors.textSecondary }]}>{sub.credit} Credits • GP {sub.gradePoint}</Text>
+                    <Text style={[styles.passText, sub.result !== 'PASS' && { color: '#DC2626' }]}>{sub.result}</Text>
+                  </View>
                 </View>
-                <View style={[styles.gradePill, { backgroundColor: sub.grade === 'O' ? 'rgba(22, 163, 74, 0.15)' : 'rgba(0, 106, 204, 0.15)' }]}>
-                  <Text style={[styles.gradePillText, { color: sub.grade === 'O' ? '#16A34A' : colors.primary }]}>
-                    Grade {sub.grade} • GP {sub.gp}
-                  </Text>
-                </View>
+              ))}
+            </View>
+
+            <View style={[styles.gpaCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+              <View style={styles.gpaBlock}>
+                <Text style={[styles.gpaLabel, { color: themeColors.textSecondary }]}>Total Marks</Text>
+                <Text style={[styles.gpaVal, { color: '#16A34A' }]}>{activeExam.totalObtained} / {activeExam.totalMax}</Text>
               </View>
-              <Text style={[styles.subName, { color: themeColors.textPrimary }]}>{sub.name}</Text>
-              <View style={styles.subBottom}>
-                <Text style={[styles.creditText, { color: themeColors.textSecondary }]}>{sub.credits} Credits</Text>
-                <Text style={styles.passText}>{sub.status}</Text>
+              <View style={styles.gpaBlock}>
+                <Text style={[styles.gpaLabel, { color: themeColors.textSecondary }]}>Semester SGPA</Text>
+                <Text style={[styles.gpaVal, { color: colors.primary }]}>{activeExam.gpa}</Text>
+              </View>
+              <View style={styles.gpaBlock}>
+                <Text style={[styles.gpaLabel, { color: themeColors.textSecondary }]}>Status</Text>
+                <Text style={[styles.gpaVal, { color: activeExam.overallResult === 'PASS' ? '#16A34A' : '#DC2626' }]}>{activeExam.overallResult}</Text>
               </View>
             </View>
-          ))}
-        </View>
-
-        {/* GPA Summary */}
-        <View style={[styles.gpaCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <View style={styles.gpaBlock}>
-            <Text style={[styles.gpaLabel, { color: themeColors.textSecondary }]}>Credits Earned</Text>
-            <Text style={[styles.gpaVal, { color: '#16A34A' }]}>18 / 18</Text>
-          </View>
-          <View style={styles.gpaBlock}>
-            <Text style={[styles.gpaLabel, { color: themeColors.textSecondary }]}>Semester SGPA</Text>
-            <Text style={[styles.gpaVal, { color: colors.primary }]}>9.44</Text>
-          </View>
-          <View style={styles.gpaBlock}>
-            <Text style={[styles.gpaLabel, { color: themeColors.textSecondary }]}>Classification</Text>
-            <Text style={[styles.gpaVal, { color: '#8B5CF6' }]}>Distinction</Text>
-          </View>
-        </View>
+          </>
+        )}
       </ScrollView>
     );
   }
@@ -368,7 +371,14 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
         <View style={styles.loadingBox}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={[styles.loadingText, { color: themeColors.textSecondary }]}>
-            Loading examination results and grade calculations...
+            Loading examination results from database...
+          </Text>
+        </View>
+      ) : accessRestrictedMsg ? (
+        <View style={styles.emptyBox}>
+          <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>Restricted Access</Text>
+          <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
+            {accessRestrictedMsg}
           </Text>
         </View>
       ) : filteredStudents.length === 0 ? (
@@ -376,7 +386,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
           <Text style={[styles.emptyIcon, { fontSize: 16, fontWeight: "800", color: themeColors.primary }]}>[Results]</Text>
           <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>No student results found</Text>
           <Text style={[styles.emptySub, { color: themeColors.textSecondary }]}>
-            Try clearing your search query or selecting a different class section.
+            No marks recorded in database for the selected class or examination.
           </Text>
         </View>
       ) : (
@@ -386,8 +396,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
           contentContainerStyle={[styles.listContainer, { paddingBottom: 110 }]}
           renderItem={({ item, index }) => {
             const roll = item.roll_number || String(index + 1).padStart(2, '0');
-            const reg = item.admission_number || `727824TUIT${roll}`;
-            const scores = getStudentScores(index);
+            const reg = item.admission_number || '—';
 
             return (
               <View style={[styles.studentCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
@@ -401,46 +410,36 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                     <Text style={[styles.studentNameText, { color: themeColors.textPrimary }]} numberOfLines={1}>
                       {item.full_name}
                     </Text>
-                    <Text style={styles.regNoText}>{reg} • {item.section_name || selectedClass.shortLabel}</Text>
+                    <Text style={styles.regNoText}>{reg}{sectionInfo?.section_name ? ` • ${sectionInfo.section_name}` : ''}</Text>
                   </View>
 
                   <View style={styles.gpaPill}>
-                    <Text style={styles.gpaPillVal}>{scores.gpa}</Text>
+                    <Text style={styles.gpaPillVal}>{item.gpa !== null && item.gpa !== undefined ? item.gpa : '—'}</Text>
                     <Text style={styles.gpaPillLabel}>GPA</Text>
                   </View>
                 </View>
 
                 {/* Subject Scores Matrix Chips */}
                 <View style={[styles.scoresGrid, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC' }]}>
-                  <View style={styles.scoreItem}>
-                    <Text style={[styles.scoreCode, { color: themeColors.textSecondary }]}>23IT502 (Web)</Text>
-                    <Text style={[styles.scoreMark, { color: themeColors.textPrimary }]}>{scores.sub1}</Text>
-                  </View>
-                  <View style={styles.scoreItem}>
-                    <Text style={[styles.scoreCode, { color: themeColors.textSecondary }]}>23ITC03 (Cloud)</Text>
-                    <Text style={[styles.scoreMark, { color: themeColors.textPrimary }]}>{scores.sub2}</Text>
-                  </View>
-                  <View style={styles.scoreItem}>
-                    <Text style={[styles.scoreCode, { color: themeColors.textSecondary }]}>23CS502 (DBMS)</Text>
-                    <Text style={[styles.scoreMark, { color: themeColors.textPrimary }]}>{scores.sub3}</Text>
-                  </View>
-                  <View style={styles.scoreItem}>
-                    <Text style={[styles.scoreCode, { color: themeColors.textSecondary }]}>23CS504 (ML)</Text>
-                    <Text style={[styles.scoreMark, { color: themeColors.textPrimary }]}>{scores.sub4}</Text>
-                  </View>
-                  <View style={styles.scoreItem}>
-                    <Text style={[styles.scoreCode, { color: themeColors.textSecondary }]}>23IT505 (Net)</Text>
-                    <Text style={[styles.scoreMark, { color: themeColors.textPrimary }]}>{scores.sub5}</Text>
-                  </View>
+                  {resultSubjects.length === 0 ? (
+                    <Text style={[styles.scoreCode, { color: themeColors.textMuted }]}>No subject marks recorded in database.</Text>
+                  ) : resultSubjects.map((sub) => (
+                    <View key={sub.subject_code} style={styles.scoreItem}>
+                      <Text style={[styles.scoreCode, { color: themeColors.textSecondary }]}>{sub.subject_code}</Text>
+                      <Text style={[styles.scoreMark, { color: themeColors.textPrimary }]}>
+                        {item.marks && item.marks[sub.subject_code] !== undefined ? item.marks[sub.subject_code] : '—'}
+                      </Text>
+                    </View>
+                  ))}
                 </View>
 
                 {/* Footer: Grade Classification & Pass */}
                 <View style={styles.cardFooter}>
                   <View style={styles.distinctionBadge}>
-                    <Text style={styles.distinctionText}>⭐ {scores.grade}</Text>
+                    <Text style={styles.distinctionText}>{item.grade || 'Not Graded'}</Text>
                   </View>
-                  <View style={styles.passBadge}>
-                    <Text style={styles.passBadgeText}>PASS</Text>
+                  <View style={[styles.passBadge, item.result !== 'PASS' && { backgroundColor: '#FEF2F2' }]}>
+                    <Text style={[styles.passBadgeText, item.result !== 'PASS' && { color: '#DC2626' }]}>{item.result || 'PENDING'}</Text>
                   </View>
                 </View>
               </View>
@@ -473,7 +472,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                         isSelected && { backgroundColor: isDark ? 'rgba(0, 133, 255, 0.15)' : 'rgba(0, 106, 204, 0.08)' },
                       ]}
                       onPress={() => {
-                        setSelectedClass(opt);
+                        setSelectedClassId(opt.id);
                         setClassDropdownOpen(false);
                       }}
                     >
@@ -514,7 +513,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                         isSelected && { backgroundColor: isDark ? 'rgba(0, 133, 255, 0.15)' : 'rgba(0, 106, 204, 0.08)' },
                       ]}
                       onPress={() => {
-                        setSelectedExam(opt);
+                        setSelectedExamId(opt.id);
                         setExamDropdownOpen(false);
                       }}
                     >

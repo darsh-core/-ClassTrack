@@ -131,8 +131,11 @@ export default function Timetable() {
         if (user?.student?.section_id) {
           defaultSec = secRes.sections.find((s) => s.id === user.student.section_id);
         }
+        if (!defaultSec && user?.teacher?.tutoredSectionId) {
+          defaultSec = secRes.sections.find((s) => s.id === user.teacher.tutoredSectionId);
+        }
         if (!defaultSec) {
-          defaultSec = secRes.sections.find((s) => s.section_name === 'Section E') || secRes.sections.find((s) => s.section_name === 'Section G') || secRes.sections[0];
+          defaultSec = secRes.sections[0];
         }
         setSelectedSection(defaultSec.id);
       }
@@ -1068,7 +1071,7 @@ export default function Timetable() {
             const currentTeacher = teachers.find((t) => t.id === selectedTeacherId);
             const teacherName = currentTeacher?.full_name || user?.fullName || 'Faculty Member';
             const teacherEmail = currentTeacher?.email || user?.email || '';
-            const sectionsTaught = Array.from(new Set((facultyWeeklyGrid || []).filter(Boolean).map((s) => s.section_name).filter(Boolean))).join(', ') || 'Section E, Section G';
+            const sectionsTaught = Array.from(new Set((facultyWeeklyGrid || []).filter(Boolean).map((s) => s.section_name).filter(Boolean))).join(', ') || '—';
             const subjectsTaught = Array.from(new Set((facultyWeeklyGrid || []).filter(Boolean).map((s) => `${s.subject_code || ''} - ${s.subject_name || ''}`).filter((str) => str.trim() !== '-'))).join(' • ');
 
             // Filter dated schedules by month and search

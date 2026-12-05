@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,21 +6,63 @@ import {
   ScrollView,
   RefreshControl,
   Image,
+  ActivityIndicator,
 } from 'react-native';
+import { useAuth } from '../context/AuthContext';
+import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 
 const schoolIcon = require('../../assets/school icon.png');
-const vanIcon = require('../../assets/schoolvan icon.png');
 
 export default function FeesScreen() {
-  const { isDark, colors: themeColors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const { user } = useAuth();
+  const [invoices, setInvoices] = useState<any[]>([]);
+  const [summary, setSummary] = useState<any>(null);
+  const [studentInfo, setStudentInfo] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  const loadFees = useCallback(async () => {
+    try {
+      const [invRes, sumRes, profRes] = await Promise.all([
+        mobileApi.fees.getInvoices().catch(() => ({ invoices: [] })),
+        mobileApi.fees.getSummary().catch(() => ({ summary: null })),
+        user?.role === 'STUDENT' ? mobileApi.students.getMyProfile().catch(() => null) : Promise.resolve(null),
+      ]);
+      setInvoices(invRes?.invoices || []);
+      setSummary(sumRes?.summary || null);
+      setStudentInfo(profRes?.student || null);
+    } catch (err) {
+      console.error('Failed to load fees:', err);
+      setInvoices([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [user?.role]);
+
+  useEffect(() => {
+    loadFees();
+  }, [loadFees]);
 
   const onRefresh = () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 500);
+    loadFees();
   };
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: themeColors.bgLight, justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  const totalInvoiced = invoices.reduce((acc, inv) => acc + Number(inv.total_amount || 0), 0);
+  const totalPaid = invoices.reduce((acc, inv) => acc + Number(inv.amount_paid || 0), 0);
+  const totalDue = Math.max(0, totalInvoiced - totalPaid);
 
   return (
     <ScrollView
@@ -35,113 +77,96 @@ export default function FeesScreen() {
       }
       showsVerticalScrollIndicator={false}
     >
-      {/* Student Header - Plain (Not in a card) */}
+      {/* Header */}
       <View style={styles.studentHeaderPlain}>
         <View style={styles.studentNameRow}>
-          <Text style={styles.studentNameText}>Darshini B</Text>
-          <View style={styles.rollBadge}>
-            <Text style={styles.rollBadgeText}>Roll #12</Text>
-          </View>
+          <Text style={[styles.studentNameText, { color: themeColors.textPrimary }]}>
+            {studentInfo?.full_name || user?.fullName || 'Fee Records'}
+          </Text>
+          {studentInfo?.roll_number ? (
+            <View style={styles.rollBadge}>
+              <Text style={styles.rollBadgeText}>Roll #{studentInfo.roll_number}</Text>
+            </View>
+          ) : null}
         </View>
-        <Text style={styles.studentSubText}>Class 10 - Section A • Academic Year 2026-27</Text>
+        <Text style={[styles.studentSubText, { color: themeColors.textSecondary }]}>
+          {studentInfo
+            ? `${studentInfo.class_name || '—'} • ${studentInfo.section_name || '—'}`
+            : (user?.institute?.name || 'Financial Portal')}
+        </Text>
       </View>
 
-      {/* 1. INVOICE HISTORY SECTION */}
-      <View style={styles.sectionWrapper}>
-        <Text style={styles.sectionTitle}>Invoice History</Text>
-
-        {/* Invoice 1: School Tuition Fees */}
-        <View style={[styles.invoiceCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <View style={styles.invoiceTopRow}>
-            <View style={styles.invoiceInfoLeft}>
-              <Image source={schoolIcon} style={styles.invoiceIconImage} resizeMode="contain" />
-              <View style={styles.invoiceTextGroup}>
-                <Text style={[styles.invoiceTitle, { color: themeColors.textPrimary }]}>School Tuition Fees</Text>
-                <Text style={[styles.invoicePeriod, { color: themeColors.textSecondary }]}>Jun - Dec 2026-27</Text>
-              </View>
-            </View>
-
-            <View style={styles.paidBadge}>
-              <Text style={styles.paidBadgeText}>PAID</Text>
-            </View>
-          </View>
-
-          <View style={styles.invoiceDivider} />
-
-          <View style={styles.invoiceBottomRow}>
-            <Text style={[styles.invoiceAmount, { color: themeColors.textPrimary }]}>₹56,000</Text>
-            <Text style={[styles.invoicePaidOn, { color: themeColors.textSecondary }]}>Paid on 10 Jun 2026</Text>
-          </View>
-        </View>
-
-        {/* Invoice 2: Van Fees */}
-        <View style={[styles.invoiceCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <View style={styles.invoiceTopRow}>
-            <View style={styles.invoiceInfoLeft}>
-              <Image source={vanIcon} style={styles.invoiceIconImage} resizeMode="contain" />
-              <View style={styles.invoiceTextGroup}>
-                <Text style={[styles.invoiceTitle, { color: themeColors.textPrimary }]}>Van Fees</Text>
-                <Text style={[styles.invoicePeriod, { color: themeColors.textSecondary }]}>Jun - Dec 2026-27</Text>
-              </View>
-            </View>
-
-            <View style={styles.paidBadge}>
-              <Text style={styles.paidBadgeText}>PAID</Text>
-            </View>
-          </View>
-
-          <View style={styles.invoiceDivider} />
-
-          <View style={styles.invoiceBottomRow}>
-            <Text style={[styles.invoiceAmount, { color: themeColors.textPrimary }]}>₹12,000</Text>
-            <Text style={[styles.invoicePaidOn, { color: themeColors.textSecondary }]}>Paid on 10 Jun 2026</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* 2. TWO CARDS IN A ROW: SCHOOL FEES & VAN FEES */}
+      {/* Summary Cards */}
       <View style={styles.cardsRow}>
-        {/* Left Card: School Fees */}
         <View style={[styles.feeCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <View style={styles.cardHeaderRow}>
-            <Image source={schoolIcon} style={styles.cardIconImage} resizeMode="contain" />
-            <View style={styles.cardPaidBadge}>
-              <Text style={styles.cardPaidText}>Paid</Text>
-            </View>
-          </View>
-
-          <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>School Fees</Text>
-          <Text style={[styles.cardPeriod, { color: themeColors.textSecondary }]}>Jun - Dec 2026-27</Text>
-
-          <View style={styles.cardDivider} />
-
-          <View style={styles.cardDetailsBox}>
-            <Text style={styles.cardDetailLabel}>Fees Detail</Text>
-            <Text style={[styles.cardAmount, { color: themeColors.textPrimary }]}>₹56,000</Text>
-            <Text style={[styles.cardTermText, { color: themeColors.textSecondary }]}>Term 1 & 2 Period</Text>
-          </View>
+          <Text style={styles.cardDetailLabel}>Total Invoiced</Text>
+          <Text style={[styles.cardAmount, { color: themeColors.textPrimary }]}>
+            ₹{(summary?.totalInvoiced ?? totalInvoiced).toLocaleString()}
+          </Text>
+          <Text style={[styles.cardTermText, { color: themeColors.textSecondary }]}>
+            {invoices.length} Invoice(s)
+          </Text>
         </View>
-
-        {/* Right Card: Van Fees */}
         <View style={[styles.feeCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-          <View style={styles.cardHeaderRow}>
-            <Image source={vanIcon} style={styles.cardIconImage} resizeMode="contain" />
-            <View style={styles.cardPaidBadge}>
-              <Text style={styles.cardPaidText}>Paid</Text>
-            </View>
-          </View>
-
-          <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Van Fees</Text>
-          <Text style={[styles.cardPeriod, { color: themeColors.textSecondary }]}>Jun - Dec 2026-27</Text>
-
-          <View style={styles.cardDivider} />
-
-          <View style={styles.cardDetailsBox}>
-            <Text style={styles.cardDetailLabel}>Fees Detail</Text>
-            <Text style={[styles.cardAmount, { color: themeColors.textPrimary }]}>₹12,000</Text>
-            <Text style={[styles.cardTermText, { color: themeColors.textSecondary }]}>Term 1 & 2 Period</Text>
-          </View>
+          <Text style={styles.cardDetailLabel}>Outstanding</Text>
+          <Text style={[styles.cardAmount, { color: totalDue > 0 ? '#DC2626' : '#16A34A' }]}>
+            ₹{(summary?.outstanding ?? totalDue).toLocaleString()}
+          </Text>
+          <Text style={[styles.cardTermText, { color: themeColors.textSecondary }]}>
+            Paid: ₹{(summary?.totalCollected ?? totalPaid).toLocaleString()}
+          </Text>
         </View>
+      </View>
+
+      {/* Invoice History */}
+      <View style={styles.sectionWrapper}>
+        <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>
+          Invoice History ({invoices.length})
+        </Text>
+
+        {invoices.length === 0 ? (
+          <View style={[styles.invoiceCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, alignItems: 'center', paddingVertical: 28 }]}>
+            <Text style={[styles.invoicePeriod, { color: themeColors.textSecondary }]}>
+              No fee invoices found in database.
+            </Text>
+          </View>
+        ) : (
+          invoices.map((inv) => {
+            const isPaid = inv.status === 'PAID';
+            return (
+              <View key={inv.id} style={[styles.invoiceCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+                <View style={styles.invoiceTopRow}>
+                  <View style={styles.invoiceInfoLeft}>
+                    <Image source={schoolIcon} style={styles.invoiceIconImage} resizeMode="contain" />
+                    <View style={styles.invoiceTextGroup}>
+                      <Text style={[styles.invoiceTitle, { color: themeColors.textPrimary }]}>
+                        {inv.invoice_number || 'Fee Invoice'}
+                      </Text>
+                      <Text style={[styles.invoicePeriod, { color: themeColors.textSecondary }]}>
+                        {inv.student_name ? `${inv.student_name} • ` : ''}Due: {inv.due_date || '—'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={[styles.paidBadge, !isPaid && { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}>
+                    <Text style={[styles.paidBadgeText, !isPaid && { color: '#DC2626' }]}>{inv.status || 'UNPAID'}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.invoiceDivider} />
+
+                <View style={styles.invoiceBottomRow}>
+                  <Text style={[styles.invoiceAmount, { color: themeColors.textPrimary }]}>
+                    ₹{Number(inv.total_amount || 0).toLocaleString()}
+                  </Text>
+                  <Text style={[styles.invoicePaidOn, { color: themeColors.textSecondary }]}>
+                    Paid: ₹{Number(inv.amount_paid || 0).toLocaleString()}
+                  </Text>
+                </View>
+              </View>
+            );
+          })
+        )}
       </View>
     </ScrollView>
   );
@@ -157,8 +182,6 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 40,
   },
-
-  // Student Header Plain (Not in a card)
   studentHeaderPlain: {
     paddingHorizontal: 4,
     paddingTop: 6,
@@ -196,26 +219,23 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     color: colors.textSecondary,
   },
-
-  // 1. INVOICE HISTORY SECTION
   sectionWrapper: {
-    marginBottom: 20,
+    marginTop: 8,
   },
   sectionTitle: {
     fontFamily: 'Roboto',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
     color: colors.textPrimary,
     marginBottom: 12,
-    paddingHorizontal: 2,
   },
   invoiceCard: {
     backgroundColor: colors.bgCard,
     borderRadius: 18,
     padding: 16,
-    marginBottom: 12,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: '#E2E8F0',
+    marginBottom: 12,
     ...shadows.card,
   },
   invoiceTopRow: {
@@ -227,12 +247,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    marginRight: 8,
+    gap: 12,
   },
   invoiceIconImage: {
-    width: 32,
-    height: 32,
-    marginRight: 12,
+    width: 36,
+    height: 36,
   },
   invoiceTextGroup: {
     flex: 1,
@@ -250,22 +269,22 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   paidBadge: {
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: '#BBF7D0',
   },
   paidBadgeText: {
     fontFamily: 'Roboto',
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#059669',
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: '#15803D',
   },
   invoiceDivider: {
     height: 1,
-    backgroundColor: colors.borderLight,
+    backgroundColor: '#F1F5F9',
     marginVertical: 12,
   },
   invoiceBottomRow: {
@@ -275,92 +294,47 @@ const styles = StyleSheet.create({
   },
   invoiceAmount: {
     fontFamily: 'Roboto',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '800',
     color: colors.textPrimary,
-    letterSpacing: -0.3,
   },
   invoicePaidOn: {
     fontFamily: 'Roboto',
     fontSize: 12,
     color: colors.textSecondary,
   },
-
-  // 2. TWO CARDS IN A ROW: SCHOOL FEES & VAN FEES
   cardsRow: {
     flexDirection: 'row',
     gap: 12,
+    marginBottom: 16,
   },
   feeCard: {
     flex: 1,
     backgroundColor: colors.bgCard,
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 16,
+    padding: 14,
     borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.card,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  cardIconImage: {
-    width: 30,
-    height: 30,
-  },
-  cardPaidBadge: {
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-  },
-  cardPaidText: {
-    fontFamily: 'Roboto',
-    fontSize: 10.5,
-    fontWeight: '700',
-    color: '#059669',
-  },
-  cardTitle: {
-    fontFamily: 'Roboto',
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  cardPeriod: {
-    fontFamily: 'Roboto',
-    fontSize: 11.5,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  cardDivider: {
-    height: 1,
-    backgroundColor: colors.borderLight,
-    marginVertical: 12,
-  },
-  cardDetailsBox: {
-    gap: 2,
+    borderColor: '#E2E8F0',
+    ...shadows.subtle,
   },
   cardDetailLabel: {
     fontFamily: 'Roboto',
     fontSize: 11,
-    color: colors.textSecondary,
+    fontWeight: '700',
+    color: '#64748B',
+    textTransform: 'uppercase',
   },
   cardAmount: {
     fontFamily: 'Roboto',
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '800',
     color: colors.textPrimary,
-    letterSpacing: -0.3,
-    marginTop: 2,
+    marginTop: 4,
   },
   cardTermText: {
     fontFamily: 'Roboto',
-    fontSize: 11,
-    color: colors.primary,
-    marginTop: 3,
+    fontSize: 11.5,
+    color: colors.textSecondary,
+    marginTop: 2,
   },
 });

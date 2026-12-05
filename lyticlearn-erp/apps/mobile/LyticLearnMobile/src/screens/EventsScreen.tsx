@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   Image,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
+import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 
@@ -14,81 +17,97 @@ interface EventsScreenProps {
 }
 
 export default function EventsScreen({ onBack }: EventsScreenProps) {
-  const { isDark, colors: themeColors } = useTheme();
-  const events = [
-    {
-      id: '1',
-      title: 'Annual Sports Meet 2026',
-      date: 'Nov 08, 2026',
-      time: '08:30 AM - 04:00 PM',
-      venue: 'Main School Stadium',
-      description: 'Track and field events, inter-house relays, march past, and award ceremony.',
-      category: 'Sports',
-    },
-    {
-      id: '2',
-      title: 'Science Fair & Tech Innovation Expo',
-      date: 'Nov 22, 2026',
-      time: '09:00 AM - 02:30 PM',
-      venue: 'Science Block & Auditorium',
-      description: 'Robotics demonstrations, working science models, and environmental exhibits.',
-      category: 'Academic',
-    },
-    {
-      id: '3',
-      title: 'Children’s Day Cultural Carnival',
-      date: 'Nov 14, 2026',
-      time: '10:00 AM - 01:00 PM',
-      venue: 'School Amphitheatre',
-      description: 'Special teacher performances, food stalls, fun games, and cultural dance.',
-      category: 'Celebration',
-    },
-    {
-      id: '4',
-      title: 'Inter-School Debate Championship',
-      date: 'Dec 05, 2026',
-      time: '10:30 AM - 03:00 PM',
-      venue: 'Seminar Hall 1',
-      description: 'Topic: "Artificial Intelligence in Modern Secondary Education: Boon or Bane?"',
-      category: 'Competition',
-    },
-  ];
+  const { colors: themeColors } = useTheme();
+  const [events, setEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadEvents = useCallback(async () => {
+    try {
+      const res = await mobileApi.calendar.getEvents();
+      setEvents(res?.events || []);
+    } catch (err) {
+      console.error('Failed to load calendar events:', err);
+      setEvents([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadEvents();
+  }, [loadEvents]);
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: themeColors.bgLight, justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: themeColors.bgLight }]} contentContainerStyle={[styles.content, { paddingBottom: 110 }]}>
-      <View style={styles.banner}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: themeColors.bgLight }]}
+      contentContainerStyle={[styles.content, { paddingBottom: 110 }]}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            loadEvents();
+          }}
+          tintColor={colors.primary}
+        />
+      }
+    >
+      <View style={[styles.banner, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
         <Image
           source={require('../../assets/events.png')}
           style={styles.bannerIcon}
           resizeMode="contain"
         />
         <View style={styles.bannerText}>
-          <Text style={styles.bannerTitle}>Campus Events & Activities</Text>
-          <Text style={styles.bannerSub}>Stay updated with student events and schedules</Text>
+          <Text style={[styles.bannerTitle, { color: themeColors.textPrimary }]}>Campus Events & Activities</Text>
+          <Text style={[styles.bannerSub, { color: themeColors.textSecondary }]}>Live academic & campus events from database</Text>
         </View>
       </View>
 
-      <Text style={styles.sectionHeader}>Upcoming School Events</Text>
-      <View style={styles.list}>
-        {events.map((ev) => (
-          <View key={ev.id} style={[styles.eventCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-            <View style={styles.eventHeader}>
-              <View style={styles.categoryBadge}>
-                <Text style={styles.categoryText}>{ev.category}</Text>
+      <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>
+        Scheduled Events ({events.length})
+      </Text>
+      {events.length === 0 ? (
+        <View style={[styles.eventCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border, alignItems: 'center', paddingVertical: 28 }]}>
+          <Text style={[styles.eventDescription, { color: themeColors.textSecondary, marginBottom: 0 }]}>
+            No campus events scheduled in database.
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.list}>
+          {events.map((ev) => (
+            <View key={ev.id} style={[styles.eventCard, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+              <View style={styles.eventHeader}>
+                <View style={styles.categoryBadge}>
+                  <Text style={styles.categoryText}>{ev.event_type || 'EVENT'}</Text>
+                </View>
+                <Text style={[styles.eventDate, { color: themeColors.textPrimary }]}>
+                  {ev.start_date}{ev.end_date && ev.end_date !== ev.start_date ? ` – ${ev.end_date}` : ''}
+                </Text>
               </View>
-              <Text style={styles.eventDate}>Date: {ev.date}</Text>
-            </View>
 
-            <Text style={styles.eventTitle}>{ev.title}</Text>
-            <Text style={styles.eventDescription}>{ev.description}</Text>
+              <Text style={[styles.eventTitle, { color: themeColors.textPrimary }]}>{ev.title}</Text>
+              {ev.description ? (
+                <Text style={[styles.eventDescription, { color: themeColors.textSecondary }]}>{ev.description}</Text>
+              ) : null}
 
-            <View style={styles.metaRow}>
-              <Text style={styles.metaItem}>⏰ {ev.time}</Text>
-              <Text style={styles.metaItem}>Venue: {ev.venue}</Text>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaItem}>{ev.is_holiday ? 'Holiday / Non-Instructional' : 'Campus Activity'}</Text>
+              </View>
             </View>
-          </View>
-        ))}
-      </View>
+          ))}
+        </View>
+      )}
     </ScrollView>
   );
 }
