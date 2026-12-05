@@ -219,24 +219,35 @@ async function markAttendance(req, res, next) {
     );
     const isCorrection = existingSessRes.rows.length > 0;
 
-    // Upsert session
-    const sessionRes = await client.query(
-      `INSERT INTO attendance_sessions (section_id, attendance_date, period_number, marked_by, subject_id, teacher_id, timetable_entry_id, day_order, working_day_code, session_status, updated_at, updated_by)
-       VALUES ($1, $2, $3, $4, $5, $4, $6, $7, $8, $9, NOW(), $10)
-       ON CONFLICT (section_id, attendance_date, period_number)
-       DO UPDATE SET marked_by = EXCLUDED.marked_by,
-                     subject_id = COALESCE(EXCLUDED.subject_id, attendance_sessions.subject_id),
-                     teacher_id = COALESCE(EXCLUDED.teacher_id, attendance_sessions.teacher_id),
-                     timetable_entry_id = COALESCE(EXCLUDED.timetable_entry_id, attendance_sessions.timetable_entry_id),
-                     day_order = COALESCE(EXCLUDED.day_order, attendance_sessions.day_order),
-                     working_day_code = COALESCE(EXCLUDED.working_day_code, attendance_sessions.working_day_code),
-                     session_status = EXCLUDED.session_status,
-                     updated_at = NOW(),
-                     updated_by = EXCLUDED.updated_by
-       RETURNING id, section_id, attendance_date, period_number, session_status`,
-      [sectionId, date, periodNumber, teacherId, resolvedSubjectId, resolvedTimetableEntryId, dayOrder, workingDayCode, validSessionStatus, req.user?.id || null]
-    );
-    const session = sessionRes.rows[0];
+    // Upsert session (MySQL & PostgreSQL compatible)
+    let session;
+    if (isCorrection) {
+      const existingId = existingSessRes.rows[0].id;
+      const updRes = await client.query(
+        `UPDATE attendance_sessions
+         SET marked_by = $1,
+             subject_id = COALESCE($2, subject_id),
+             teacher_id = COALESCE($1, teacher_id),
+             timetable_entry_id = COALESCE($3, timetable_entry_id),
+             day_order = COALESCE($4, day_order),
+             working_day_code = COALESCE($5, working_day_code),
+             session_status = $6,
+             updated_at = NOW(),
+             updated_by = $7
+         WHERE id = $8
+         RETURNING id, section_id, attendance_date, period_number, session_status`,
+        [teacherId, resolvedSubjectId, resolvedTimetableEntryId, dayOrder, workingDayCode, validSessionStatus, req.user?.id || null, existingId]
+      );
+      session = updRes.rows[0];
+    } else {
+      const insRes = await client.query(
+        `INSERT INTO attendance_sessions (section_id, attendance_date, period_number, marked_by, subject_id, teacher_id, timetable_entry_id, day_order, working_day_code, session_status, updated_at, updated_by)
+         VALUES ($1, $2, $3, $4, $5, $4, $6, $7, $8, $9, NOW(), $10)
+         RETURNING id, section_id, attendance_date, period_number, session_status`,
+        [sectionId, date, periodNumber, teacherId, resolvedSubjectId, resolvedTimetableEntryId, dayOrder, workingDayCode, validSessionStatus, req.user?.id || null]
+      );
+      session = insRes.rows[0];
+    }
 
     const previousRecordsMap = new Map();
     if (isCorrection) {
@@ -264,13 +275,20 @@ async function markAttendance(req, res, next) {
         changes.push({ studentId, from: prevStatus, to: validStatus });
       }
 
-      await client.query(
-        `INSERT INTO attendance_records (session_id, student_id, status, remarks, updated_at)
-         VALUES ($1, $2, $3, $4, NOW())
-         ON CONFLICT (session_id, student_id)
-         DO UPDATE SET status = EXCLUDED.status, remarks = EXCLUDED.remarks, updated_at = NOW()`,
-        [session.id, studentId, validStatus, resolvedRemarks]
-      );
+      if (previousRecordsMap.has(studentId)) {
+        await client.query(
+          `UPDATE attendance_records
+           SET status = $1, remarks = $2, updated_at = NOW()
+           WHERE session_id = $3 AND student_id = $4`,
+          [validStatus, resolvedRemarks, session.id, studentId]
+        );
+      } else {
+        await client.query(
+          `INSERT INTO attendance_records (session_id, student_id, status, remarks, updated_at)
+           VALUES ($1, $2, $3, $4, NOW())`,
+          [session.id, studentId, validStatus, resolvedRemarks]
+        );
+      }
     }
 
     await recordAttendanceAudit(client, {
