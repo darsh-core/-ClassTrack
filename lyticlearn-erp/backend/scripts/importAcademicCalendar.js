@@ -81,14 +81,30 @@ async function run() {
     const header = lines[0];
     const dataLines = lines.slice(1);
 
-    console.log(`Processing ${dataLines.length} academic calendar days...`);
+    console.log(`Processing ${dataLines.length} academic calendar days (replacing existing table rows)...`);
+    await client.query('DELETE FROM academic_calendar;');
 
     let insertedCount = 0;
     const eventsToInsert = [];
 
     for (const line of dataLines) {
-      // Split with handling for any simple commas
-      const cols = line.split(',');
+      // Parse CSV fields cleanly (handles quoted values containing commas)
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          cols.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur);
+
       const rawDate = cols[0]?.trim();
       const dayName = cols[1]?.trim();
       const workingDayCount = cols[2]?.trim() || null;
@@ -101,7 +117,7 @@ async function run() {
         continue;
       }
 
-      const isWorkingDay = Boolean(workingDayCount && dayOrder);
+      const isWorkingDay = Boolean(workingDayCount);
       const isExam = Boolean(
         activity && (
           activity.toLowerCase().includes('exam') ||
