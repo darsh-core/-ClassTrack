@@ -501,10 +501,10 @@ export default function DashboardScreen({
             <View style={styles.actionStripTop}>
               <View>
                 <Text style={[styles.teacherStatusTitle, { color: colors.textPrimary }]}>
-                  {data.teacherProfile?.full_name || user?.fullName || 'Faculty Instructor'}
+                  {data?.teacherProfile?.full_name || user?.fullName || 'Faculty Instructor'}
                 </Text>
                 <Text style={[styles.teacherStatusSub, { color: colors.textSecondary }]}>
-                  {data.todayCal?.dayOrder ? `Day Order ${data.todayCal.dayOrder} • ` : ''}{data.teacherProfile?.department || user?.institute?.name || 'Academic Portal'}
+                  {data?.todayCal?.dayOrder ? `Day Order ${data.todayCal.dayOrder} • ` : ''}{data?.teacherProfile?.department || user?.institute?.name || 'Academic Portal'}
                 </Text>
               </View>
             </View>
