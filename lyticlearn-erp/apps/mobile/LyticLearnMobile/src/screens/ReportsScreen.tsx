@@ -28,6 +28,9 @@ export default function ReportsScreen() {
   const [endDate, setEndDate] = useState('2027-04-28');
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
   const [showSubjectModal, setShowSubjectModal] = useState(false);
+  const [calendarTarget, setCalendarTarget] = useState<'from' | 'to' | null>(null);
+  const [calYear, setCalYear] = useState(2026);
+  const [calMonth, setCalMonth] = useState(10); // 0-indexed (10 = Nov)
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -113,39 +116,81 @@ export default function ReportsScreen() {
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.descText, { color: themeColors.textSecondary, fontSize: 11 }]}>From Date</Text>
-              <TextInput
-                value={startDate}
-                onChangeText={setStartDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={themeColors.textSecondary}
+              <View
                 style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
                   borderWidth: 1,
                   borderColor: themeColors.border,
                   borderRadius: 8,
-                  paddingHorizontal: 10,
-                  paddingVertical: 6,
-                  color: themeColors.textPrimary,
-                  fontSize: 13,
+                  paddingHorizontal: 8,
                 }}
-              />
+              >
+                <TextInput
+                  value={startDate}
+                  onChangeText={setStartDate}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={themeColors.textSecondary}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 6,
+                    color: themeColors.textPrimary,
+                    fontSize: 13,
+                  }}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    const parts = startDate.split('-').map(Number);
+                    if (parts.length === 3 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                      setCalYear(parts[0]);
+                      setCalMonth(parts[1] - 1);
+                    }
+                    setCalendarTarget('from');
+                  }}
+                  style={{ padding: 4 }}
+                >
+                  <Text style={{ fontSize: 16 }}>📅</Text>
+                </TouchableOpacity>
+              </View>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.descText, { color: themeColors.textSecondary, fontSize: 11 }]}>To Date</Text>
-              <TextInput
-                value={endDate}
-                onChangeText={setEndDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={themeColors.textSecondary}
+              <View
                 style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
                   borderWidth: 1,
                   borderColor: themeColors.border,
                   borderRadius: 8,
-                  paddingHorizontal: 10,
-                  paddingVertical: 6,
-                  color: themeColors.textPrimary,
-                  fontSize: 13,
+                  paddingHorizontal: 8,
                 }}
-              />
+              >
+                <TextInput
+                  value={endDate}
+                  onChangeText={setEndDate}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={themeColors.textSecondary}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 6,
+                    color: themeColors.textPrimary,
+                    fontSize: 13,
+                  }}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    const parts = endDate.split('-').map(Number);
+                    if (parts.length === 3 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                      setCalYear(parts[0]);
+                      setCalMonth(parts[1] - 1);
+                    }
+                    setCalendarTarget('to');
+                  }}
+                  style={{ padding: 4 }}
+                >
+                  <Text style={{ fontSize: 16 }}>📅</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
 
@@ -403,7 +448,199 @@ export default function ReportsScreen() {
                   </Text>
                 </TouchableOpacity>
               ))}
-            </ScrollView>
+              <Modal visible={calendarTarget !== null} transparent animationType="fade" onRequestClose={() => setCalendarTarget(null)}>
+        <TouchableOpacity
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center', padding: 20 }}
+          activeOpacity={1}
+          onPress={() => setCalendarTarget(null)}
+        >
+          <View
+            style={{ backgroundColor: themeColors.bgCard, borderRadius: 16, padding: 16, width: '100%', maxWidth: 340 }}
+            onStartShouldSetResponder={() => true}
+          >
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <TouchableOpacity
+                onPress={() => {
+                  if (calMonth === 0) {
+                    setCalYear((y) => y - 1);
+                    setCalMonth(11);
+                  } else {
+                    setCalMonth((m) => m - 1);
+                  }
+                }}
+                style={{ padding: 8 }}
+              >
+                <Text style={{ fontSize: 18, fontWeight: '700', color: themeColors.textPrimary }}>‹</Text>
+              </TouchableOpacity>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: themeColors.textPrimary }}>
+                {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][calMonth]} {calYear}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  if (calMonth === 11) {
+                    setCalYear((y) => y + 1);
+                    setCalMonth(0);
+                  } else {
+                    setCalMonth((m) => m + 1);
+                  }
+                }}
+                style={{ padding: 8 }}
+              >
+                <Text style={{ fontSize: 18, fontWeight: '700', color: themeColors.textPrimary }}>›</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ flexDirection: 'row', marginBottom: 6 }}>
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+                <Text key={i} style={{ flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', color: themeColors.textSecondary }}>
+                  {d}
+                </Text>
+              ))}
+            </View>
+
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              {(() => {
+                const firstDay = new Date(calYear, calMonth, 1).getDay();
+                const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+                const cells: (number | null)[] = [];
+                for (let i = 0; i < firstDay; i++) cells.push(null);
+                for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+                const selectedVal = calendarTarget === 'from' ? startDate : endDate;
+
+                return cells.map((day, idx) => {
+                  if (!day) return <View key={`empty-${idx}`} style={{ width: '14.28%', height: 36 }} />;
+                  const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                  const isSel = iso === selectedVal;
+                  return (
+                    <TouchableOpacity
+                      key={iso}
+                      onPress={() => {
+                        if (calendarTarget === 'from') {
+                          setStartDate(iso);
+                          loadReports({ startDate: iso });
+                        } else {
+                          setEndDate(iso);
+                          loadReports({ endDate: iso });
+                        }
+                        setCalendarTarget(null);
+                      }}
+                      style={{
+                        width: '14.28%',
+                        height: 36,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 18,
+                        backgroundColor: isSel ? '#2563EB' : 'transparent',
+                      }}
+                    >
+                      <Text style={{ fontSize: 13, fontWeight: isSel ? '700' : '500', color: isSel ? '#FFFFFF' : themeColors.textPrimary }}>
+                        {day}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                });
+              })()}
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </ScrollView>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+      <Modal visible={calendarTarget !== null} transparent animationType="fade" onRequestClose={() => setCalendarTarget(null)}>
+        <TouchableOpacity
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center', padding: 20 }}
+          activeOpacity={1}
+          onPress={() => setCalendarTarget(null)}
+        >
+          <View
+            style={{ backgroundColor: themeColors.bgCard, borderRadius: 16, padding: 16, width: '100%', maxWidth: 340 }}
+            onStartShouldSetResponder={() => true}
+          >
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <TouchableOpacity
+                onPress={() => {
+                  if (calMonth === 0) {
+                    setCalYear((y) => y - 1);
+                    setCalMonth(11);
+                  } else {
+                    setCalMonth((m) => m - 1);
+                  }
+                }}
+                style={{ padding: 8 }}
+              >
+                <Text style={{ fontSize: 18, fontWeight: '700', color: themeColors.textPrimary }}>‹</Text>
+              </TouchableOpacity>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: themeColors.textPrimary }}>
+                {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][calMonth]} {calYear}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  if (calMonth === 11) {
+                    setCalYear((y) => y + 1);
+                    setCalMonth(0);
+                  } else {
+                    setCalMonth((m) => m + 1);
+                  }
+                }}
+                style={{ padding: 8 }}
+              >
+                <Text style={{ fontSize: 18, fontWeight: '700', color: themeColors.textPrimary }}>›</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ flexDirection: 'row', marginBottom: 6 }}>
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+                <Text key={i} style={{ flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', color: themeColors.textSecondary }}>
+                  {d}
+                </Text>
+              ))}
+            </View>
+
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              {(() => {
+                const firstDay = new Date(calYear, calMonth, 1).getDay();
+                const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+                const cells: (number | null)[] = [];
+                for (let i = 0; i < firstDay; i++) cells.push(null);
+                for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+                const selectedVal = calendarTarget === 'from' ? startDate : endDate;
+
+                return cells.map((day, idx) => {
+                  if (!day) return <View key={`empty-${idx}`} style={{ width: '14.28%', height: 36 }} />;
+                  const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                  const isSel = iso === selectedVal;
+                  return (
+                    <TouchableOpacity
+                      key={iso}
+                      onPress={() => {
+                        if (calendarTarget === 'from') {
+                          setStartDate(iso);
+                          loadReports({ startDate: iso });
+                        } else {
+                          setEndDate(iso);
+                          loadReports({ endDate: iso });
+                        }
+                        setCalendarTarget(null);
+                      }}
+                      style={{
+                        width: '14.28%',
+                        height: 36,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 18,
+                        backgroundColor: isSel ? '#2563EB' : 'transparent',
+                      }}
+                    >
+                      <Text style={{ fontSize: 13, fontWeight: isSel ? '700' : '500', color: isSel ? '#FFFFFF' : themeColors.textPrimary }}>
+                        {day}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                });
+              })()}
+            </View>
           </View>
         </TouchableOpacity>
       </Modal>
