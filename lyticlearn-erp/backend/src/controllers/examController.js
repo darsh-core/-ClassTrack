@@ -480,11 +480,17 @@ async function getClassResults(req, res, next) {
 
     // Fetch section info
     const secInfo = await req.db.query(`
-      SELECT s.id, s.section_name, c.class_name, u.full_name AS class_tutor_name
+      SELECT s.id, s.section_name, c.class_name,
+             CASE
+               WHEN u.full_name IS NOT NULL AND u2.full_name IS NOT NULL THEN CONCAT(u.full_name, ' & ', u2.full_name)
+               ELSE COALESCE(u.full_name, u2.full_name)
+             END AS class_tutor_name
       FROM sections s
       JOIN classes c ON s.class_id = c.id
       LEFT JOIN teachers t ON s.class_teacher_id = t.id
       LEFT JOIN users u ON t.user_id = u.id
+      LEFT JOIN teachers t2 ON s.co_class_teacher_id = t2.id
+      LEFT JOIN users u2 ON t2.user_id = u2.id
       WHERE s.id = $1
     `, [sectionId]);
 

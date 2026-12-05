@@ -108,15 +108,20 @@ async function getDashboard(req, res, next) {
         const [sectionsBaseRes, sectionAttRes] = await Promise.all([
           req.db.query(`
             SELECT sec.id AS section_id, sec.section_name, c.id AS class_id, c.class_name,
-                   u.full_name AS tutor_name,
+                   CASE
+                     WHEN u.full_name IS NOT NULL AND u2.full_name IS NOT NULL THEN CONCAT(u.full_name, ' & ', u2.full_name)
+                     ELSE COALESCE(u.full_name, u2.full_name)
+                   END AS tutor_name,
                    COUNT(se.student_id) AS total_students
             FROM sections sec
             JOIN classes c ON sec.class_id = c.id
             LEFT JOIN teachers t ON sec.class_teacher_id = t.id
             LEFT JOIN users u ON t.user_id = u.id
+            LEFT JOIN teachers t2 ON sec.co_class_teacher_id = t2.id
+            LEFT JOIN users u2 ON t2.user_id = u2.id
             LEFT JOIN student_enrollments se ON sec.id = se.section_id AND se.status = 'ACTIVE'
             ${whereClause}
-            GROUP BY sec.id, sec.section_name, c.id, c.class_name, u.full_name
+            GROUP BY sec.id, sec.section_name, c.id, c.class_name, u.full_name, u2.full_name
             ORDER BY c.class_name ASC, sec.section_name ASC
           `, sectionParams),
           req.db.query(`
@@ -292,7 +297,7 @@ async function getDashboard(req, res, next) {
                  (SELECT COUNT(*) FROM student_enrollments se WHERE se.section_id = s.id AND se.status = 'ACTIVE') AS total_students
           FROM sections s
           JOIN classes c ON s.class_id = c.id
-          WHERE s.class_teacher_id = $1
+          WHERE s.class_teacher_id = $1 OR s.co_class_teacher_id = $1
           LIMIT 1
         `, [tId]);
 
@@ -480,7 +485,11 @@ async function getDashboard(req, res, next) {
           SELECT s.id, s.admission_number, s.full_name, s.gender, s.blood_group,
                  se.roll_number, c.id AS class_id, c.class_name,
                  sec.id AS section_id, sec.section_name,
-                 ay.name AS academic_year, tu.full_name AS class_teacher
+                 ay.name AS academic_year,
+                 CASE
+                   WHEN tu.full_name IS NOT NULL AND tu2.full_name IS NOT NULL THEN CONCAT(tu.full_name, ' & ', tu2.full_name)
+                   ELSE COALESCE(tu.full_name, tu2.full_name)
+                 END AS class_teacher
           FROM students s
           JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
           JOIN classes c ON se.class_id = c.id
@@ -488,6 +497,8 @@ async function getDashboard(req, res, next) {
           JOIN academic_years ay ON se.academic_year_id = ay.id
           LEFT JOIN teachers t ON sec.class_teacher_id = t.id
           LEFT JOIN users tu ON t.user_id = tu.id
+          LEFT JOIN teachers t2 ON sec.co_class_teacher_id = t2.id
+          LEFT JOIN users tu2 ON t2.user_id = tu2.id
           WHERE s.id = $1
           LIMIT 1;
         `, [studentId]);

@@ -64,7 +64,7 @@ async function getClasses(req, res, next) {
 
     if (req.user?.role === 'TEACHER' && teacherId) {
       query += ` AND c.id IN (
-        SELECT class_id FROM sections WHERE id IN (SELECT section_id FROM teacher_assignments WHERE teacher_id = $${pIdx}) OR class_teacher_id = $${pIdx}
+        SELECT class_id FROM sections WHERE id IN (SELECT section_id FROM teacher_assignments WHERE teacher_id = $${pIdx}) OR class_teacher_id = $${pIdx} OR co_class_teacher_id = $${pIdx}
       )`;
       params.push(teacherId);
       pIdx++;
@@ -114,14 +114,19 @@ async function getSections(req, res, next) {
     }
 
     let query = `
-      SELECT s.id, s.class_id, s.section_name, s.class_teacher_id,
+      SELECT s.id, s.class_id, s.section_name, s.class_teacher_id, s.co_class_teacher_id,
              c.class_name, c.academic_year_id,
-             u.full_name AS class_teacher_name,
+             CASE
+               WHEN u.full_name IS NOT NULL AND u2.full_name IS NOT NULL THEN CONCAT(u.full_name, ' & ', u2.full_name)
+               ELSE COALESCE(u.full_name, u2.full_name)
+             END AS class_teacher_name,
              COUNT(DISTINCT se.student_id) AS student_count
       FROM sections s
       JOIN classes c ON s.class_id = c.id
       LEFT JOIN teachers t ON s.class_teacher_id = t.id
       LEFT JOIN users u ON t.user_id = u.id
+      LEFT JOIN teachers t2 ON s.co_class_teacher_id = t2.id
+      LEFT JOIN users u2 ON t2.user_id = u2.id
       LEFT JOIN student_enrollments se ON s.id = se.section_id AND se.status = 'ACTIVE'
       WHERE 1=1
     `;
@@ -129,7 +134,7 @@ async function getSections(req, res, next) {
     let pIdx = 1;
 
     if (req.user?.role === 'TEACHER' && teacherId) {
-      query += ` AND (s.id IN (SELECT section_id FROM teacher_assignments WHERE teacher_id = $${pIdx}) OR s.class_teacher_id = $${pIdx})`;
+      query += ` AND (s.id IN (SELECT section_id FROM teacher_assignments WHERE teacher_id = $${pIdx}) OR s.class_teacher_id = $${pIdx} OR s.co_class_teacher_id = $${pIdx})`;
       params.push(teacherId);
       pIdx++;
     }
@@ -139,7 +144,7 @@ async function getSections(req, res, next) {
       params.push(classId);
       pIdx++;
     }
-    query += ` GROUP BY s.id, s.class_id, s.section_name, s.class_teacher_id, c.class_name, c.academic_year_id, u.full_name ORDER BY c.class_name, s.section_name ASC`;
+    query += ` GROUP BY s.id, s.class_id, s.section_name, s.class_teacher_id, s.co_class_teacher_id, c.class_name, c.academic_year_id, u.full_name, u2.full_name ORDER BY c.class_name, s.section_name ASC`;
 
     const result = await req.db.query(query, params);
     res.json({ success: true, sections: result.rows });

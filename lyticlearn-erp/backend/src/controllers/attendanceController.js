@@ -35,7 +35,7 @@ async function getSessions(req, res, next) {
       }
       if (tId) {
         query += ` AND (att.section_id IN (SELECT section_id FROM teacher_assignments WHERE teacher_id = $${pIdx})
-                        OR att.section_id IN (SELECT id FROM sections WHERE class_teacher_id = $${pIdx}))`;
+                        OR att.section_id IN (SELECT id FROM sections WHERE class_teacher_id = $${pIdx} OR co_class_teacher_id = $${pIdx}))`;
         params.push(tId);
         pIdx++;
       }
@@ -139,7 +139,7 @@ async function markAttendance(req, res, next) {
       const authAssignment = await client.query(
         `SELECT 1 FROM teacher_assignments WHERE teacher_id = $1 AND section_id = $2
          UNION
-         SELECT 1 FROM sections WHERE id = $2 AND class_teacher_id = $1`,
+         SELECT 1 FROM sections WHERE id = $2 AND (class_teacher_id = $1 OR co_class_teacher_id = $1)`,
         [teacherId, sectionId]
       );
       if (authAssignment.rows.length === 0) {

@@ -62,7 +62,7 @@ async function getLeaveRequests(req, res, next) {
 
       // Check if this teacher is a Class Tutor of any section
       const tutorCheck = await req.db.query(
-        'SELECT id, section_name FROM sections WHERE class_teacher_id = $1 LIMIT 1',
+        'SELECT id, section_name FROM sections WHERE class_teacher_id = $1 OR co_class_teacher_id = $1 LIMIT 1',
         [teacherId]
       );
 
@@ -211,17 +211,27 @@ async function reviewLeaveRequest(req, res, next) {
         }
 
         const tutorAuth = await req.db.query(`
-          SELECT s.class_teacher_id, s.section_name, u.full_name AS tutor_name
+          SELECT s.class_teacher_id, s.co_class_teacher_id, s.section_name,
+                 CASE
+                   WHEN u.full_name IS NOT NULL AND u2.full_name IS NOT NULL THEN CONCAT(u.full_name, ' & ', u2.full_name)
+                   ELSE COALESCE(u.full_name, u2.full_name)
+                 END AS tutor_name
           FROM leave_requests lr
           JOIN students st ON lr.student_id = st.id
           JOIN student_enrollments se ON st.id = se.student_id AND se.status = 'ACTIVE'
           JOIN sections s ON se.section_id = s.id
           LEFT JOIN teachers t ON s.class_teacher_id = t.id
           LEFT JOIN users u ON t.user_id = u.id
+          LEFT JOIN teachers t2 ON s.co_class_teacher_id = t2.id
+          LEFT JOIN users u2 ON t2.user_id = u2.id
           WHERE lr.id = $1
         `, [id]);
 
-        if (tutorAuth.rows.length === 0 || tutorAuth.rows[0].class_teacher_id !== teacherId) {
+        const isAuthorizedTutor = tutorAuth.rows.length > 0 && (
+          tutorAuth.rows[0].class_teacher_id === teacherId ||
+          tutorAuth.rows[0].co_class_teacher_id === teacherId
+        );
+        if (!isAuthorizedTutor) {
           const assignedTutor = tutorAuth.rows[0]?.tutor_name || 'Assigned Class Tutor';
           return res.status(403).json({
             success: false,

@@ -92,7 +92,7 @@ async function buildTeacherDossier(teacher, db) {
             (SELECT COUNT(*) FROM student_enrollments se WHERE se.section_id = s.id AND se.status = 'ACTIVE') AS total_students
      FROM sections s
      JOIN classes c ON s.class_id = c.id
-     WHERE s.class_teacher_id = $1
+     WHERE s.class_teacher_id = $1 OR s.co_class_teacher_id = $1
      LIMIT 1`,
     [teacher.id]
   );

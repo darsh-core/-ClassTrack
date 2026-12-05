@@ -18,7 +18,10 @@ async function getStudents(req, res, next) {
              c.id AS class_id, c.class_name,
              sec.id AS section_id, sec.section_name,
              ay.id AS academic_year_id, ay.name AS academic_year_name,
-             tu.full_name AS class_teacher,
+             CASE
+               WHEN tu.full_name IS NOT NULL AND tu2.full_name IS NOT NULL THEN CONCAT(tu.full_name, ' & ', tu2.full_name)
+               ELSE COALESCE(tu.full_name, tu2.full_name)
+             END AS class_teacher,
              su.email AS email,
              (SELECT pu.phone FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%father%' LIMIT 1) AS father_phone,
              (SELECT pu.full_name FROM parent_students ps JOIN parents p ON ps.parent_id = p.id JOIN users pu ON p.user_id = pu.id WHERE ps.student_id = s.id AND ps.relationship ILIKE '%father%' LIMIT 1) AS father_name,
@@ -42,6 +45,8 @@ async function getStudents(req, res, next) {
       LEFT JOIN academic_years ay ON se.academic_year_id = ay.id
       LEFT JOIN teachers t ON sec.class_teacher_id = t.id
       LEFT JOIN users tu ON t.user_id = tu.id
+      LEFT JOIN teachers t2 ON sec.co_class_teacher_id = t2.id
+      LEFT JOIN users tu2 ON t2.user_id = tu2.id
       LEFT JOIN users su ON s.user_id = su.id
       WHERE 1=1
     `;
@@ -117,7 +122,10 @@ async function getStudentById(req, res, next) {
              c.id AS class_id, c.class_name,
              sec.id AS section_id, sec.section_name,
              ay.id AS academic_year_id, ay.name AS academic_year_name,
-             tu.full_name AS class_teacher,
+             CASE
+               WHEN tu.full_name IS NOT NULL AND tu2.full_name IS NOT NULL THEN CONCAT(tu.full_name, ' & ', tu2.full_name)
+               ELSE COALESCE(tu.full_name, tu2.full_name)
+             END AS class_teacher,
              su.email AS email, su.phone AS phone
       FROM students s
       LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE'
@@ -126,6 +134,8 @@ async function getStudentById(req, res, next) {
       LEFT JOIN academic_years ay ON se.academic_year_id = ay.id
       LEFT JOIN teachers t ON sec.class_teacher_id = t.id
       LEFT JOIN users tu ON t.user_id = tu.id
+      LEFT JOIN teachers t2 ON sec.co_class_teacher_id = t2.id
+      LEFT JOIN users tu2 ON t2.user_id = tu2.id
       LEFT JOIN users su ON s.user_id = su.id
       WHERE s.id = $1
     `;
