@@ -522,7 +522,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
             `*Absentees List:*`,
             ...absentStudents.map((st, idx) => {
               const fullName = `${st.first_name || ''} ${st.last_name || ''}`.trim() || st.full_name || 'Student';
-              const roll = st.roll_number || st.admission_number || '-';
+              const roll = st.admission_number || st.roll_number || '-';
               return `${idx + 1}. ${fullName} (${roll})`;
             }),
           ];
