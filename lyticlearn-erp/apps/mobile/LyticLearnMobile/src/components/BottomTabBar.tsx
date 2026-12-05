@@ -54,7 +54,7 @@ export default function BottomTabBar({ currentTab, onTabChange, role }: BottomTa
       { key: 'dashboard', label: 'Home', icon: homeIcon, filledIcon: homeFilled },
       { key: 'attendance', label: 'Attendance', icon: attIcon, filledIcon: attFilled },
       { key: 'timetable', label: 'Timetable', icon: timetableIcon, filledIcon: timetableIcon },
-      { key: 'classroom', label: 'Classroom', icon: homeworkIcon, filledIcon: homeworkIcon },
+      { key: 'reports', label: 'Reports', icon: homeworkIcon, filledIcon: homeworkIcon },
       { key: 'profile', label: 'Profile', icon: profileIcon, filledIcon: profileFilled },
     ];
   } else if (role === 'STUDENT') {
