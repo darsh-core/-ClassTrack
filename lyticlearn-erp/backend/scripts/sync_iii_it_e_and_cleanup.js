@@ -156,8 +156,12 @@ async function createDbClient() {
     dialect: 'mysql',
     async query(sql, params = []) {
       const normalizedSql = sql.trim().toUpperCase() === 'BEGIN' ? 'START TRANSACTION' : sql;
-      const converted = normalizedSql.replace(/\$(\d+)/g, '?');
-      const [rows] = await conn.query(converted, params);
+      const expandedParams = [];
+      const converted = normalizedSql.replace(/\$(\d+)/g, (_, numStr) => {
+        expandedParams.push(params[Number(numStr) - 1]);
+        return '?';
+      });
+      const [rows] = await conn.query(converted, expandedParams);
       return { rows: Array.isArray(rows) ? rows : [] };
     },
     async close() {
