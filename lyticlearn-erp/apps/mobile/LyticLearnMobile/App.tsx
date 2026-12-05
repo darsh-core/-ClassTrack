@@ -59,6 +59,8 @@ const TRIAL_ALLOWED_TABS = new Set([
   'parents',
   'reports',
   'profile',
+  'notifications',
+  'student_roster',
 ]);
 
 function MainNavigator() {
