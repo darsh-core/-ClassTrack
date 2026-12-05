@@ -17,6 +17,7 @@ function translatePostgresSql(sql, params = []) {
   translatedSql = translatedSql.replace(/to_char\s*\(\s*([^,]+)\s*,\s*'YYYY-MM-DD'\s*\)/gi, "DATE_FORMAT($1, '%Y-%m-%d')");
   translatedSql = translatedSql.replace(/to_char\s*\(\s*([^,]+)\s*,\s*'YYYY-MM'\s*\)/gi, "DATE_FORMAT($1, '%Y-%m')");
   translatedSql = translatedSql.replace(/to_char\s*\(\s*([^,]+)\s*,\s*'HH12:MI\s*AM'\s*\)/gi, "DATE_FORMAT($1, '%h:%i %p')");
+  translatedSql = translatedSql.replace(/to_char\s*\(\s*([^,]+)\s*,\s*'HH24:MI:SS'\s*\)/gi, "DATE_FORMAT($1, '%H:%i:%s')");
   translatedSql = translatedSql.replace(/to_char\s*\(\s*([^,]+)\s*,\s*'HH24:MI'\s*\)/gi, "DATE_FORMAT($1, '%H:%i')");
 
   // 2. FILTER (WHERE ...) translations
