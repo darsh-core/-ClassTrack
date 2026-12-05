@@ -286,8 +286,8 @@ async function markAttendance(req, res, next) {
         );
       } else {
         await client.query(
-          `INSERT INTO attendance_records (id, session_id, student_id, status, remarks, created_at, updated_at)
-           VALUES ($1, $2, $3, $4, $5, NOW(), NOW())`,
+          `INSERT INTO attendance_records (id, session_id, student_id, status, remarks, updated_at)
+           VALUES ($1, $2, $3, $4, $5, NOW())`,
           [randomUUID(), session.id, studentId, validStatus, resolvedRemarks]
         );
       }
