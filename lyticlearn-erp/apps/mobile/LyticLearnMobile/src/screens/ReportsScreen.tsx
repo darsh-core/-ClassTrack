@@ -6,6 +6,9 @@ import {
   ScrollView,
   RefreshControl,
   ActivityIndicator,
+  TouchableOpacity,
+  Linking,
+  Alert,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { mobileApi } from '../services/mobileApi';
@@ -116,6 +119,53 @@ export default function ReportsScreen() {
                 Flagged: {semesterAnalytics.sourceDiscrepancies[0].description}
               </Text>
             )}
+            <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: themeColors.border }}>
+              <Text style={[styles.descText, { color: themeColors.textPrimary, fontWeight: '700', marginBottom: 8 }]}>
+                Download Excel (.xlsx) Workbooks
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[
+                  { key: 'complete', label: 'Complete (6 Sheets)' },
+                  { key: 'daily_absentee', label: 'Daily Absentee' },
+                  { key: 'weekly_absentee', label: 'Weekly Absentee' },
+                  { key: 'monthly_absentee', label: 'Monthly Absentee' },
+                  { key: 'subject_wise', label: 'Subject-wise' },
+                  { key: 'defaulters', label: 'Defaulters (<75%)' },
+                  { key: 'consolidated_sections', label: 'Consolidated E/F/G' },
+                  { key: 'faculty_wise', label: 'Faculty-wise' },
+                ].map((rep) => (
+                  <TouchableOpacity
+                    key={rep.key}
+                    onPress={async () => {
+                      try {
+                        const url = mobileApi.reports.getAttendanceExcelUrl({ reportType: rep.key });
+                        await Linking.openURL(url);
+                      } catch (err: any) {
+                        Alert.alert('Download Failed', err?.message || 'Unable to open Excel download URL.');
+                      }
+                    }}
+                    style={{
+                      backgroundColor: rep.key === 'complete' ? '#16A34A' : themeColors.bgLight,
+                      borderColor: rep.key === 'complete' ? '#16A34A' : themeColors.border,
+                      borderWidth: 1,
+                      borderRadius: 8,
+                      paddingHorizontal: 10,
+                      paddingVertical: 6,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '600',
+                        color: rep.key === 'complete' ? '#FFFFFF' : themeColors.textPrimary,
+                      }}
+                    >
+                      {rep.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
           </View>
         )}
         <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>

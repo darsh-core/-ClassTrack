@@ -228,6 +228,13 @@ export const mobileApi = {
       const q = new URLSearchParams(clean).toString();
       return request(`/reports/attendance/analytics${q ? `?${q}` : ''}`);
     },
+    getAttendanceExcelUrl: (params: Record<string, any> = {}) => {
+      const clean = Object.fromEntries(
+        Object.entries({ ...params, token: authToken || '' }).filter(([, v]) => v !== '' && v !== null && v !== undefined)
+      );
+      const q = new URLSearchParams(clean).toString();
+      return `${getBaseUrl()}/reports/attendance/export-excel${q ? `?${q}` : ''}`;
+    },
     getFees: () => request('/reports/fees'),
   },
   settings: {
