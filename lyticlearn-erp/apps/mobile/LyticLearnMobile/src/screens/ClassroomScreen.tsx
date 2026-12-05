@@ -169,7 +169,7 @@ export default function ClassroomScreen({ onBack }: { onBack?: () => void }) {
           <TouchableOpacity style={styles.backBtn} onPress={() => setSelectedCourse(null)}>
             <Text style={[styles.backBtnText, { color: colors.primary }]}>‹ All Courses</Text>
           </TouchableOpacity>
-          <Text style={[styles.courseTopTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+          <Text style={[styles.courseTopTitle, { color: colors.textPrimary, flex: 1 }]}>
             {selectedCourse.subject_code} • {selectedCourse.subject_name}
           </Text>
         </View>

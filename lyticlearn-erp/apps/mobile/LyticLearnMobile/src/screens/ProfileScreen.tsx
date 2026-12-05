@@ -1066,6 +1066,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   tabBtn: {
+    flexShrink: 0,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
@@ -1074,6 +1075,7 @@ const styles = StyleSheet.create({
   tabBtnText: {
     fontSize: 12.5,
     fontWeight: '700',
+    lineHeight: 18,
   },
   // Section Blocks & Cards
   sectionBlock: {
@@ -1272,16 +1274,19 @@ const styles = StyleSheet.create({
   studentNameText: {
     fontSize: 20,
     fontWeight: '800',
+    textAlign: 'center',
   },
   studentMetaText: {
     fontSize: 13,
     fontWeight: '600',
     marginTop: 4,
+    textAlign: 'center',
   },
   studentAdmissionText: {
     fontSize: 12,
     fontWeight: '700',
     marginTop: 6,
+    textAlign: 'center',
   },
   // Detail Row Styles
   detailRow: {
@@ -1293,8 +1298,10 @@ const styles = StyleSheet.create({
   rowLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    flex: 1,
+    gap: 10,
+    flexShrink: 0,
+    maxWidth: '46%',
+    paddingRight: 8,
   },
   iconBadge: {
     width: 32,
@@ -1306,12 +1313,14 @@ const styles = StyleSheet.create({
   rowLabel: {
     fontSize: 13,
     fontWeight: '600',
+    flexShrink: 1,
   },
   rowValue: {
+    flex: 1,
     fontSize: 13,
     fontWeight: '700',
     textAlign: 'right',
-    maxWidth: '48%',
+    lineHeight: 18,
   },
   rowDivider: {
     height: 1,

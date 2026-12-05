@@ -4,8 +4,9 @@
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">true</item>
     </style>
 
 </resources>

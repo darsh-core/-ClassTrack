@@ -46,7 +46,7 @@ import NotificationsScreen from './src/screens/NotificationsScreen';
 import ClassroomScreen from './src/screens/ClassroomScreen';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const HEADER_HEIGHT = 118;
+const HEADER_HEIGHT = 124;
 const CURVE_WIDTH = SCREEN_WIDTH * 2.7;
 const CURVE_RADIUS = CURVE_WIDTH / 2;
 
@@ -180,10 +180,10 @@ function MainNavigator() {
 
                   {/* Center: Title of the page & School name below */}
                   <View style={styles.topBarCenter}>
-                    <Text style={styles.topBarTitleText} numberOfLines={1}>
+                    <Text style={styles.topBarTitleText} adjustsFontSizeToFit minimumFontScale={0.85}>
                       {getScreenTitle()}
                     </Text>
-                    <Text style={styles.topBarSubTitleText} numberOfLines={1}>
+                    <Text style={styles.topBarSubTitleText}>
                       {user.institute?.name || 'Sri Krishna College of Technology'}
                     </Text>
                   </View>

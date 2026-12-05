@@ -183,11 +183,11 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
               {/* Header: Student Name & Reg */}
               <View style={styles.cardHeader}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.studentName, { color: themeColors.textPrimary }]} numberOfLines={1}>
+                  <Text style={[styles.studentName, { color: themeColors.textPrimary }]}>
                     {item.student_name}
                   </Text>
                   <Text style={styles.studentReg}>
-                    Reg: {item.admission_number} • Roll #{item.roll_number || index + 1} • {item.section_name || 'Section E'}
+                    Reg: {item.admission_number || '—'} • Roll #{item.roll_number || index + 1}{item.section_name ? ` • ${item.section_name}` : ''}
                   </Text>
                 </View>
 
@@ -239,7 +239,7 @@ export default function ParentsScreen({ onBack }: ParentsScreenProps) {
                     onPress={() => handleEmail(item.father_email)}
                     activeOpacity={0.7}
                   >
-                    <Text style={[styles.emailPillText, { color: themeColors.textSecondary }]} numberOfLines={1}>
+                    <Text style={[styles.emailPillText, { color: themeColors.textSecondary }]}>
                       {item.father_email}
                     </Text>
                   </TouchableOpacity>

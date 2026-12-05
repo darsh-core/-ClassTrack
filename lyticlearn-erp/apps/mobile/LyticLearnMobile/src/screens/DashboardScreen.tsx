@@ -265,7 +265,7 @@ export default function DashboardScreen({
           </TouchableOpacity>
 
           <View style={styles.schoolNameCenter}>
-            <Text style={styles.schoolNameText} numberOfLines={1}>
+            <Text style={styles.schoolNameText}>
               {user?.institute?.name || 'Sri Krishna College of Technology'}
             </Text>
           </View>
@@ -293,7 +293,7 @@ export default function DashboardScreen({
             </View>
             <View style={styles.welcomeTextGroup}>
               <Text style={styles.welcomeGreeting}>Welcome,</Text>
-              <Text style={styles.studentName} numberOfLines={1}>
+              <Text style={styles.studentName}>
                 {user?.fullName || 'User'}
               </Text>
               <Text style={styles.studentClassSec}>
@@ -537,7 +537,7 @@ export default function DashboardScreen({
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Assigned Classes</Text>
               <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.assignedClassesCount ?? 0} Sections</Text>
-              <Text style={[styles.kpiSub, { color: colors.textSecondary }]} numberOfLines={1}>
+              <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
                 {Array.from(new Set((data.assignments || []).map((a: any) => a.section_name))).join(' & ') || 'None'}
               </Text>
             </View>
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   schoolNameRow: {
-    height: 48,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -822,14 +822,15 @@ const styles = StyleSheet.create({
   },
   schoolNameCenter: {
     flex: 1,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     alignItems: 'center',
   },
   schoolNameText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '800',
     letterSpacing: -0.2,
+    textAlign: 'center',
   },
   headerCorner: {
     width: 38,
@@ -1242,7 +1243,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   periodCol: {
-    width: 44,
+    width: 60,
     alignItems: 'center',
   },
   periodNum: {

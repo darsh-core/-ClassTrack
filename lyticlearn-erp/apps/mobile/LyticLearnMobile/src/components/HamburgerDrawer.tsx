@@ -304,10 +304,10 @@ export default function HamburgerDrawer({
                   </Text>
                 </View>
                 <View style={styles.headerInfo}>
-                  <Text style={styles.userName} numberOfLines={1}>
+                  <Text style={styles.userName}>
                     {displayName}
                   </Text>
-                  <Text style={[styles.userClass, { color: themeColors.l40 }]} numberOfLines={1}>
+                  <Text style={[styles.userClass, { color: themeColors.l40 }]}>
                     {displaySubtitle}
                   </Text>
                 </View>

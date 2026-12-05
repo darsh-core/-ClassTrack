@@ -932,7 +932,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 onPress={() => setShowHodClassModal(true)}
                 activeOpacity={0.7}
               >
-                <Text style={[styles.dropdownText, { color: colors.textPrimary }]} numberOfLines={1}>
+                <Text style={[styles.dropdownText, { color: colors.textPrimary }]}>
                   {hodClassFilterLabel}
                 </Text>
                 <Text style={styles.chevron}>▾</Text>
@@ -949,7 +949,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                   onPress={() => setShowHodViewModeModal(true)}
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.dropdownText, { color: colors.textPrimary }]} numberOfLines={1}>
+                  <Text style={[styles.dropdownText, { color: colors.textPrimary }]}>
                     {hodViewModeLabel}
                   </Text>
                   <Text style={styles.chevron}>▾</Text>
@@ -964,10 +964,10 @@ export default function AttendanceScreen({ navigation, route }: any) {
                   onPress={() => setIsCalendarModalOpen(true)}
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.dropdownText, { color: colors.textPrimary }]} numberOfLines={1}>
+                  <Text style={[styles.dropdownText, { color: colors.textPrimary }]}>
                     {formatDateDisplay(selectedDate)}
                   </Text>
-                  <Text style={[styles.calendarIconText, { fontSize: 12, fontWeight: "700" }]}>Date</Text>
+                  <Text style={styles.chevron}>▾</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -984,11 +984,11 @@ export default function AttendanceScreen({ navigation, route }: any) {
               onPress={() => setShowExportModal(true)}
               activeOpacity={0.7}
             >
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#FFFFFF" }}>CSV</Text>
-              <Text style={[styles.hodExportBtnText, { color: isDark ? '#86EFAC' : '#166534' }]}>
+              <Text style={{ fontSize: 11, fontWeight: "800", color: "#FFFFFF", backgroundColor: "#166534", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: "hidden" }}>CSV</Text>
+              <Text style={[styles.hodExportBtnText, { color: isDark ? '#86EFAC' : '#166534', flex: 1 }]}>
                 Attendance Reports & CSV Export
               </Text>
-              <Text style={{ fontSize: 11, color: isDark ? '#86EFAC' : '#166534', marginLeft: 'auto', fontWeight: '600' }}>
+              <Text style={{ fontSize: 11, color: isDark ? '#86EFAC' : '#166534', fontWeight: '600' }}>
                 Full • Absentees • &lt;75% ▾
               </Text>
             </TouchableOpacity>
@@ -997,7 +997,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           {/* Department Attendance Summary Card */}
           <View style={[styles.card, { backgroundColor: colors.bgCard, borderColor: colors.border, marginTop: 14 }]}>
             <View style={styles.summaryTopRow}>
-              <View>
+              <View style={{ flex: 1, paddingRight: 10 }}>
                 <Text style={[styles.cardHeaderTitle, { color: colors.textPrimary }]}>
                   {hodClassFilterLabel} • {formatDateDisplay(selectedDate)}
                 </Text>
@@ -1120,10 +1120,10 @@ export default function AttendanceScreen({ navigation, route }: any) {
                           </View>
 
                           {/* X-Axis Labels */}
-                          <Text style={[styles.barXAxisLabel, { color: colors.textPrimary }]} numberOfLines={1}>
+                          <Text style={[styles.barXAxisLabel, { color: colors.textPrimary }]}>
                             {shortSec}
                           </Text>
-                          <Text style={[styles.barXAxisSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                          <Text style={[styles.barXAxisSub, { color: colors.textSecondary }]}>
                             {shortClass}
                           </Text>
                         </View>
@@ -1141,7 +1141,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                     style={[styles.barSummaryRow, { borderTopColor: colors.border }]}
                   >
                     <View style={{ flex: 1, paddingRight: 8 }}>
-                      <Text style={[styles.barSummarySecName, { color: colors.textPrimary }]} numberOfLines={1}>
+                      <Text style={[styles.barSummarySecName, { color: colors.textPrimary }]}>
                         {item.className} • {item.sectionName}
                       </Text>
                       <Text style={[styles.barSummaryCounts, { color: colors.textSecondary }]}>
@@ -1584,25 +1584,25 @@ export default function AttendanceScreen({ navigation, route }: any) {
               <View style={[styles.countPill, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC', borderColor: colors.border }]}>
                 <Text style={[styles.countPillLabel, { color: colors.textSecondary }]}>Total</Text>
                 <Text style={[styles.countPillVal, { color: colors.textPrimary }]}>
-                  {studentData?.summary?.totalSessions || studentData?.overall?.total || 220}
+                  {studentData?.summary?.totalSessions ?? studentData?.overall?.total ?? 0}
                 </Text>
               </View>
               <View style={[styles.countPill, { backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }]}>
                 <Text style={[styles.countPillLabel, { color: '#166534' }]}>Present</Text>
                 <Text style={[styles.countPillVal, { color: '#15803D' }]}>
-                  {studentData?.summary?.present || studentData?.overall?.present || 200}
+                  {studentData?.summary?.present ?? studentData?.overall?.present ?? 0}
                 </Text>
               </View>
               <View style={[styles.countPill, { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}>
                 <Text style={[styles.countPillLabel, { color: '#991B1B' }]}>Absent</Text>
                 <Text style={[styles.countPillVal, { color: '#B91C1C' }]}>
-                  {studentData?.summary?.absent || studentData?.overall?.absent || 12}
+                  {studentData?.summary?.absent ?? studentData?.overall?.absent ?? 0}
                 </Text>
               </View>
               <View style={[styles.countPill, { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }]}>
                 <Text style={[styles.countPillLabel, { color: '#B45309' }]}>Late</Text>
                 <Text style={[styles.countPillVal, { color: '#D97706' }]}>
-                  {studentData?.summary?.late || studentData?.overall?.late || 8}
+                  {studentData?.summary?.late ?? studentData?.overall?.late ?? 0}
                 </Text>
               </View>
             </View>
@@ -2685,16 +2685,19 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   dropdownBtn: {
-    height: 42,
+    minHeight: 42,
     borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 10,
+    paddingVertical: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
   },
   dropdownText: {
-    fontSize: 13,
+    flex: 1,
+    fontSize: 12.5,
     fontWeight: '600',
   },
   chevron: {
@@ -2802,8 +2805,10 @@ const styles = StyleSheet.create({
   },
   chartHeaderRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: 6,
     marginBottom: 8,
   },
   chartSubTitle: {
@@ -3125,7 +3130,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   yAxisLabelsCol: {
-    width: 34,
+    width: 40,
     height: 135,
     justifyContent: 'space-between',
     alignItems: 'flex-end',
@@ -3171,8 +3176,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   barColumn: {
+    flex: 1,
     alignItems: 'center',
-    width: 72,
+    minWidth: 64,
+    paddingHorizontal: 2,
     justifyContent: 'flex-end',
   },
   barTopValueText: {
@@ -3527,36 +3534,35 @@ const styles = StyleSheet.create({
   },
   weekdaysRow: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
     marginBottom: 8,
   },
   weekdayText: {
     fontSize: 12,
     fontWeight: '700',
-    width: 38,
+    width: '14.28%',
     textAlign: 'center',
   },
   daysGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-around',
   },
   dayCellEmpty: {
-    width: 38,
+    width: '14.28%',
     height: 38,
     marginVertical: 3,
   },
   dayCell: {
-    width: 38,
+    width: '14.28%',
     height: 38,
-    borderRadius: 19,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 3,
   },
   dayCellText: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '600',
+    textAlign: 'center',
   },
   todayJumpBtn: {
     marginTop: 14,
@@ -3582,8 +3588,9 @@ const styles = StyleSheet.create({
   },
   calendarLegendRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 16,
+    gap: 12,
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
@@ -3606,6 +3613,7 @@ const styles = StyleSheet.create({
   hodExportBtn: {
     marginTop: 12,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     paddingVertical: 10,
     paddingHorizontal: 12,

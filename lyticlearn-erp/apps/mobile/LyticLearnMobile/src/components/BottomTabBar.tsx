@@ -106,6 +106,8 @@ export default function BottomTabBar({ currentTab, onTabChange, role }: BottomTa
                     : [styles.inactiveTabLabel, { color: isDark ? '#8E8E93' : '#64748B' }],
                 ]}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
               >
                 {tab.label}
               </Text>

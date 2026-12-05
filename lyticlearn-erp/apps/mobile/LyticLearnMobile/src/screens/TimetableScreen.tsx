@@ -198,7 +198,7 @@ export default function TimetableScreen() {
             </Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.facultyName, { color: themeColors.textPrimary }]} numberOfLines={1}>
+            <Text style={[styles.facultyName, { color: themeColors.textPrimary }]}>
               {user?.fullName || 'Faculty Member'}
             </Text>
             <Text style={[styles.facultyMeta, { color: themeColors.textSecondary }]}>

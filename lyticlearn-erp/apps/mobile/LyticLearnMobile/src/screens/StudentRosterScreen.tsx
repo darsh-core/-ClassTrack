@@ -128,7 +128,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
         >
           <View style={{ flex: 1 }}>
             <Text style={[styles.dropdownLabel, { color: themeColors.textSecondary }]}>Filter By Class & Section</Text>
-            <Text style={[styles.dropdownVal, { color: themeColors.textPrimary }]} numberOfLines={1}>
+            <Text style={[styles.dropdownVal, { color: themeColors.textPrimary }]}>
               {selectedClassFilter.label}
             </Text>
           </View>
@@ -199,10 +199,10 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                   </View>
 
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[styles.studentName, { color: themeColors.textPrimary }]} numberOfLines={1} ellipsizeMode="tail">
+                    <Text style={[styles.studentName, { color: themeColors.textPrimary }]}>
                       {item.full_name}
                     </Text>
-                    <Text style={styles.regText} numberOfLines={1}>{reg}</Text>
+                    <Text style={styles.regText}>{reg}</Text>
                   </View>
 
                   <View style={styles.activeBadge}>
@@ -214,14 +214,14 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                 <View style={[styles.detailsBox, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC' }]}>
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Class & Section:</Text>
-                    <Text style={[styles.detailVal, { color: themeColors.textPrimary }]} numberOfLines={1} ellipsizeMode="tail">
+                    <Text style={[styles.detailVal, { color: themeColors.textPrimary }]}>
                       {[item.class_name, item.section_name].filter(Boolean).join(' • ') || '—'}
                     </Text>
                   </View>
 
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Gender / Blood:</Text>
-                    <Text style={[styles.detailVal, { color: themeColors.textPrimary }]} numberOfLines={1} ellipsizeMode="tail">
+                    <Text style={[styles.detailVal, { color: themeColors.textPrimary }]}>
                       {gender} • <Text style={{ color: colors.primary, fontWeight: '700' }}>{blood}</Text>
                     </Text>
                   </View>
@@ -230,7 +230,7 @@ export default function StudentRosterScreen({ onBack }: StudentRosterScreenProps
                     <Text style={[styles.detailLabel, { color: themeColors.textSecondary }]}>Emergency Contact:</Text>
                     {phone ? (
                       <TouchableOpacity onPress={() => handleCall(phone)} style={{ flex: 1, alignItems: 'flex-end' }}>
-                        <Text style={[styles.detailVal, { color: colors.primary, textDecorationLine: 'underline' }]} numberOfLines={1}>
+                        <Text style={[styles.detailVal, { color: colors.primary, textDecorationLine: 'underline' }]}>
                           Phone: {phone}
                         </Text>
                       </TouchableOpacity>

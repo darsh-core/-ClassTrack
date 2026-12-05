@@ -200,7 +200,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
             >
               <View style={styles.dropdownTriggerInner}>
                 <Text style={[styles.dropdownLabel, { color: themeColors.textSecondary }]}>Month</Text>
-                <Text style={[styles.dropdownValue, { color: selectedMonth !== 'ALL' ? colors.primary : themeColors.textPrimary }]} numberOfLines={1}>
+                <Text style={[styles.dropdownValue, { color: selectedMonth !== 'ALL' ? colors.primary : themeColors.textPrimary }]}>
                   {currentMonthObj.shortLabel}
                 </Text>
               </View>
@@ -218,7 +218,7 @@ export default function CalendarScreen({ onBack }: CalendarScreenProps) {
             >
               <View style={styles.dropdownTriggerInner}>
                 <Text style={[styles.dropdownLabel, { color: themeColors.textSecondary }]}>Type</Text>
-                <Text style={[styles.dropdownValue, { color: typeFilter !== 'ALL' ? colors.primary : themeColors.textPrimary }]} numberOfLines={1}>
+                <Text style={[styles.dropdownValue, { color: typeFilter !== 'ALL' ? colors.primary : themeColors.textPrimary }]}>
                   {currentTypeObj.shortLabel}
                 </Text>
               </View>

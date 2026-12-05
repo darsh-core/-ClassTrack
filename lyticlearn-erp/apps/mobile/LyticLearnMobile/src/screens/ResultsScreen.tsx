@@ -317,7 +317,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
         >
           <Text style={[styles.dropdownLabel, { color: themeColors.textSecondary }]}>Class / Section</Text>
           <View style={styles.triggerValueRow}>
-            <Text style={[styles.triggerText, { color: themeColors.textPrimary }]} numberOfLines={1}>
+            <Text style={[styles.triggerText, { color: themeColors.textPrimary }]}>
               {selectedClass.shortLabel}
             </Text>
             <Text style={[styles.dropdownArrow, { color: colors.primary }]}>▼</Text>
@@ -332,7 +332,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
         >
           <Text style={[styles.dropdownLabel, { color: themeColors.textSecondary }]}>Examination</Text>
           <View style={styles.triggerValueRow}>
-            <Text style={[styles.triggerText, { color: themeColors.textPrimary }]} numberOfLines={1}>
+            <Text style={[styles.triggerText, { color: themeColors.textPrimary }]}>
               {selectedExam.shortLabel}
             </Text>
             <Text style={[styles.dropdownArrow, { color: colors.primary }]}>▼</Text>
@@ -407,7 +407,7 @@ export default function ResultsScreen({ onBack }: ResultsScreenProps) {
                   </View>
 
                   <View style={{ flex: 1, marginHorizontal: 8 }}>
-                    <Text style={[styles.studentNameText, { color: themeColors.textPrimary }]} numberOfLines={1}>
+                    <Text style={[styles.studentNameText, { color: themeColors.textPrimary }]}>
                       {item.full_name}
                     </Text>
                     <Text style={styles.regNoText}>{reg}{sectionInfo?.section_name ? ` • ${sectionInfo.section_name}` : ''}</Text>

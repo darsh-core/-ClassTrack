@@ -101,28 +101,47 @@ async function getDashboard(req, res, next) {
         const collected = Number(feeRes.rows[0].total_collected);
         const outstanding = Math.max(0, invoiced - collected);
 
-        // 5. Section-wise enrollment & attendance summary
-        const sectionsSummaryRes = await req.db.query(`
-          SELECT sec.id AS section_id, sec.section_name, c.id AS class_id, c.class_name,
-                 u.full_name AS tutor_name,
-                 COUNT(DISTINCT se.student_id) AS total_students,
-                 COUNT(DISTINCT CASE WHEN ar.status = 'PRESENT' THEN ar.id END) AS present_records,
-                 COUNT(DISTINCT ar.id) AS total_records
-          FROM sections sec
-          JOIN classes c ON sec.class_id = c.id
-          LEFT JOIN teachers t ON sec.class_teacher_id = t.id
-          LEFT JOIN users u ON t.user_id = u.id
-          LEFT JOIN student_enrollments se ON sec.id = se.section_id AND se.status = 'ACTIVE'
-          LEFT JOIN attendance_sessions sess ON sec.id = sess.section_id
-          LEFT JOIN attendance_records ar ON sess.id = ar.session_id
-          ${classId && classId !== 'ALL' ? 'WHERE c.id = $1' : ''}
-          GROUP BY sec.id, sec.section_name, c.id, c.class_name, u.full_name
-          ORDER BY c.class_name ASC, sec.section_name ASC
-        `, classId && classId !== 'ALL' ? [classId] : []);
+        // 5. Section-wise enrollment & attendance summary (split queries to avoid student_enrollments x attendance_records Cartesian product)
+        const whereClause = classId && classId !== 'ALL' ? 'WHERE c.id = $1' : '';
+        const sectionParams = classId && classId !== 'ALL' ? [classId] : [];
 
-        const sectionsSummary = sectionsSummaryRes.rows.map(r => {
-          const totalRec = parseInt(r.total_records || 0, 10);
-          const presentRec = parseInt(r.present_records || 0, 10);
+        const [sectionsBaseRes, sectionAttRes] = await Promise.all([
+          req.db.query(`
+            SELECT sec.id AS section_id, sec.section_name, c.id AS class_id, c.class_name,
+                   u.full_name AS tutor_name,
+                   COUNT(se.student_id) AS total_students
+            FROM sections sec
+            JOIN classes c ON sec.class_id = c.id
+            LEFT JOIN teachers t ON sec.class_teacher_id = t.id
+            LEFT JOIN users u ON t.user_id = u.id
+            LEFT JOIN student_enrollments se ON sec.id = se.section_id AND se.status = 'ACTIVE'
+            ${whereClause}
+            GROUP BY sec.id, sec.section_name, c.id, c.class_name, u.full_name
+            ORDER BY c.class_name ASC, sec.section_name ASC
+          `, sectionParams),
+          req.db.query(`
+            SELECT sess.section_id,
+                   COUNT(ar.id) AS total_records,
+                   COUNT(CASE WHEN ar.status = 'PRESENT' THEN 1 END) AS present_records
+            FROM attendance_sessions sess
+            JOIN attendance_records ar ON sess.id = ar.session_id
+            JOIN sections sec ON sess.section_id = sec.id
+            JOIN classes c ON sec.class_id = c.id
+            ${whereClause}
+            GROUP BY sess.section_id
+          `, sectionParams),
+        ]);
+
+        const attBySection = {};
+        for (const row of sectionAttRes.rows) {
+          attBySection[row.section_id] = {
+            total: parseInt(row.total_records || 0, 10),
+            present: parseInt(row.present_records || 0, 10),
+          };
+        }
+
+        const sectionsSummary = sectionsBaseRes.rows.map(r => {
+          const att = attBySection[r.section_id] || { total: 0, present: 0 };
           return {
             sectionId: r.section_id,
             sectionName: r.section_name,
@@ -130,7 +149,7 @@ async function getDashboard(req, res, next) {
             className: r.class_name,
             tutorName: r.tutor_name || null,
             totalStudents: parseInt(r.total_students || 0, 10),
-            attendancePercentage: totalRec > 0 ? Math.round((presentRec / totalRec) * 1000) / 10 : null,
+            attendancePercentage: att.total > 0 ? Math.round((att.present / att.total) * 1000) / 10 : null,
           };
         });
 

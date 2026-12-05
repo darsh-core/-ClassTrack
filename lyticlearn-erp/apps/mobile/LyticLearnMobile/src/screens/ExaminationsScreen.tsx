@@ -467,7 +467,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                 activeOpacity={0.8}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.dropdownTriggerVal, { color: colors.primary }]} numberOfLines={1}>
+                  <Text style={[styles.dropdownTriggerVal, { color: colors.primary }]}>
                     {currentExamObj.label}
                   </Text>
                 </View>
@@ -486,7 +486,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                 activeOpacity={0.8}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.dropdownTriggerVal, { color: themeColors.textPrimary }]} numberOfLines={1}>
+                  <Text style={[styles.dropdownTriggerVal, { color: themeColors.textPrimary }]}>
                     {currentSubjectObj.code} • {currentSubjectObj.name}
                   </Text>
                 </View>
@@ -505,7 +505,7 @@ export default function ExaminationsScreen({ onBack }: ExaminationsScreenProps) 
                 activeOpacity={0.8}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.dropdownTriggerVal, { color: themeColors.textPrimary }]} numberOfLines={1}>
+                  <Text style={[styles.dropdownTriggerVal, { color: themeColors.textPrimary }]}>
                     {currentSectionObj.label} ({currentSectionObj.tutor})
                   </Text>
                 </View>
