@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import SemesterAttendanceAnalytics from '../components/reports/SemesterAttendanceAnalytics';
 import { api } from '../services/api';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorMessage from '../components/common/ErrorMessage';
@@ -120,6 +121,8 @@ export default function Reports() {
 
   return (
     <div>
+      <SemesterAttendanceAnalytics />
+
       <div style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 20, fontWeight: 700 }}>Institutional Reports & CSV Generation</h2>
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>

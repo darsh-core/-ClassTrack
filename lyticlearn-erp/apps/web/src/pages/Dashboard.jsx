@@ -1078,6 +1078,47 @@ export default function Dashboard() {
             />
           </div>
 
+          {data.semesterAnalytics?.kpis && (
+            <div style={{ marginTop: 16, marginBottom: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+                <DashboardCard
+                  title="Overall Semester Attendance"
+                  value={`${data.semesterAnalytics.kpis.overallAttendancePercentage ?? 0}%`}
+                  subtext={`Threshold: ${data.semesterAnalytics.kpis.threshold ?? 75}%`}
+                  icon={CheckCircle2}
+                  color="blue"
+                />
+                <DashboardCard
+                  title="Conducted Sessions"
+                  value={`${data.semesterAnalytics.kpis.totalConductedSessions ?? 0} / ${data.semesterAnalytics.kpis.totalScheduledSessions ?? 0}`}
+                  subtext="Conducted / Scheduled"
+                  icon={CalendarCheck}
+                  color="teal"
+                />
+                <DashboardCard
+                  title="Total Absences"
+                  value={data.semesterAnalytics.kpis.totalAbsences ?? 0}
+                  subtext="Across conducted sessions"
+                  icon={AlertCircle}
+                  color="amber"
+                />
+                <DashboardCard
+                  title={`Students < ${data.semesterAnalytics.kpis.threshold ?? 75}%`}
+                  value={data.semesterAnalytics.kpis.studentsBelowThreshold ?? 0}
+                  subtext={`Out of ${data.semesterAnalytics.kpis.totalStudents ?? 0} students`}
+                  icon={Users}
+                  color="purple"
+                />
+              </div>
+              {(data.semesterAnalytics.sourceDiscrepancies || []).length > 0 && (
+                <div style={{ marginTop: 10, padding: '10px 14px', borderRadius: 8, background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: 12 }}>
+                  <strong>Timetable Discrepancy Flagged:</strong>{' '}
+                  {data.semesterAnalytics.sourceDiscrepancies[0].description}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Department Academic Sections Quick Summary */}
           {(data.sectionsSummary || []).length > 0 && (
             <div style={{
@@ -1499,6 +1540,41 @@ export default function Dashboard() {
               color="amber"
             />
           </div>
+
+          {data.semesterAnalytics?.kpis && (
+            <div style={{ marginTop: 16, marginBottom: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+                <DashboardCard
+                  title="Overall Semester Attendance"
+                  value={`${data.semesterAnalytics.kpis.overallAttendancePercentage ?? 0}%`}
+                  subtext={`Threshold: ${data.semesterAnalytics.kpis.threshold ?? 75}%`}
+                  icon={CheckCircle2}
+                  color="blue"
+                />
+                <DashboardCard
+                  title="Conducted Sessions"
+                  value={`${data.semesterAnalytics.kpis.totalConductedSessions ?? 0} / ${data.semesterAnalytics.kpis.totalScheduledSessions ?? 0}`}
+                  subtext="Conducted / Scheduled"
+                  icon={CalendarCheck}
+                  color="teal"
+                />
+                <DashboardCard
+                  title="Total Absences"
+                  value={data.semesterAnalytics.kpis.totalAbsences ?? 0}
+                  subtext="Across conducted sessions"
+                  icon={AlertCircle}
+                  color="amber"
+                />
+                <DashboardCard
+                  title={`Students < ${data.semesterAnalytics.kpis.threshold ?? 75}%`}
+                  value={data.semesterAnalytics.kpis.studentsBelowThreshold ?? 0}
+                  subtext={`Out of ${data.semesterAnalytics.kpis.totalStudents ?? 0} students`}
+                  icon={Users}
+                  color="purple"
+                />
+              </div>
+            </div>
+          )}
 
           {/* 3. Clean Two-Column Layout */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px', alignItems: 'start' }}>

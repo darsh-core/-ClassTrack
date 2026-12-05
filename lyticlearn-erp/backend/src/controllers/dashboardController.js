@@ -1,3 +1,5 @@
+const { computeSemesterAttendanceAnalytics } = require('../services/attendanceAnalyticsService');
+
 /**
  * Dashboard Controller
  * Generates tailored dashboard analytics and summaries based on user role.
@@ -179,6 +181,12 @@ async function getDashboard(req, res, next) {
 
         const pendingLeavesCount = parseInt(leaveRes.rows[0]?.count || leaveRes.rows[0]?.['COUNT(*)'] || 0, 10);
 
+        const semesterAnalytics = await computeSemesterAttendanceAnalytics(
+          req.db,
+          classId && classId !== 'ALL' ? {} : {},
+          req.user
+        );
+
         return res.json({
           success: true,
           role,
@@ -205,6 +213,12 @@ async function getDashboard(req, res, next) {
               totalCollected: collected,
               outstanding,
             },
+          },
+          semesterAnalytics: {
+            kpis: semesterAnalytics.kpis,
+            sectionComparison: semesterAnalytics.sectionComparison,
+            subjectSummary: semesterAnalytics.subjectSummary,
+            sourceDiscrepancies: semesterAnalytics.sourceDiscrepancies,
           },
           upcomingExams: examsRes.rows,
           recentAnnouncements: annRes.rows,
@@ -345,10 +359,18 @@ async function getDashboard(req, res, next) {
           LIMIT 6
         `);
 
+        const semesterAnalytics = await computeSemesterAttendanceAnalytics(req.db, {}, req.user);
+
         return res.json({
           success: true,
           role,
           teacherProfile,
+          semesterAnalytics: {
+            kpis: semesterAnalytics.kpis,
+            sectionComparison: semesterAnalytics.sectionComparison,
+            subjectSummary: semesterAnalytics.subjectSummary,
+            sourceDiscrepancies: semesterAnalytics.sourceDiscrepancies,
+          },
           todayCal: {
             dayOrder: todayCal?.day_order || null,
             dayName: todayCal?.day_name || null,

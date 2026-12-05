@@ -1,4 +1,9 @@
 const { getAppConfig } = require('../config/appConfig');
+const {
+  ensureAttendanceSchema,
+  getScheduledSlotsForDate,
+  recordAttendanceAudit,
+} = require('../services/attendanceAnalyticsService');
 
 /**
  * Attendance Controller
@@ -113,11 +118,20 @@ async function getSessionDetails(req, res, next) {
 }
 
 async function markAttendance(req, res, next) {
+  await ensureAttendanceSchema(req.db);
   const client = await req.db.connect();
   try {
     await client.query('BEGIN');
 
-    const { sectionId, date, periodNumber = 0, records } = req.body;
+    const {
+      sectionId,
+      date,
+      periodNumber = 0,
+      subjectId: inputSubjectId = null,
+      timetableEntryId: inputTimetableEntryId = null,
+      sessionStatus = 'CONDUCTED',
+      records,
+    } = req.body;
 
     if (!sectionId || !date || !Array.isArray(records) || records.length === 0) {
       await client.query('ROLLBACK');
@@ -169,17 +183,71 @@ async function markAttendance(req, res, next) {
       });
     }
 
+    // Resolve calendar day_order / working_day_code & matching timetable subject/entry
+    const calRes = await client.query(
+      `SELECT day_order, working_day_count FROM academic_calendar WHERE calendar_date = $1 LIMIT 1`,
+      [date]
+    );
+    const dayOrder = calRes.rows[0]?.day_order || null;
+    const workingDayCode = calRes.rows[0]?.working_day_count || null;
+
+    let resolvedSubjectId = inputSubjectId || null;
+    let resolvedTimetableEntryId = inputTimetableEntryId || null;
+    if ((!resolvedSubjectId || !resolvedTimetableEntryId) && dayOrder && Number(periodNumber) > 0) {
+      const slotRes = await client.query(
+        `SELECT te.id AS timetable_entry_id, ta.subject_id
+         FROM timetable_entries te
+         JOIN teacher_assignments ta ON te.teacher_assignment_id = ta.id
+         WHERE ta.section_id = $1 AND te.day_order = $2 AND te.period_number = $3
+         LIMIT 1`,
+        [sectionId, dayOrder, periodNumber]
+      );
+      if (slotRes.rows.length > 0) {
+        resolvedTimetableEntryId = resolvedTimetableEntryId || slotRes.rows[0].timetable_entry_id;
+        resolvedSubjectId = resolvedSubjectId || slotRes.rows[0].subject_id;
+      }
+    }
+
+    const validSessionStatus = ['SCHEDULED', 'CONDUCTED', 'CANCELLED', 'NOT_MARKED'].includes(String(sessionStatus).toUpperCase())
+      ? String(sessionStatus).toUpperCase()
+      : 'CONDUCTED';
+
+    // Check existing session to maintain correction audit trail
+    const existingSessRes = await client.query(
+      `SELECT id, session_status FROM attendance_sessions WHERE section_id = $1 AND attendance_date = $2 AND period_number = $3 LIMIT 1`,
+      [sectionId, date, periodNumber]
+    );
+    const isCorrection = existingSessRes.rows.length > 0;
+
     // Upsert session
     const sessionRes = await client.query(
-      `INSERT INTO attendance_sessions (section_id, attendance_date, period_number, marked_by)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO attendance_sessions (section_id, attendance_date, period_number, marked_by, subject_id, teacher_id, timetable_entry_id, day_order, working_day_code, session_status, updated_at, updated_by)
+       VALUES ($1, $2, $3, $4, $5, $4, $6, $7, $8, $9, NOW(), $10)
        ON CONFLICT (section_id, attendance_date, period_number)
-       DO UPDATE SET marked_by = EXCLUDED.marked_by
-       RETURNING id, section_id, attendance_date, period_number`,
-      [sectionId, date, periodNumber, teacherId]
+       DO UPDATE SET marked_by = EXCLUDED.marked_by,
+                     subject_id = COALESCE(EXCLUDED.subject_id, attendance_sessions.subject_id),
+                     teacher_id = COALESCE(EXCLUDED.teacher_id, attendance_sessions.teacher_id),
+                     timetable_entry_id = COALESCE(EXCLUDED.timetable_entry_id, attendance_sessions.timetable_entry_id),
+                     day_order = COALESCE(EXCLUDED.day_order, attendance_sessions.day_order),
+                     working_day_code = COALESCE(EXCLUDED.working_day_code, attendance_sessions.working_day_code),
+                     session_status = EXCLUDED.session_status,
+                     updated_at = NOW(),
+                     updated_by = EXCLUDED.updated_by
+       RETURNING id, section_id, attendance_date, period_number, session_status`,
+      [sectionId, date, periodNumber, teacherId, resolvedSubjectId, resolvedTimetableEntryId, dayOrder, workingDayCode, validSessionStatus, req.user?.id || null]
     );
     const session = sessionRes.rows[0];
 
+    const previousRecordsMap = new Map();
+    if (isCorrection) {
+      const prevRes = await client.query(
+        `SELECT student_id, status FROM attendance_records WHERE session_id = $1`,
+        [session.id]
+      );
+      prevRes.rows.forEach((r) => previousRecordsMap.set(r.student_id, r.status));
+    }
+
+    const changes = [];
     // Upsert attendance records
     for (const record of records) {
       const { studentId, status = 'PRESENT', remarks = null } = record;
@@ -191,6 +259,11 @@ async function markAttendance(req, res, next) {
         : 'PRESENT';
       const resolvedRemarks = remarks || (status === 'OD' ? 'On Duty (OD)' : null);
 
+      const prevStatus = previousRecordsMap.get(studentId);
+      if (prevStatus && prevStatus !== validStatus) {
+        changes.push({ studentId, from: prevStatus, to: validStatus });
+      }
+
       await client.query(
         `INSERT INTO attendance_records (session_id, student_id, status, remarks, updated_at)
          VALUES ($1, $2, $3, $4, NOW())
@@ -199,6 +272,25 @@ async function markAttendance(req, res, next) {
         [session.id, studentId, validStatus, resolvedRemarks]
       );
     }
+
+    await recordAttendanceAudit(client, {
+      userId: req.user?.id,
+      action: isCorrection ? 'ATTENDANCE_CORRECTION' : 'ATTENDANCE_MARKED',
+      entityType: 'attendance_session',
+      entityId: session.id,
+      details: {
+        sectionId,
+        date,
+        periodNumber,
+        subjectId: resolvedSubjectId,
+        dayOrder,
+        workingDayCode,
+        sessionStatus: validSessionStatus,
+        savedCount: records.length,
+        changedCount: changes.length,
+        changes: changes.slice(0, 50),
+      },
+    });
 
     await client.query('COMMIT');
 
@@ -1021,6 +1113,73 @@ async function exportAttendanceCSV(req, res, next) {
   }
 }
 
+async function getScheduledSlots(req, res, next) {
+  try {
+    const { date, sectionId } = req.query;
+    const data = await getScheduledSlotsForDate(req.db, {
+      date,
+      sectionId: sectionId || null,
+      user: req.user,
+    });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateSessionStatus(req, res, next) {
+  try {
+    await ensureAttendanceSchema(req.db);
+    const { id } = req.params;
+    const { sessionStatus, reason = null } = req.body;
+    const nextStatus = String(sessionStatus || '').toUpperCase();
+    if (!['SCHEDULED', 'CONDUCTED', 'CANCELLED', 'NOT_MARKED'].includes(nextStatus)) {
+      return res.status(400).json({ success: false, message: 'Invalid sessionStatus.' });
+    }
+
+    const existing = await req.db.query(`SELECT id, session_status FROM attendance_sessions WHERE id = $1 LIMIT 1`, [id]);
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Attendance session not found.' });
+    }
+    const prevStatus = existing.rows[0].session_status;
+
+    await req.db.query(
+      `UPDATE attendance_sessions SET session_status = $1, updated_at = NOW(), updated_by = $2 WHERE id = $3`,
+      [nextStatus, req.user?.id || null, id]
+    );
+
+    await recordAttendanceAudit(req.db, {
+      userId: req.user?.id,
+      action: 'ATTENDANCE_SESSION_STATUS_UPDATED',
+      entityType: 'attendance_session',
+      entityId: id,
+      details: { previousStatus: prevStatus, newStatus: nextStatus, reason },
+    });
+
+    res.json({ success: true, message: `Session marked as ${nextStatus}.`, sessionStatus: nextStatus });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getAttendanceAuditLogs(req, res, next) {
+  try {
+    const resLogs = await req.db.query(
+      `SELECT al.id, al.action, al.entity_type, al.entity_id, al.details,
+              to_char(al.created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
+              u.full_name AS actor_name, u.email AS actor_email
+       FROM audit_logs al
+       LEFT JOIN users u ON al.user_id = u.id
+       WHERE al.entity_type = 'attendance_session'
+       ORDER BY al.created_at DESC
+       LIMIT 50`
+    );
+    res.json({ success: true, logs: resLogs.rows });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getSessions,
   getSessionDetails,
@@ -1031,4 +1190,7 @@ module.exports = {
   dispatchBatchSms,
   getSmsDispatches,
   exportAttendanceCSV,
+  getScheduledSlots,
+  updateSessionStatus,
+  getAttendanceAuditLogs,
 };

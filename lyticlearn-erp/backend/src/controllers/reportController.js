@@ -1,3 +1,10 @@
+const {
+  computeSemesterAttendanceAnalytics,
+  SEMESTER_DEFAULT_START,
+  SEMESTER_DEFAULT_END,
+} = require('../services/attendanceAnalyticsService');
+const { buildAttendanceExcelWorkbook } = require('../services/attendanceExcelService');
+
 /**
  * Report Controller
  * Generates aggregated analytical reports for students, attendance, and finances.
@@ -100,8 +107,75 @@ async function getFeeReport(req, res, next) {
   }
 }
 
+function resolveReportDateFilters(query) {
+  const reportType = String(query.reportType || 'complete').toLowerCase();
+  const base = { ...query };
+
+  if (reportType === 'daily_absentee') {
+    const day = query.date || query.startDate || new Date().toISOString().slice(0, 10);
+    base.startDate = day;
+    base.endDate = day;
+  } else if (reportType === 'weekly_absentee' && !query.startDate) {
+    const end = query.endDate ? new Date(query.endDate) : new Date();
+    const start = new Date(end);
+    start.setDate(start.getDate() - 6);
+    base.startDate = start.toISOString().slice(0, 10);
+    base.endDate = end.toISOString().slice(0, 10);
+  } else if (reportType === 'monthly_absentee' && !query.startDate) {
+    if (query.month && /^\d{4}-\d{2}$/.test(query.month)) {
+      const [y, m] = query.month.split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      base.startDate = `${query.month}-01`;
+      base.endDate = `${query.month}-${String(lastDay).padStart(2, '0')}`;
+    } else {
+      const now = new Date();
+      const ym = now.toISOString().slice(0, 7);
+      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      base.startDate = `${ym}-01`;
+      base.endDate = `${ym}-${String(lastDay).padStart(2, '0')}`;
+    }
+  } else {
+    base.startDate = query.startDate || SEMESTER_DEFAULT_START;
+    base.endDate = query.endDate || SEMESTER_DEFAULT_END;
+  }
+
+  return { reportType, filters: base };
+}
+
+async function getAttendanceAnalytics(req, res, next) {
+  try {
+    const { filters } = resolveReportDateFilters(req.query);
+    const analytics = await computeSemesterAttendanceAnalytics(req.db, filters, req.user);
+    res.json({
+      success: true,
+      analytics,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function exportAttendanceExcel(req, res, next) {
+  try {
+    const { reportType, filters } = resolveReportDateFilters(req.query);
+    const analytics = await computeSemesterAttendanceAnalytics(req.db, filters, req.user);
+    const { buffer, filename } = await buildAttendanceExcelWorkbook(analytics, reportType);
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(Buffer.from(buffer));
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getStudentReport,
   getAttendanceReport,
   getFeeReport,
+  getAttendanceAnalytics,
+  exportAttendanceExcel,
 };

@@ -18,19 +18,22 @@ export default function ReportsScreen() {
   const [studentReport, setStudentReport] = useState<any>(null);
   const [attendanceReport, setAttendanceReport] = useState<any>(null);
   const [feeReport, setFeeReport] = useState<any>(null);
+  const [semesterAnalytics, setSemesterAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const loadReports = useCallback(async () => {
     try {
-      const [sRes, aRes, fRes] = await Promise.all([
+      const [sRes, aRes, fRes, semRes] = await Promise.all([
         mobileApi.reports.getStudents().catch(() => null),
         mobileApi.reports.getAttendance().catch(() => null),
         mobileApi.reports.getFees().catch(() => null),
+        mobileApi.reports.getAttendanceAnalytics().catch(() => null),
       ]);
       setStudentReport(sRes?.report || null);
       setAttendanceReport(aRes?.report || null);
       setFeeReport(fRes?.report || null);
+      setSemesterAnalytics(semRes?.analytics || null);
     } catch (err) {
       console.error('Failed to load reports:', err);
     } finally {
@@ -87,6 +90,34 @@ export default function ReportsScreen() {
 
       <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Database Summary</Text>
       <View style={styles.list}>
+        {semesterAnalytics?.kpis && (
+          <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+            <View style={styles.topRow}>
+              <Text style={[styles.reportTitle, { color: themeColors.textPrimary }]}>Semester Attendance Analytics</Text>
+              <Text style={[styles.metricText, { color: '#2563EB' }]}>
+                {semesterAnalytics.kpis.overallAttendancePercentage ?? 0}%
+              </Text>
+            </View>
+            <Text style={[styles.descText, { color: themeColors.textSecondary }]}>
+              Conducted: {semesterAnalytics.kpis.totalConductedSessions ?? 0} / {semesterAnalytics.kpis.totalScheduledSessions ?? 0} • Absences: {semesterAnalytics.kpis.totalAbsences ?? 0} • Below {semesterAnalytics.kpis.threshold ?? 75}%: {semesterAnalytics.kpis.studentsBelowThreshold ?? 0}
+            </Text>
+            {(semesterAnalytics.sectionComparison || []).map((sec: any, idx: number) => (
+              <Text key={idx} style={[styles.descText, { color: themeColors.textSecondary }]}>
+                Section {sec.sectionName}: {sec.attendancePercentage}% ({sec.totalConductedSessions} conducted, {sec.studentsBelowThreshold} below threshold)
+              </Text>
+            ))}
+            {(semesterAnalytics.defaulters || []).slice(0, 5).map((def: any, idx: number) => (
+              <Text key={`def-${idx}`} style={[styles.descText, { color: '#DC2626' }]}>
+                Shortage: {def.registerNumber} ({def.sectionName}) • {def.subject}: {def.attendancePercentage}% (Need {def.requiredClasses})
+              </Text>
+            ))}
+            {(semesterAnalytics.sourceDiscrepancies || []).length > 0 && (
+              <Text style={[styles.descText, { color: '#D97706', marginTop: 4 }]}>
+                Flagged: {semesterAnalytics.sourceDiscrepancies[0].description}
+              </Text>
+            )}
+          </View>
+        )}
         <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
           <View style={styles.topRow}>
             <Text style={[styles.reportTitle, { color: themeColors.textPrimary }]}>Student Enrollment Summary</Text>

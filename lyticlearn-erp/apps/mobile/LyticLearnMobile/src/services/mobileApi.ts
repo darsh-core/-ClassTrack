@@ -134,6 +134,12 @@ export const mobileApi = {
     },
     getSessionDetails: (id: string) => request(`/attendance/sessions/${id}`),
     mark: (data: any) => request('/attendance/sessions', { method: 'POST', body: JSON.stringify(data) }),
+    getScheduledSlots: (params: Record<string, any> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      return request(`/attendance/scheduled-slots${q ? `?${q}` : ''}`);
+    },
+    updateSessionStatus: (id: string, data: any) =>
+      request(`/attendance/sessions/${id}/status`, { method: 'PATCH', body: JSON.stringify(data) }),
     getMyAttendance: () => request('/attendance/my-attendance'),
     getSummary: () => request('/attendance/summary'),
     getSmsDispatches: () => request('/attendance/sms-dispatches'),
@@ -216,6 +222,11 @@ export const mobileApi = {
     getAttendance: (params: Record<string, any> = {}) => {
       const q = new URLSearchParams(params).toString();
       return request(`/reports/attendance${q ? `?${q}` : ''}`);
+    },
+    getAttendanceAnalytics: (params: Record<string, any> = {}) => {
+      const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined));
+      const q = new URLSearchParams(clean).toString();
+      return request(`/reports/attendance/analytics${q ? `?${q}` : ''}`);
     },
     getFees: () => request('/reports/fees'),
   },

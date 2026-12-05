@@ -134,6 +134,12 @@ export const api = {
     },
     getSession: (id) => request(`/attendance/sessions/${id}`),
     mark: (data) => request('/attendance/sessions', { method: 'POST', body: JSON.stringify(data) }),
+    getScheduledSlots: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/attendance/scheduled-slots${qs ? `?${qs}` : ''}`);
+    },
+    updateSessionStatus: (id, data) => request(`/attendance/sessions/${id}/status`, { method: 'PATCH', body: JSON.stringify(data) }),
+    getAuditLogs: () => request('/attendance/audit-logs'),
     dispatchSms: (data) => request('/attendance/dispatch-sms', { method: 'POST', body: JSON.stringify(data) }),
     dispatchBatchSms: (data) => request('/attendance/dispatch-batch-sms', { method: 'POST', body: JSON.stringify(data) }),
     getSmsDispatches: (params = {}) => {
@@ -263,6 +269,35 @@ export const api = {
     getAttendance: (params = {}) => {
       const qs = new URLSearchParams(params).toString();
       return request(`/reports/attendance${qs ? `?${qs}` : ''}`);
+    },
+    getAttendanceAnalytics: (params = {}) => {
+      const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined));
+      const qs = new URLSearchParams(clean).toString();
+      return request(`/reports/attendance/analytics${qs ? `?${qs}` : ''}`);
+    },
+    downloadAttendanceExcel: async (params = {}) => {
+      const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined));
+      const qs = new URLSearchParams(clean).toString();
+      const token = getToken();
+      const response = await fetch(`${BASE_URL}/reports/attendance/export-excel${qs ? `?${qs}` : ''}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.message || `Excel export failed (${response.status})`);
+      }
+      const disp = response.headers.get('Content-Disposition') || '';
+      const match = disp.match(/filename="([^"]+)"/);
+      const filename = match ? match[1] : `SKCT_Attendance_${params.reportType || 'complete'}.xlsx`;
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.setAttribute('download', filename);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
     getFees: () => request('/reports/fees'),
   },

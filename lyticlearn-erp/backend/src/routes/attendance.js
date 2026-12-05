@@ -9,6 +9,9 @@ const {
   dispatchBatchSms,
   getSmsDispatches,
   exportAttendanceCSV,
+  getScheduledSlots,
+  updateSessionStatus,
+  getAttendanceAuditLogs,
 } = require('../controllers/attendanceController');
 const { authenticate } = require('../middleware/authenticate');
 const { authorize } = require('../middleware/authorize');
@@ -34,9 +37,12 @@ router.get('/reports/export-csv', async (req, res, next) => {
 router.use(authenticate, enforceTenantIsolation);
 
 router.get('/my-attendance', getMyAttendance);
+router.get('/scheduled-slots', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'HOD']), getScheduledSlots);
 router.get('/sessions', getSessions);
 router.get('/sessions/:id', getSessionDetails);
 router.post('/sessions', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'HOD']), markAttendance);
+router.patch('/sessions/:id/status', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'HOD']), updateSessionStatus);
+router.get('/audit-logs', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHER']), getAttendanceAuditLogs);
 router.get('/sms-dispatches', getSmsDispatches);
 router.post('/dispatch-sms', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'HOD']), dispatchSms);
 router.post('/dispatch-batch-sms', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'HOD']), dispatchBatchSms);

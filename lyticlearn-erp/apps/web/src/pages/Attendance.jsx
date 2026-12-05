@@ -60,6 +60,11 @@ export default function Attendance() {
   const [selectedClass, setSelectedClass] = useState('');
   const [selectedSection, setSelectedSection] = useState('');
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [scheduledSlots, setScheduledSlots] = useState([]);
+  const [selectedSlotId, setSelectedSlotId] = useState('');
+  const [calendarInfo, setCalendarInfo] = useState(null);
+  const [isRegularTimetableDay, setIsRegularTimetableDay] = useState(true);
+  const [calendarReason, setCalendarReason] = useState('');
 
   const [students, setStudents] = useState([]);
   const [attendanceRecords, setAttendanceRecords] = useState({});
@@ -115,8 +120,28 @@ export default function Attendance() {
   useEffect(() => {
     if (!isStudent && selectedSection) {
       loadRosterAndSessions();
+      loadScheduledSlots();
     }
   }, [selectedSection, selectedDate]);
+
+  async function loadScheduledSlots() {
+    try {
+      const slotRes = await api.attendance.getScheduledSlots({
+        date: selectedDate,
+        sectionId: selectedSection,
+      });
+      if (slotRes?.success) {
+        setCalendarInfo(slotRes.calendarInfo || null);
+        setIsRegularTimetableDay(slotRes.isRegularTimetableDay !== false);
+        setCalendarReason(slotRes.reason || '');
+        const slots = slotRes.slots || [];
+        setScheduledSlots(slots);
+        setSelectedSlotId(slots.length > 0 ? slots[0].timetableEntryId : '');
+      }
+    } catch {
+      // Non-blocking fallback if calendar/slots not configured
+    }
+  }
 
   async function loadStudentAttendance() {
     try {
@@ -453,9 +478,14 @@ export default function Attendance() {
         };
       });
 
+      const activeSlot = scheduledSlots.find((s) => s.timetableEntryId === selectedSlotId) || null;
       const res = await api.attendance.mark({
         sectionId: selectedSection,
         date: selectedDate,
+        periodNumber: activeSlot?.periodNumber || undefined,
+        subjectId: activeSlot?.subjectId || undefined,
+        timetableEntryId: activeSlot?.timetableEntryId || undefined,
+        sessionStatus: 'CONDUCTED',
         records: recordsArray,
       });
 
@@ -468,9 +498,31 @@ export default function Attendance() {
         );
         const pastRes = await api.attendance.getSessions({ sectionId: selectedSection });
         if (pastRes.sessions) setSessions(pastRes.sessions);
+        loadScheduledSlots();
       }
     } catch (err) {
       setError(err.message || 'Failed to record attendance.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleCancelSelectedSession() {
+    const activeSlot = scheduledSlots.find((s) => s.timetableEntryId === selectedSlotId);
+    if (!activeSlot?.attendanceSessionId) {
+      setError('Save or initialize this session before cancelling.');
+      return;
+    }
+    try {
+      setSaving(true);
+      await api.attendance.updateSessionStatus(activeSlot.attendanceSessionId, {
+        sessionStatus: 'CANCELLED',
+        reason: 'Cancelled by faculty from Attendance screen',
+      });
+      setSuccessMsg(`Session P${activeSlot.periodNumber} (${activeSlot.subjectCode}) marked as CANCELLED.`);
+      loadScheduledSlots();
+    } catch (err) {
+      setError(err.message || 'Failed to cancel session.');
     } finally {
       setSaving(false);
     }
@@ -1358,6 +1410,25 @@ export default function Attendance() {
             />
           </div>
 
+          {scheduledSlots.length > 0 && (
+            <div style={{ minWidth: 260 }}>
+              <label className="form-label" style={{ fontSize: 12, marginBottom: 4 }}>
+                Scheduled Period & Subject
+              </label>
+              <select
+                className="form-control"
+                value={selectedSlotId}
+                onChange={(e) => setSelectedSlotId(e.target.value)}
+              >
+                {scheduledSlots.map((slot) => (
+                  <option key={slot.timetableEntryId} value={slot.timetableEntryId}>
+                    P{slot.periodNumber} ({slot.timeDisplay}) • {slot.subjectCode} - {slot.subjectName} [{slot.sessionStatus}]
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {canMark && (
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'flex-end', paddingTop: 18, flexWrap: 'wrap' }}>
               <button
@@ -1384,6 +1455,38 @@ export default function Attendance() {
           )}
         </div>
       </div>
+
+      {/* Academic Calendar Day Order Banner */}
+      {calendarInfo && (
+        <div
+          className="card"
+          style={{
+            marginBottom: 16,
+            background: isRegularTimetableDay ? '#EFF6FF' : '#FEF2F2',
+            borderColor: isRegularTimetableDay ? '#BFDBFE' : '#FECACA',
+          }}
+        >
+          <div className="card-body" style={{ padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <div style={{ fontSize: 13, color: isRegularTimetableDay ? '#1E3A8A' : '#991B1B' }}>
+              <strong>Calendar:</strong> {calendarInfo.date} ({calendarInfo.weekday}) •{' '}
+              {calendarInfo.working_day_count ? `Working Day ${calendarInfo.working_day_count}` : 'Non-Working Day'} •{' '}
+              <strong>Day Order: {calendarInfo.day_order || 'None'}</strong>
+              {calendarInfo.activity ? ` • ${calendarInfo.activity}` : ''}
+              {!isRegularTimetableDay && calendarReason ? ` — ${calendarReason}` : ''}
+            </div>
+            {canMark && scheduledSlots.find((s) => s.timetableEntryId === selectedSlotId)?.attendanceSessionId && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleCancelSelectedSession}
+                disabled={saving}
+              >
+                Cancel Selected Session
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Attendance Roster Table */}
       <div className="card">
