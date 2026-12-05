@@ -9,6 +9,8 @@ import {
   TouchableOpacity,
   Linking,
   Alert,
+  TextInput,
+  Modal,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { mobileApi } from '../services/mobileApi';
@@ -22,16 +24,27 @@ export default function ReportsScreen() {
   const [attendanceReport, setAttendanceReport] = useState<any>(null);
   const [feeReport, setFeeReport] = useState<any>(null);
   const [semesterAnalytics, setSemesterAnalytics] = useState<any>(null);
+  const [startDate, setStartDate] = useState('2026-11-30');
+  const [endDate, setEndDate] = useState('2027-04-28');
+  const [selectedSubjectId, setSelectedSubjectId] = useState('');
+  const [showSubjectModal, setShowSubjectModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const loadReports = useCallback(async () => {
+  const loadReports = useCallback(async (override?: { startDate?: string; endDate?: string; subjectId?: string }) => {
+    const sDate = override?.startDate ?? startDate;
+    const eDate = override?.endDate ?? endDate;
+    const subId = override?.subjectId ?? selectedSubjectId;
     try {
       const [sRes, aRes, fRes, semRes] = await Promise.all([
         mobileApi.reports.getStudents().catch(() => null),
         mobileApi.reports.getAttendance().catch(() => null),
         mobileApi.reports.getFees().catch(() => null),
-        mobileApi.reports.getAttendanceAnalytics().catch(() => null),
+        mobileApi.reports.getAttendanceAnalytics({
+          startDate: sDate,
+          endDate: eDate,
+          subjectId: subId || undefined,
+        }).catch(() => null),
       ]);
       setStudentReport(sRes?.report || null);
       setAttendanceReport(aRes?.report || null);
@@ -43,7 +56,7 @@ export default function ReportsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [startDate, endDate, selectedSubjectId]);
 
   useEffect(() => {
     loadReports();
@@ -93,6 +106,134 @@ export default function ReportsScreen() {
 
       <Text style={[styles.sectionHeader, { color: themeColors.textPrimary }]}>Database Summary</Text>
       <View style={styles.list}>
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+          <Text style={[styles.reportTitle, { color: themeColors.textPrimary, marginBottom: 8 }]}>
+            Date Range & Subject Filter
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.descText, { color: themeColors.textSecondary, fontSize: 11 }]}>From Date</Text>
+              <TextInput
+                value={startDate}
+                onChangeText={setStartDate}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={themeColors.textSecondary}
+                style={{
+                  borderWidth: 1,
+                  borderColor: themeColors.border,
+                  borderRadius: 8,
+                  paddingHorizontal: 10,
+                  paddingVertical: 6,
+                  color: themeColors.textPrimary,
+                  fontSize: 13,
+                }}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.descText, { color: themeColors.textSecondary, fontSize: 11 }]}>To Date</Text>
+              <TextInput
+                value={endDate}
+                onChangeText={setEndDate}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={themeColors.textSecondary}
+                style={{
+                  borderWidth: 1,
+                  borderColor: themeColors.border,
+                  borderRadius: 8,
+                  paddingHorizontal: 10,
+                  paddingVertical: 6,
+                  color: themeColors.textPrimary,
+                  fontSize: 13,
+                }}
+              />
+            </View>
+          </View>
+
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+            {[
+              {
+                label: 'Today',
+                fn: () => {
+                  const d = new Date().toISOString().split('T')[0];
+                  setStartDate(d);
+                  setEndDate(d);
+                  loadReports({ startDate: d, endDate: d });
+                },
+              },
+              {
+                label: 'This Month',
+                fn: () => {
+                  const now = new Date();
+                  const s = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+                  const e = now.toISOString().split('T')[0];
+                  setStartDate(s);
+                  setEndDate(e);
+                  loadReports({ startDate: s, endDate: e });
+                },
+              },
+              {
+                label: 'Full Sem',
+                fn: () => {
+                  setStartDate('2026-11-30');
+                  setEndDate('2027-04-28');
+                  loadReports({ startDate: '2026-11-30', endDate: '2027-04-28' });
+                },
+              },
+            ].map((p) => (
+              <TouchableOpacity
+                key={p.label}
+                onPress={p.fn}
+                style={{
+                  borderWidth: 1,
+                  borderColor: themeColors.border,
+                  borderRadius: 6,
+                  paddingHorizontal: 8,
+                  paddingVertical: 4,
+                  backgroundColor: themeColors.bgLight,
+                }}
+              >
+                <Text style={{ fontSize: 11, color: themeColors.textPrimary, fontWeight: '600' }}>{p.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <Text style={[styles.descText, { color: themeColors.textSecondary, fontSize: 11 }]}>Subject</Text>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+            <TouchableOpacity
+              onPress={() => setShowSubjectModal(true)}
+              style={{
+                flex: 1,
+                borderWidth: 1,
+                borderColor: themeColors.border,
+                borderRadius: 8,
+                paddingHorizontal: 10,
+                paddingVertical: 8,
+                backgroundColor: themeColors.bgLight,
+              }}
+            >
+              <Text style={{ color: themeColors.textPrimary, fontSize: 13 }} numberOfLines={1}>
+                {selectedSubjectId
+                  ? (() => {
+                      const sub = (semesterAnalytics?.filterOptions?.subjects || []).find((s: any) => s.id === selectedSubjectId);
+                      return sub ? `${sub.subject_code ? `${sub.subject_code} - ` : ''}${sub.subject_name}` : 'Selected Subject';
+                    })()
+                  : 'All Subjects'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => loadReports()}
+              style={{
+                backgroundColor: '#2563EB',
+                borderRadius: 8,
+                paddingHorizontal: 14,
+                paddingVertical: 8,
+              }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>Apply</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
         {semesterAnalytics?.kpis && (
           <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
             <View style={styles.topRow}>
@@ -138,7 +279,12 @@ export default function ReportsScreen() {
                     key={rep.key}
                     onPress={async () => {
                       try {
-                        const url = mobileApi.reports.getAttendanceExcelUrl({ reportType: rep.key });
+                        const url = mobileApi.reports.getAttendanceExcelUrl({
+                          reportType: rep.key,
+                          startDate,
+                          endDate,
+                          subjectId: selectedSubjectId || undefined,
+                        });
                         await Linking.openURL(url);
                       } catch (err: any) {
                         Alert.alert('Download Failed', err?.message || 'Unable to open Excel download URL.');
@@ -212,6 +358,55 @@ export default function ReportsScreen() {
           </View>
         )}
       </View>
+
+      <Modal visible={showSubjectModal} transparent animationType="slide" onRequestClose={() => setShowSubjectModal(false)}>
+        <TouchableOpacity
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}
+          activeOpacity={1}
+          onPress={() => setShowSubjectModal(false)}
+        >
+          <View style={{ backgroundColor: themeColors.bgCard, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 16, maxHeight: '70%' }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: themeColors.textPrimary, marginBottom: 10 }}>
+              Select Subject
+            </Text>
+            <ScrollView>
+              <TouchableOpacity
+                onPress={() => {
+                  setSelectedSubjectId('');
+                  setShowSubjectModal(false);
+                  loadReports({ subjectId: '' });
+                }}
+                style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: themeColors.border }}
+              >
+                <Text style={{ fontSize: 14, color: !selectedSubjectId ? '#2563EB' : themeColors.textPrimary, fontWeight: !selectedSubjectId ? '700' : '400' }}>
+                  All Subjects
+                </Text>
+              </TouchableOpacity>
+              {(semesterAnalytics?.filterOptions?.subjects || []).map((sub: any) => (
+                <TouchableOpacity
+                  key={sub.id}
+                  onPress={() => {
+                    setSelectedSubjectId(sub.id);
+                    setShowSubjectModal(false);
+                    loadReports({ subjectId: sub.id });
+                  }}
+                  style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: themeColors.border }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      color: selectedSubjectId === sub.id ? '#2563EB' : themeColors.textPrimary,
+                      fontWeight: selectedSubjectId === sub.id ? '700' : '400',
+                    }}
+                  >
+                    {sub.subject_code ? `${sub.subject_code} - ` : ''}{sub.subject_name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </ScrollView>
   );
 }
