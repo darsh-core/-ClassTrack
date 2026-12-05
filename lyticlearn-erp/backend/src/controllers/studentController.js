@@ -13,7 +13,7 @@ async function getStudents(req, res, next) {
     let query = `
       SELECT s.id, s.admission_number, s.full_name, s.date_of_birth, s.gender,
              s.photo_url, s.address, s.admission_date, s.status,
-             s.blood_group, s.mother_tongue, s.emergency_contact, s.pin_code,
+             s.blood_group, s.mother_tongue, s.emergency_contact, s.pin_code, s.personal_email,
              se.id AS enrollment_id, se.roll_number,
              c.id AS class_id, c.class_name,
              sec.id AS section_id, sec.section_name,
