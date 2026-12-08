@@ -486,9 +486,6 @@ export default function TimetableScreen() {
                           >
                             {opt.label}
                           </Text>
-                          <Text style={[styles.modalOptionSub, { color: themeColors.textSecondary }]}>
-                            {opt.weekday} • Working Day {opt.count} ({opt.date})
-                          </Text>
                         </View>
                         {isSelected && <Text style={styles.modalOptionCheck}>[Selected]</Text>}
                       </TouchableOpacity>
