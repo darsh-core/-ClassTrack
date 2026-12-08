@@ -1606,7 +1606,14 @@ export default function AttendanceScreen({ navigation, route }: any) {
                   </Text>
                 </TouchableOpacity>
 
-                {sections.map((sec) => {
+                {sections
+                  .filter((sec) => {
+                    if (user?.role === 'TEACHER' && facultySchedule.length > 0) {
+                      return facultySchedule.some((slot) => slot.section_id === sec.id);
+                    }
+                    return true;
+                  })
+                  .map((sec) => {
                   const cls = classes.find((c) => c.id === sec.class_id);
                   const isSel = hodClassFilter === sec.id;
                   return (
