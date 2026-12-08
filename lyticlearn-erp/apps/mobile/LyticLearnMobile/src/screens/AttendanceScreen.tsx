@@ -275,6 +275,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
     fallbackNumber: string;
   } | null>(null);
   const [sendingDirectSms, setSendingDirectSms] = useState(false);
+  const [selectedSmsStudentIds, setSelectedSmsStudentIds] = useState<Record<string, boolean>>({});
   const [smsLangMode, setSmsLangMode] = useState<'BOTH' | 'EN' | 'TA'>('BOTH');
   const [editingSmsTemplate, setEditingSmsTemplate] = useState(false);
   const [customSmsTemplate, setCustomSmsTemplate] = useState(
@@ -652,7 +653,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
   };
 
   const handleConfirmSendDirectSms = async () => {
-    if (!notifyPreviewItems.length || !notifyMeta) return;
+    const itemsToSend = notifyPreviewItems.filter(
+      (item) => selectedSmsStudentIds[item.studentId] !== false
+    );
+    if (!itemsToSend.length || !notifyMeta) {
+      Alert.alert('No Students Selected', 'Please select at least one student to send SMS.');
+      return;
+    }
     try {
       setSendingDirectSms(true);
       const granted = await ensureSmsPermission();
@@ -668,7 +675,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
       const failedList: string[] = [];
       const dispatchedMessages: any[] = [];
 
-      for (const item of notifyPreviewItems) {
+      for (const item of itemsToSend) {
         try {
           await sendDirectSms(item.targetPhone, item.messageText);
           sentCount += 1;
@@ -2795,32 +2802,102 @@ export default function AttendanceScreen({ navigation, route }: any) {
               </View>
             )}
 
-            <ScrollView style={{ maxHeight: 260 }} showsVerticalScrollIndicator>
-              {notifyPreviewItems.map((item) => (
-                <View
-                  key={item.studentId}
-                  style={{
-                    padding: 10,
-                    borderRadius: 10,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
-                    marginBottom: 8,
-                  }}
-                >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textPrimary, flex: 1 }}>
-                      {item.studentName}
+            {/* Select All Bar */}
+            {notifyPreviewItems.length > 0 && (() => {
+              const allSelected = notifyPreviewItems.every(
+                (i) => selectedSmsStudentIds[i.studentId] !== false
+              );
+              const selectedCount = notifyPreviewItems.filter(
+                (i) => selectedSmsStudentIds[i.studentId] !== false
+              ).length;
+              return (
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, paddingHorizontal: 2 }}>
+                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.textSecondary }}>
+                    Selected: {selectedCount} / {notifyPreviewItems.length}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      const next: Record<string, boolean> = {};
+                      notifyPreviewItems.forEach((i) => {
+                        next[i.studentId] = !allSelected;
+                      });
+                      setSelectedSmsStudentIds(next);
+                    }}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 8, backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }}
+                    activeOpacity={0.7}
+                  >
+                    <View
+                      style={{
+                        width: 16,
+                        height: 16,
+                        borderRadius: 4,
+                        borderWidth: 1.5,
+                        borderColor: allSelected ? '#1D4ED8' : '#94A3B8',
+                        backgroundColor: allSelected ? '#1D4ED8' : 'transparent',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {allSelected && <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>✓</Text>}
+                    </View>
+                    <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.textPrimary }}>
+                      Select All
                     </Text>
-                    <Text style={{ fontSize: 12, fontWeight: '800', color: '#EA580C' }}>
-                      To: {item.targetPhone}
+                  </TouchableOpacity>
+                </View>
+              );
+            })()}
+
+            <ScrollView style={{ maxHeight: 240 }} showsVerticalScrollIndicator>
+              {notifyPreviewItems.map((item) => {
+                const isSelected = selectedSmsStudentIds[item.studentId] !== false;
+                return (
+                  <View
+                    key={item.studentId}
+                    style={{
+                      padding: 10,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: isSelected ? '#93C5FD' : colors.border,
+                      backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
+                      marginBottom: 8,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, gap: 8 }}>
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textPrimary, flex: 1 }}>
+                        {item.studentName}
+                      </Text>
+                      <Text style={{ fontSize: 12, fontWeight: '800', color: '#EA580C' }}>
+                        To: {item.targetPhone}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() =>
+                          setSelectedSmsStudentIds((prev) => ({
+                            ...prev,
+                            [item.studentId]: !isSelected,
+                          }))
+                        }
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        style={{
+                          width: 22,
+                          height: 22,
+                          borderRadius: 6,
+                          borderWidth: 1.8,
+                          borderColor: isSelected ? '#1D4ED8' : '#94A3B8',
+                          backgroundColor: isSelected ? '#1D4ED8' : '#FFFFFF',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {isSelected && <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>✓</Text>}
+                      </TouchableOpacity>
+                    </View>
+                    <Text style={{ fontSize: 11.5, lineHeight: 16, color: colors.textSecondary }}>
+                      {item.messageText}
                     </Text>
                   </View>
-                  <Text style={{ fontSize: 11.5, lineHeight: 16, color: colors.textSecondary }}>
-                    {item.messageText}
-                  </Text>
-                </View>
-              ))}
+                );
+              })}
             </ScrollView>
 
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
@@ -2842,7 +2919,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Text style={styles.facultySubmitSmsBtnText}>
-                    Send ({notifyPreviewItems.length})
+                    Send ({notifyPreviewItems.filter((i) => selectedSmsStudentIds[i.studentId] !== false).length})
                   </Text>
                 )}
               </TouchableOpacity>
