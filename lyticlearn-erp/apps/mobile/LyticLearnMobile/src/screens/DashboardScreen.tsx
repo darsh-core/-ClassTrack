@@ -273,9 +273,9 @@ export default function DashboardScreen({
           <View style={styles.headerCorner}>
             <View style={styles.logoBadge}>
               <Image
-                source={require('../../assets/skct logo.jpeg')}
+                source={require('../../assets/App Logo.png')}
                 style={styles.skctHeaderLogo}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             </View>
           </View>
@@ -525,7 +525,7 @@ export default function DashboardScreen({
           </View>
 
           {/* 4 KPI Cards */}
-          <View style={styles.grid}>
+          <View style={[styles.grid, { marginTop: 14 }]}>
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Today's Schedule</Text>
               <Text style={[styles.kpiValue, { color: colors.primary }]}>{data?.todayTimetable?.length ?? 0} Periods</Text>
@@ -538,13 +538,19 @@ export default function DashboardScreen({
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Assigned Classes</Text>
               <Text style={[styles.kpiValue, { color: '#0D9488' }]}>{metrics.assignedClassesCount ?? 0} Sections</Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
-                {Array.from(new Set((data?.assignments || []).map((a: any) => a.section_name))).join(' & ') || 'None'}
+                {Array.from(new Set((data?.assignments || []).map((a: any) =>
+                  (a.section_name || '').replace('Section ', 'III IT ')
+                ))).join(' & ') || 'None'}
               </Text>
             </View>
 
             <View style={[styles.kpiCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
               <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Class Tutor</Text>
-              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>{data?.tutoredSection?.sectionName || '—'}</Text>
+              <Text style={[styles.kpiValue, { color: '#16A34A' }]}>
+                {data?.tutoredSection?.sectionName
+                  ? data.tutoredSection.sectionName.replace('Section ', 'III IT ')
+                  : '—'}
+              </Text>
               <Text style={[styles.kpiSub, { color: colors.textSecondary }]}>
                 {data?.tutoredSection ? `${data?.tutoredSection.totalStudents} Students` : 'Not Assigned'}
               </Text>

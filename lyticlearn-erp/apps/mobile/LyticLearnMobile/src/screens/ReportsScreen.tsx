@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ScrollView,
   RefreshControl,
@@ -151,7 +152,11 @@ export default function ReportsScreen() {
                   }}
                   style={{ padding: 4 }}
                 >
-                  <Text style={{ fontSize: 16 }}>📅</Text>
+                  <Image
+                    source={require('../../assets/calendar.png')}
+                    style={{ width: 16, height: 16 }}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               </View>
             </View>
@@ -190,7 +195,11 @@ export default function ReportsScreen() {
                   }}
                   style={{ padding: 4 }}
                 >
-                  <Text style={{ fontSize: 16 }}>📅</Text>
+                  <Image
+                    source={require('../../assets/calendar.png')}
+                    style={{ width: 16, height: 16 }}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               </View>
             </View>
@@ -352,18 +361,54 @@ export default function ReportsScreen() {
               </View>
             )}
 
-            {(semesterAnalytics.defaulters || []).length > 0 && (
-              <View style={{ marginBottom: 8 }}>
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#991B1B', marginBottom: 4 }}>
-                  Attendance Shortage (&lt;{semesterAnalytics.kpis.threshold ?? 75}%)
-                </Text>
-                {(semesterAnalytics.defaulters || []).slice(0, 5).map((def: any, idx: number) => (
-                  <Text key={`def-${idx}`} style={{ fontSize: 12, color: '#DC2626', marginBottom: 4, lineHeight: 17 }}>
-                    • {def.studentName ? `${def.studentName} (${def.registerNumber})` : def.registerNumber} from {def.sectionName} has {def.attendancePercentage ?? 0}% attendance in {def.subject || 'Overall'} and needs {def.requiredClasses ?? 0} more consecutive classes to reach {semesterAnalytics.kpis.threshold ?? 75}%.
+            {(semesterAnalytics.defaulters || []).length > 0 && (() => {
+              const seen = new Set<string>();
+              const uniqueDefaulters = (semesterAnalytics.defaulters || []).filter((def: any) => {
+                const key = (def.registerNumber || def.studentName || '').toString().trim().toUpperCase();
+                if (!key || seen.has(key)) return false;
+                seen.add(key);
+                return true;
+              });
+              return (
+                <View style={{ marginBottom: 8 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#991B1B', marginBottom: 6 }}>
+                    Attendance Shortage (&lt;{semesterAnalytics.kpis.threshold ?? 75}%)
                   </Text>
-                ))}
-              </View>
-            )}
+                  <View style={{ borderWidth: 1, borderColor: '#FECACA', borderRadius: 10, overflow: 'hidden', backgroundColor: '#FEF2F2' }}>
+                    <View style={{ flexDirection: 'row', backgroundColor: '#FEE2E2', paddingVertical: 6, paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: '#FECACA' }}>
+                      <Text style={{ width: 34, fontSize: 11, fontWeight: '800', color: '#991B1B' }}>S.No</Text>
+                      <Text style={{ flex: 1, fontSize: 11, fontWeight: '800', color: '#991B1B' }}>Name</Text>
+                      <Text style={{ width: 104, fontSize: 11, fontWeight: '800', color: '#991B1B' }}>Roll No</Text>
+                      <Text style={{ width: 44, fontSize: 11, fontWeight: '800', color: '#991B1B', textAlign: 'right' }}>%</Text>
+                    </View>
+                    {uniqueDefaulters.map((def: any, idx: number) => (
+                      <View
+                        key={`def-${def.registerNumber || idx}`}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          paddingVertical: 7,
+                          paddingHorizontal: 10,
+                          borderBottomWidth: idx < uniqueDefaulters.length - 1 ? 1 : 0,
+                          borderBottomColor: '#FECACA',
+                        }}
+                      >
+                        <Text style={{ width: 34, fontSize: 11.5, fontWeight: '700', color: '#7F1D1D' }}>{idx + 1}</Text>
+                        <Text style={{ flex: 1, fontSize: 11.5, fontWeight: '600', color: '#7F1D1D', paddingRight: 6 }} numberOfLines={1}>
+                          {def.studentName || '—'}
+                        </Text>
+                        <Text style={{ width: 104, fontSize: 11, fontWeight: '600', color: '#991B1B' }} numberOfLines={1}>
+                          {def.registerNumber || '—'}
+                        </Text>
+                        <Text style={{ width: 44, fontSize: 11.5, fontWeight: '800', color: '#DC2626', textAlign: 'right' }}>
+                          {def.attendancePercentage ?? 0}%
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              );
+            })()}
 
             {Boolean(semesterAnalytics.sourceDiscrepancies?.[0]?.description) && (
               <View style={{ backgroundColor: '#FFFBEB', borderRadius: 8, padding: 8, borderWidth: 1, borderColor: '#FDE68A', marginTop: 4 }}>

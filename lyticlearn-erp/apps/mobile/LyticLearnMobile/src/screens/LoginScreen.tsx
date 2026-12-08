@@ -8,53 +8,165 @@ import {
   ActivityIndicator,
   ScrollView,
   Image,
-  ImageBackground,
   StatusBar,
-  Dimensions,
-  Modal,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
+import Svg, { Path, Rect, Circle, Line } from 'react-native-svg';
 import { useAuth } from '../context/AuthContext';
-import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
-import Svg, { Path, Circle, Line } from 'react-native-svg';
 
-const { width } = Dimensions.get('window');
+function AttendanceTopArtwork() {
+  return (
+    <View style={styles.topArtworkContainer} pointerEvents="none">
+      <Svg width="100%" height={190} viewBox="0 0 390 190" preserveAspectRatio="none">
+        {/* Soft extended top waves */}
+        <Path
+          d="M0 0 L390 0 L390 112 Q290 148 195 104 T0 128 Z"
+          fill="#EBF2FF"
+          opacity={0.92}
+        />
+        <Path
+          d="M0 0 L390 0 L390 78 Q270 114 160 72 T0 92 Z"
+          fill="#DCE8FF"
+          opacity={0.78}
+        />
+      </Svg>
+    </View>
+  );
+}
+
+function AttendanceFooterArtwork() {
+  return (
+    <View style={styles.bgArtworkContainer} pointerEvents="none">
+      <Svg width="100%" height={210} viewBox="0 0 390 210" preserveAspectRatio="none">
+        {/* Soft layered waves */}
+        <Path
+          d="M0 95 Q95 45 195 85 T390 65 L390 210 L0 210 Z"
+          fill="#EBF2FF"
+        />
+        <Path
+          d="M0 125 Q110 85 220 120 T390 105 L390 210 L0 210 Z"
+          fill="#DCE8FF"
+        />
+        <Path
+          d="M0 160 Q140 130 260 155 T390 145 L390 210 L0 210 Z"
+          fill="#CFE0FF"
+          opacity={0.75}
+        />
+
+        {/* Subtle Campus Building Silhouette */}
+        <Rect x={28} y={118} width={44} height={42} rx={3} fill="#C7DAFF" opacity={0.6} />
+        <Path d="M24 118 L50 100 L76 118 Z" fill="#B6CEFF" opacity={0.65} />
+        <Rect x={38} y={132} width={8} height={10} rx={1} fill="#F5F8FF" opacity={0.8} />
+        <Rect x={54} y={132} width={8} height={10} rx={1} fill="#F5F8FF" opacity={0.8} />
+
+        {/* Attendance Calendar + Checkmark Doodle (Right) */}
+        <Rect x={295} y={82} width={52} height={48} rx={8} fill="#FFFFFF" stroke="#93B4F5" strokeWidth={2} opacity={0.9} />
+        <Rect x={295} y={82} width={52} height={14} rx={6} fill="#3B82F6" opacity={0.85} />
+        <Line x1={308} y1={77} x2={308} y2={86} stroke="#1D5CE6" strokeWidth={2.5} strokeLinecap="round" />
+        <Line x1={334} y1={77} x2={334} y2={86} stroke="#1D5CE6" strokeWidth={2.5} strokeLinecap="round" />
+        <Path d="M312 110 L318 116 L331 103" stroke="#1D5CE6" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+        {/* Attendance Clipboard / Checklist Doodle (Left-Center) */}
+        <Rect x={105} y={110} width={34} height={42} rx={5} fill="#FFFFFF" stroke="#93B4F5" strokeWidth={1.8} opacity={0.85} />
+        <Rect x={115} y={106} width={14} height={6} rx={2} fill="#60A5FA" opacity={0.85} />
+        <Line x1={113} y1={122} x2={131} y2={122} stroke="#93B4F5" strokeWidth={2} strokeLinecap="round" />
+        <Line x1={113} y1={131} x2={128} y2={131} stroke="#93B4F5" strokeWidth={2} strokeLinecap="round" />
+        <Line x1={113} y1={140} x2={125} y2={140} stroke="#93B4F5" strokeWidth={2} strokeLinecap="round" />
+
+        {/* Clock Doodle (Center-Right) */}
+        <Circle cx={245} cy={128} r={16} fill="#FFFFFF" stroke="#93B4F5" strokeWidth={1.8} opacity={0.85} />
+        <Line x1={245} y1={128} x2={245} y2={119} stroke="#2563EB" strokeWidth={2} strokeLinecap="round" />
+        <Line x1={245} y1={128} x2={252} y2={132} stroke="#2563EB" strokeWidth={2} strokeLinecap="round" />
+
+        {/* Floating Sparkles / Dots */}
+        <Circle cx={172} cy={96} r={4} fill="#93C5FD" opacity={0.7} />
+        <Circle cx={275} cy={70} r={3} fill="#60A5FA" opacity={0.6} />
+        <Circle cx={62} cy={76} r={3.5} fill="#93C5FD" opacity={0.65} />
+        <Circle cx={356} cy={142} r={4.5} fill="#93C5FD" opacity={0.6} />
+      </Svg>
+    </View>
+  );
+}
+
+function MailIcon() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Rect x={3} y={5} width={18} height={14} rx={2.5} stroke="#94A3B8" strokeWidth={1.8} />
+      <Path d="M4 7l8 6 8-6" stroke="#94A3B8" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function LockIcon() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Rect x={5} y={11} width={14} height={9} rx={2.5} stroke="#94A3B8" strokeWidth={1.8} />
+      <Path d="M8 11V7a4 4 0 018 0v4" stroke="#94A3B8" strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function EyeIcon({ visible }: { visible: boolean }) {
+  return (
+    <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"
+        stroke="#94A3B8"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx={12} cy={12} r={2.8} stroke="#94A3B8" strokeWidth={1.8} />
+      {!visible && (
+        <Path d="M4 4l16 16" stroke="#94A3B8" strokeWidth={1.8} strokeLinecap="round" />
+      )}
+    </Svg>
+  );
+}
 
 export default function LoginScreen() {
   const { login, loading } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [instituteCode] = useState('SKCT26');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [forgotOpen, setForgotOpen] = useState(false);
-  const [forgotStep, setForgotStep] = useState<'email' | 'otp'>('email');
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotOtp, setForgotOtp] = useState('');
-  const [forgotNewPassword, setForgotNewPassword] = useState('');
-  const [forgotLoading, setForgotLoading] = useState(false);
 
   const handleLogin = async () => {
     if (!email.trim() || !password) {
-      setErrorMessage('Please enter email and password.');
+      setErrorMessage('Please enter your school email and password.');
       return;
     }
     setErrorMessage('');
     try {
-      await login(email.trim(), password);
+      const cleanCode = (instituteCode.trim().split(' ')[0] || 'SKCT26').replace(/rr/g, '');
+      await login(email.trim(), password, cleanCode || 'SKCT26');
     } catch (err: any) {
       setErrorMessage(err.message || 'Login failed. Check server connection.');
     }
   };
 
+  const handleForgotPassword = () => {
+    Alert.alert(
+      'Forgot Password',
+      'Please contact your institution administrator or IT helpdesk to reset your password.',
+      [{ text: 'OK' }]
+    );
+  };
+
   return (
-    <ImageBackground
-      source={require('../../assets/sign-in background.jpeg')}
-      style={styles.backgroundImage}
-      resizeMode="cover"
+    <KeyboardAvoidingView
+      style={styles.root}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
+
+      <AttendanceTopArtwork />
+      <AttendanceFooterArtwork />
 
       <ScrollView
         style={styles.container}
@@ -62,23 +174,28 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.card}>
-          {/* Logo & Institution Header */}
-          <View style={styles.header}>
-            <View style={styles.brandRow}>
-              <View style={styles.logoBadge}>
-                <Image
-                  source={require('../../assets/App Logo.png')}
-                  style={styles.logoImage}
-                  resizeMode="contain"
-                />
-              </View>
-              <View style={styles.brandTextGroup}>
-                <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit>Lytic's AMS</Text>
-                <Text style={styles.brandMotto}>"Academic Management System"</Text>
-              </View>
+        <View style={styles.mainContent}>
+          {/* Top App Logo & Branding */}
+          <View style={styles.brandSection}>
+            <Image
+              source={require('../../assets/App Logo.png')}
+              style={styles.appLogo}
+              resizeMode="contain"
+            />
+
+            <View style={styles.titleRow}>
+              <Text style={styles.titleDark}>Lytic's </Text>
+              <Text style={styles.titleBlue}>AMS</Text>
             </View>
-            <Text style={styles.portalSub}>Academic Management System</Text>
+
+            <Text style={styles.subtitleBlue}>ATTENDANCE MANAGEMENT SYSTEM</Text>
+            <Text style={styles.subtitleGray}>SMART CAMPUS  •  SEAMLESS TRACKING</Text>
+          </View>
+
+          {/* Welcome Header */}
+          <View style={styles.welcomeSection}>
+            <Text style={styles.welcomeTitle}>Welcome back!</Text>
+            <Text style={styles.welcomeSub}>Sign in to manage daily attendance</Text>
           </View>
 
           {errorMessage ? (
@@ -87,386 +204,273 @@ export default function LoginScreen() {
             </View>
           ) : null}
 
-          {/* Input Fields */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Email Address</Text>
-            <TextInput
-              style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              placeholder="name@skct.edu.in"
-              placeholderTextColor="#94A3B8"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Password</Text>
-            <View
-              style={[
-                styles.input,
-                {
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingVertical: 0,
-                  paddingRight: 8,
-                },
-              ]}
-            >
+          {/* Pill Inputs */}
+          <View style={styles.formSection}>
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputIcon}>
+                <MailIcon />
+              </View>
               <TextInput
-                style={{
-                  flex: 1,
-                  paddingVertical: 11,
-                  fontSize: 13.5,
-                  color: '#0F172A',
-                  fontFamily: 'Roboto',
-                }}
+                style={styles.input}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder="Enter school email"
+                placeholderTextColor="#94A3B8"
+              />
+            </View>
+
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputIcon}>
+                <LockIcon />
+              </View>
+              <TextInput
+                style={styles.input}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
-                placeholder="••••••••••••"
+                placeholder="Enter password"
                 placeholderTextColor="#94A3B8"
               />
               <TouchableOpacity
                 onPress={() => setShowPassword((prev) => !prev)}
-                style={{ padding: 6 }}
-                activeOpacity={0.7}
+                style={styles.eyeBtn}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
-                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <Path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <Circle cx="12" cy="12" r="3" />
-                  {showPassword && <Line x1="2" y1="2" x2="22" y2="22" />}
-                </Svg>
+                <EyeIcon visible={showPassword} />
               </TouchableOpacity>
             </View>
-          </View>
 
-          {/* Sign In Button */}
-          <TouchableOpacity
-            style={styles.loginBtn}
-            onPress={handleLogin}
-            disabled={loading}
-            activeOpacity={0.85}
-          >
-            {loading ? (
-              <ActivityIndicator color="#ffffff" />
-            ) : (
-              <Text style={styles.loginBtnText}>Sign In to Workspace →</Text>
-            )}
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleForgotPassword}
+              style={styles.forgotBtn}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.forgotText}>Forgot password?</Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={() => {
-              setForgotEmail(email.trim());
-              setForgotStep('email');
-              setForgotOtp('');
-              setForgotNewPassword('');
-              setForgotOpen(true);
-            }}
-            style={{ marginTop: 14, alignItems: 'center' }}
-          >
-            <Text style={{ color: '#E0F2FE', fontSize: 13, fontWeight: '600' }}>
-              Forgot Password?
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <Modal visible={forgotOpen} transparent animationType="fade" onRequestClose={() => setForgotOpen(false)}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 }}>
-            <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20 }}>
-              <Text style={{ fontSize: 17, fontWeight: '800', color: '#0F172A', marginBottom: 6 }}>
-                Reset Password
-              </Text>
-              <Text style={{ fontSize: 12.5, color: '#64748B', marginBottom: 14 }}>
-                {forgotStep === 'email'
-                  ? 'Enter your institutional email to receive a 6-digit verification code.'
-                  : `Enter the 6-digit code sent to ${forgotEmail} and your new password.`}
-              </Text>
-
-              {forgotStep === 'email' ? (
-                <TextInput
-                  style={[styles.input, { marginBottom: 14, borderColor: '#CBD5E1' }]}
-                  value={forgotEmail}
-                  onChangeText={setForgotEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  placeholder="name@skct.edu.in"
-                  placeholderTextColor="#94A3B8"
-                />
+            {/* Sign In Pill Button */}
+            <TouchableOpacity
+              style={styles.loginBtn}
+              onPress={handleLogin}
+              disabled={loading}
+              activeOpacity={0.85}
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" />
               ) : (
                 <>
-                  <TextInput
-                    style={[styles.input, { marginBottom: 10, borderColor: '#CBD5E1' }]}
-                    value={forgotOtp}
-                    onChangeText={setForgotOtp}
-                    keyboardType="number-pad"
-                    placeholder="6-digit verification code"
-                    placeholderTextColor="#94A3B8"
-                  />
-                  <TextInput
-                    style={[styles.input, { marginBottom: 14, borderColor: '#CBD5E1' }]}
-                    value={forgotNewPassword}
-                    onChangeText={setForgotNewPassword}
-                    secureTextEntry
-                    placeholder="New password"
-                    placeholderTextColor="#94A3B8"
-                  />
+                  <Text style={styles.loginBtnText}>Sign In</Text>
+                  <View style={styles.arrowCircle}>
+                    <Text style={styles.arrowText}>→</Text>
+                  </View>
                 </>
               )}
-
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <TouchableOpacity
-                  onPress={() => setForgotOpen(false)}
-                  style={{ flex: 1, paddingVertical: 11, borderRadius: 10, borderWidth: 1, borderColor: '#CBD5E1', alignItems: 'center' }}
-                >
-                  <Text style={{ color: '#475569', fontWeight: '600' }}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  disabled={forgotLoading}
-                  onPress={async () => {
-                    try {
-                      setForgotLoading(true);
-                      if (forgotStep === 'email') {
-                        await mobileApi.auth.forgotPassword(forgotEmail.trim());
-                        setForgotStep('otp');
-                        Alert.alert('Code Sent', 'Verification code sent to your email.');
-                      } else {
-                        await mobileApi.auth.resetPassword({
-                          email: forgotEmail.trim(),
-                          otp: forgotOtp.trim(),
-                          newPassword: forgotNewPassword,
-                        });
-                        setForgotOpen(false);
-                        Alert.alert('Success', 'Password reset successfully. Please sign in.');
-                      }
-                    } catch (err: any) {
-                      Alert.alert('Error', err?.message || 'Unable to process request.');
-                    } finally {
-                      setForgotLoading(false);
-                    }
-                  }}
-                  style={{ flex: 1, paddingVertical: 11, borderRadius: 10, backgroundColor: '#2563EB', alignItems: 'center' }}
-                >
-                  {forgotLoading ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
-                  ) : (
-                    <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
-                      {forgotStep === 'email' ? 'Send Code' : 'Reset Password'}
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
+            </TouchableOpacity>
           </View>
-        </Modal>
+        </View>
 
-        <Text
-          style={{
-            textAlign: 'center',
-            color: 'rgba(255, 255, 255, 0.85)',
-            fontSize: 12,
-            fontWeight: '600',
-            marginTop: 20,
-          }}
-        >
-          Powered by @Lytic Technologies.
-        </Text>
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={styles.footerGray}>Powered by </Text>
+          <Text style={styles.footerBlue}>@Lytic Technologies</Text>
+        </View>
       </ScrollView>
-    </ImageBackground>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  backgroundImage: {
+  root: {
     flex: 1,
-    width: '100%',
-    height: '100%',
+    backgroundColor: '#F5F8FF',
+  },
+  topArtworkContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 190,
+  },
+  bgArtworkContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 210,
   },
   container: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.28)',
+    backgroundColor: 'transparent',
   },
   scrollContent: {
     flexGrow: 1,
+    paddingHorizontal: 26,
+    paddingTop: 56,
+    paddingBottom: 24,
+  },
+  mainContent: {
+    flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 44,
   },
-  card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
-    borderRadius: 28,
-    padding: 24,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.48)',
-    ...shadows.card,
+  brandSection: {
+    alignItems: 'center',
+    marginBottom: 22,
   },
-  header: {
+  appLogo: {
+    width: 148,
+    height: 148,
+    marginBottom: 8,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginBottom: 5,
+  },
+  titleDark: {
+    fontSize: 30,
+    fontWeight: '800',
+    color: '#0F172A',
+    letterSpacing: -0.5,
+  },
+  titleBlue: {
+    fontSize: 30,
+    fontWeight: '800',
+    fontStyle: 'italic',
+    color: '#1D5CE6',
+    letterSpacing: -0.5,
+  },
+  subtitleBlue: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: '#1D5CE6',
+    letterSpacing: 1.6,
+    marginBottom: 5,
+  },
+  subtitleGray: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: '#94A3B8',
+    letterSpacing: 1.1,
+  },
+  welcomeSection: {
     alignItems: 'center',
     marginBottom: 18,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 6,
-  },
-  logoBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    padding: 3,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.subtle,
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 10,
-  },
-  brandTextGroup: {
-    flex: 1,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  brandTitle: {
-    fontFamily: 'Roboto',
-    fontSize: 19,
+  welcomeTitle: {
+    fontSize: 22,
     fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: -0.2,
+    color: '#0F172A',
+    marginBottom: 4,
   },
-  brandMotto: {
-    fontFamily: 'Roboto',
-    fontSize: 11,
-    fontStyle: 'italic',
-    fontWeight: '600',
-    color: '#E0F2FE',
-    marginTop: 1,
-  },
-  portalSub: {
-    fontFamily: 'Roboto',
-    fontSize: 11.5,
-    color: 'rgba(255, 255, 255, 0.88)',
-    letterSpacing: 0.3,
-    marginTop: 4,
-  },
-  demoSection: {
-    marginBottom: 16,
-  },
-  demoSectionTitle: {
-    fontFamily: 'Roboto',
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#1E293B',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  presetsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    justifyContent: 'space-between',
-  },
-  presetChip: {
-    width: '48.5%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingVertical: 8,
-    paddingHorizontal: 8,
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-  },
-  presetChipActive: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#2563EB',
-    ...shadows.subtle,
-  },
-  presetIcon: {
-    fontSize: 18,
-  },
-  presetTextGroup: {
-    flex: 1,
-  },
-  presetRole: {
-    fontFamily: 'Roboto',
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#334155',
-  },
-  presetRoleActive: {
-    fontFamily: 'Roboto',
-    color: '#1D4ED8',
-    fontWeight: '800',
-  },
-  presetName: {
-    fontFamily: 'Roboto',
-    fontSize: 10,
+  welcomeSub: {
+    fontSize: 13.5,
     color: '#64748B',
-    marginTop: 1,
+    fontWeight: '500',
   },
   errorBox: {
     backgroundColor: colors.dangerBg,
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 10,
-    marginBottom: 14,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: '#FECDD3',
   },
   errorText: {
-    fontFamily: 'Roboto',
     color: colors.dangerText,
     fontSize: 12,
     lineHeight: 16,
     fontWeight: '600',
+    textAlign: 'center',
   },
-  inputGroup: {
-    marginBottom: 14,
+  formSection: {
+    width: '100%',
   },
-  label: {
-    fontFamily: 'Roboto',
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#F8FAFC',
-    marginBottom: 5,
-    letterSpacing: 0.2,
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    paddingHorizontal: 16,
+    height: 54,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    ...shadows.subtle,
+  },
+  inputIcon: {
+    marginRight: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   input: {
-    fontFamily: 'Roboto',
-    backgroundColor: 'rgba(255, 255, 255, 0.78)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.65)',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    fontSize: 13.5,
+    flex: 1,
+    fontSize: 14.5,
     color: '#0F172A',
+    fontWeight: '500',
+  },
+  eyeBtn: {
+    paddingLeft: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  forgotBtn: {
+    alignSelf: 'flex-end',
+    marginBottom: 18,
+    marginTop: 2,
+  },
+  forgotText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1D5CE6',
   },
   loginBtn: {
-    backgroundColor: 'rgba(37, 99, 235, 0.88)',
-    borderRadius: 14,
-    height: 48,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: '#1D5CE6',
+    borderRadius: 27,
+    height: 54,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
     ...shadows.glowPrimary,
   },
   loginBtnText: {
-    fontFamily: 'Roboto',
-    color: '#ffffff',
-    fontSize: 14.5,
+    color: '#FFFFFF',
+    fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.3,
+  },
+  arrowCircle: {
+    position: 'absolute',
+    right: 8,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arrowText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 12,
+    marginBottom: 18,
+  },
+  footerGray: {
+    fontSize: 12,
+    color: '#64748B',
+    fontWeight: '500',
+  },
+  footerBlue: {
+    fontSize: 12,
+    color: '#1D5CE6',
+    fontWeight: '700',
   },
 });

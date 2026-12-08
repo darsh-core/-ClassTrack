@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
+  Image,
   TextInput,
   StyleSheet,
   ScrollView,
@@ -410,8 +411,11 @@ export default function AttendanceScreen({ navigation, route }: any) {
     }
   };
 
-  // Fast Absent Marking
-  const handleFastAbsentMark = () => {
+  const [showMarkDropdown, setShowMarkDropdown] = useState(false);
+
+  // Fast Marking (Present / Absent / OD)
+  const handleFastAbsentMark = (targetStatus: 'PRESENT' | 'ABSENT' | 'OD' = 'ABSENT') => {
+    setShowMarkDropdown(false);
     if (!facultyFastAbsentInput.trim()) return;
     const tokens = facultyFastAbsentInput
       .split(/[, \s]+/)
@@ -429,7 +433,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
         const roll = String(st.roll_number || '');
         const rollNum = roll.replace(/^0+/, '') || '0';
         if (adm.endsWith(tok) || roll === tok || rollNum === cleanTok || adm.endsWith(cleanTok)) {
-          newState[st.id] = 'ABSENT';
+          newState[st.id] = targetStatus;
           matchCount++;
         }
       });
@@ -2177,11 +2181,22 @@ export default function AttendanceScreen({ navigation, route }: any) {
               <Text style={[styles.facultyHeaderSubtitle, { color: colors.textSecondary }]}>
                 {hodMarkingSection
                   ? `Mark Attendance (${students.length} Students)`
-                  : `${activeFacultySlot?.subject_name || 'Applied Cryptography'} • Mark Attendance (${students.length} Students)`}
+                  : `${activeFacultySlot?.subject_name || facultySchedule[0]?.subject_name || 'Select Subject'} • Mark Attendance (${students.length} Students)`}
               </Text>
             </View>
 
-            <View style={{ flexDirection: 'row', gap: 6 }}>
+            <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+              {!hodMarkingSection && facultySchedule.length > 0 && (
+                <TouchableOpacity
+                  style={[styles.facultyDatePill, { backgroundColor: isDark ? '#1E3A8A' : '#EFF6FF', borderColor: '#BFDBFE', borderWidth: 1 }]}
+                  onPress={() => setShowSlotPickerModal(true)}
+                  activeOpacity={0.7}
+                  accessibilityLabel="Filter Subject"
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#1D4ED8' }}>▽ Filter</Text>
+                </TouchableOpacity>
+              )}
+
               <TouchableOpacity
                 style={[styles.facultyDatePill, { backgroundColor: isDark ? '#064E3B' : '#F0FDF4', borderColor: '#BBF7D0', borderWidth: 1 }]}
                 onPress={() => setShowExportModal(true)}
@@ -2201,7 +2216,23 @@ export default function AttendanceScreen({ navigation, route }: any) {
             </View>
           </View>
 
-          {/* Card 1: Fast Absent Marking (Enter Last Digits) */}
+          {!hodMarkingSection && !loading && facultySchedule.length === 0 ? (
+            <View style={{ backgroundColor: colors.bgCard, borderRadius: 20, padding: 28, alignItems: 'center', borderWidth: 1, borderColor: colors.border, marginTop: 12 }}>
+              <Image
+                source={require('../../assets/calendar.png')}
+                style={{ width: 40, height: 40, marginBottom: 10 }}
+                resizeMode="contain"
+              />
+              <Text style={{ fontSize: 17, fontWeight: '800', color: colors.textPrimary, textAlign: 'center', marginBottom: 6 }}>
+                No classes scheduled today
+              </Text>
+              <Text style={{ fontSize: 13, color: colors.textSecondary, textAlign: 'center', lineHeight: 19 }}>
+                You do not have any teaching periods assigned for this Day Order ({selectedDate}). Select another date to view or mark attendance.
+              </Text>
+            </View>
+          ) : (
+            <>
+              {/* Card 1: Fast Absent Marking (Enter Last Digits) */}
           <View style={[styles.fastAbsentCard, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
             <Text style={[styles.fastAbsentTitle, { color: colors.textSecondary }]}>
               Fast Absent Marking (Enter Last Digits)
@@ -2220,18 +2251,44 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 placeholderTextColor={colors.textSecondary}
                 value={facultyFastAbsentInput}
                 onChangeText={setFacultyFastAbsentInput}
-                onSubmitEditing={handleFastAbsentMark}
+                onSubmitEditing={() => setShowMarkDropdown(true)}
                 returnKeyType="done"
                 keyboardType="numeric"
               />
               <TouchableOpacity
                 style={styles.fastAbsentMarkBtn}
-                onPress={handleFastAbsentMark}
+                onPress={() => setShowMarkDropdown((prev) => !prev)}
                 activeOpacity={0.8}
               >
                 <Text style={styles.fastAbsentMarkBtnText}>Mark ▾</Text>
               </TouchableOpacity>
             </View>
+
+            {showMarkDropdown && (
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, justifyContent: 'flex-end' }}>
+                <TouchableOpacity
+                  onPress={() => handleFastAbsentMark('PRESENT')}
+                  style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#DCFCE7', borderWidth: 1, borderColor: '#86EFAC' }}
+                  activeOpacity={0.75}
+                >
+                  <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#166534' }}>Present</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => handleFastAbsentMark('ABSENT')}
+                  style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#FEE2E2', borderWidth: 1, borderColor: '#FCA5A5' }}
+                  activeOpacity={0.75}
+                >
+                  <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#991B1B' }}>Absent</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => handleFastAbsentMark('OD')}
+                  style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FCD34D' }}
+                  activeOpacity={0.75}
+                >
+                  <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#92400E' }}>OD</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
 
           {/* Card 2: Faculty Stats Strip */}
@@ -2432,6 +2489,8 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 <Text style={styles.facultySubmitSmsBtnText}>Share</Text>
               </TouchableOpacity>
             </View>
+          )}
+            </>
           )}
         </View>
       )}

@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  ImageBackground,
   ImageSourcePropType,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -94,7 +95,7 @@ export default function BottomTabBar({ currentTab, onTabChange, role }: BottomTa
                 source={iconSource}
                 style={[
                   styles.tabIcon,
-                  { tintColor: isActive ? colors.primary : (isDark ? '#8E8E93' : '#64748B') },
+                  { tintColor: isActive ? '#1E3A8A' : (isDark ? '#8E8E93' : '#64748B') },
                 ]}
                 resizeMode="contain"
               />
@@ -102,7 +103,7 @@ export default function BottomTabBar({ currentTab, onTabChange, role }: BottomTa
                 style={[
                   styles.tabLabel,
                   isActive
-                    ? [styles.activeTabLabel, { color: colors.primary }]
+                    ? [styles.activeTabLabel, { color: '#1E3A8A' }]
                     : [styles.inactiveTabLabel, { color: isDark ? '#8E8E93' : '#64748B' }],
                 ]}
                 numberOfLines={1}

@@ -10,6 +10,7 @@ import {
   LogBox,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 LogBox.ignoreAllLogs(true);
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -69,16 +70,38 @@ function MainNavigator() {
   const { isDark, colors: themeColors } = useTheme();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
+  const [onboardingChecked, setOnboardingChecked] = useState<boolean>(false);
   const [drawerVisible, setDrawerVisible] = useState<boolean>(false);
   const [lowNetwork, setLowNetwork] = useState<boolean>(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem('hasSeenOnboarding')
+      .then((val) => {
+        if (!val) {
+          setShowOnboarding(true);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setOnboardingChecked(true));
+  }, []);
 
   useEffect(() => {
     return subscribeNetworkStatus((isLow) => setLowNetwork(isLow));
   }, []);
 
+  const handleFinishOnboarding = async () => {
+    try {
+      await AsyncStorage.setItem('hasSeenOnboarding', 'true');
+    } catch {}
+    setShowOnboarding(false);
+  };
+
   if (!token || !user) {
+    if (!onboardingChecked) {
+      return null;
+    }
     if (showOnboarding) {
-      return <OnboardingScreen onFinish={() => setShowOnboarding(false)} />;
+      return <OnboardingScreen onFinish={handleFinishOnboarding} />;
     }
     return <LoginScreen />;
   }

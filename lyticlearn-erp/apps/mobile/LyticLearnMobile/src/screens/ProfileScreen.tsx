@@ -333,20 +333,33 @@ export default function ProfileScreen() {
     );
   };
 
-  const handlePasswordSubmit = () => {
+  const handlePasswordSubmit = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
       Alert.alert('Required', 'Please fill in all password fields.');
+      return;
+    }
+    if (newPassword.length < 6) {
+      Alert.alert('Too Short', 'New password must be at least 6 characters.');
       return;
     }
     if (newPassword !== confirmPassword) {
       Alert.alert('Mismatch', 'New password and confirmation do not match.');
       return;
     }
-    setPasswordModalVisible(false);
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
-    Alert.alert('Success', 'Password has been updated successfully.');
+    try {
+      const res = await (mobileApi as any).auth.changePassword(currentPassword, newPassword);
+      if (res && res.success) {
+        setPasswordModalVisible(false);
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        Alert.alert('Success', res.message || 'Password has been updated successfully.');
+      } else {
+        Alert.alert('Error', res?.message || 'Failed to update password.');
+      }
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Failed to update password.');
+    }
   };
 
   const handlePrivacyInfo = () => {
@@ -764,24 +777,6 @@ export default function ProfileScreen() {
           <Text style={[styles.sectionHeading, { color: themeColors.textPrimary }]}>App Preferences & Account</Text>
 
           <View style={[styles.cardItem, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-            {/* Theme Toggle */}
-            <View style={styles.settingRow}>
-              <View style={styles.settingLabelGroup}>
-                <Text style={[styles.settingTitle, { color: themeColors.textPrimary }]}>Dark Mode</Text>
-                <Text style={[styles.settingSubtext, { color: themeColors.textMuted }]}>
-                  {isDark ? 'Dark theme active' : 'Light theme active'}
-                </Text>
-              </View>
-              <Switch
-                value={isDark}
-                onValueChange={toggleTheme}
-                trackColor={{ false: '#CBD5E1', true: themeColors.primary }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
-
-            <View style={[styles.rowDivider, { backgroundColor: themeColors.borderLight }]} />
-
             {/* Notifications */}
             <View style={styles.settingRow}>
               <View style={styles.settingLabelGroup}>

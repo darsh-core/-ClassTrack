@@ -1,62 +1,53 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
-  Text,
   Image,
-  ImageBackground,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
-  Dimensions,
-  ScrollView,
 } from 'react-native';
-import { colors, shadows } from '../theme/theme';
-
-const { width, height } = Dimensions.get('window');
 
 interface OnboardingScreenProps {
   onFinish: () => void;
 }
 
+const SLIDES = [
+  require('../../assets/1.png'),
+  require('../../assets/2.png'),
+  require('../../assets/3.png'),
+];
+
 export default function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
+  const [step, setStep] = useState(0);
+  const isLast = step === SLIDES.length - 1;
+
+  const handleAdvance = () => {
+    if (isLast) {
+      onFinish();
+    } else {
+      setStep((prev) => prev + 1);
+    }
+  };
+
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
-        {/* Onboarding Graphic */}
-        <View style={styles.imageContainer}>
-          <Image
-            source={require('../../assets/onboarding.png')}
-            style={styles.onboardingImage}
-            resizeMode="contain"
-          />
-        </View>
+      <Image
+        source={SLIDES[step]}
+        style={styles.fullImage}
+        resizeMode="cover"
+      />
 
-        {/* Action Button positioned directly under the graphic */}
-        <View style={styles.actionSection}>
-          <TouchableOpacity
-            style={styles.actionButtonContainer}
-            onPress={onFinish}
-            activeOpacity={0.85}
-          >
-            <ImageBackground
-              source={require('../../assets/darkblue-gradient.png')}
-              style={styles.actionButtonGradient}
-              imageStyle={styles.gradientImage}
-            >
-              <Text style={styles.actionButtonText}>Get Started</Text>
-              <Text style={styles.actionButtonArrow}>→</Text>
-            </ImageBackground>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      {/* Transparent hit-target aligned over the built-in button in 1.png / 2.png / 3.png */}
+      <TouchableOpacity
+        style={styles.buttonHitArea}
+        onPress={handleAdvance}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={isLast ? 'Continue' : step === 0 ? 'Get Started' : 'Next'}
+      />
+    </View>
   );
 }
 
@@ -65,57 +56,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-  scrollContent: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 8,
-    paddingBottom: 28,
-  },
-  imageContainer: {
-    width: width,
-    height: height * 0.74,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  onboardingImage: {
-    width: '96%',
+  fullImage: {
+    width: '100%',
     height: '100%',
   },
-  actionSection: {
-    width: '100%',
-    paddingHorizontal: 24,
-    marginTop: 12,
-    alignItems: 'center',
-  },
-  actionButtonContainer: {
-    width: '100%',
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: '#0F172A',
-    ...shadows.glowPrimary,
-  },
-  actionButtonGradient: {
-    flexDirection: 'row',
-    height: 54,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    backgroundColor: colors.primary,
-  },
-  gradientImage: {
-    resizeMode: 'cover',
-  },
-  actionButtonText: {
-    color: '#ffffff',
-    fontSize: 17,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  actionButtonArrow: {
-    color: '#ffffff',
-    fontSize: 20,
-    fontWeight: '700',
-    marginLeft: 10,
+  buttonHitArea: {
+    position: 'absolute',
+    bottom: '13%',
+    alignSelf: 'center',
+    width: '62%',
+    height: 68,
+    borderRadius: 34,
   },
 });

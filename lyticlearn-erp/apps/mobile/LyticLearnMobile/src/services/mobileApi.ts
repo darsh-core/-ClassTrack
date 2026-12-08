@@ -124,6 +124,8 @@ export const mobileApi = {
       request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
     resetPassword: (payload: { email: string; otp: string; newPassword: string }) =>
       request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
+    changePassword: (currentPassword: string, newPassword: string) =>
+      request('/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }),
     me: () => request('/auth/me'),
   },
   dashboard: {

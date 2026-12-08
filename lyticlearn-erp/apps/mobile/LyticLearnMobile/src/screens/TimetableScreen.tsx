@@ -129,8 +129,10 @@ export default function TimetableScreen() {
       const facRes = await (mobileApi.timetable as any).getFacultySchedule(
         `date=${selectedDate}&dayOrder=${selectedDayOrder}`
       );
-      if (facRes && facRes.success && facRes.schedules) {
-        setFacultySchedule(facRes.schedules);
+      if (facRes && facRes.success) {
+        setFacultySchedule(facRes.schedules || []);
+      } else {
+        setFacultySchedule([]);
       }
     } catch (err) {
       console.error('Timetable load error:', err);
@@ -176,14 +178,11 @@ export default function TimetableScreen() {
     );
   };
 
-  // Determine periods list
-  const currentFacultyPeriods = facultySchedule.length > 0
-    ? facultySchedule
-    : timetable.filter((t) => {
-        const teacherName = (user?.fullName || '').toLowerCase();
-        const tName = (t.teacher_name || '').toLowerCase();
-        return teacherName.length > 0 && tName.includes(teacherName.split(' ')[0]);
-      });
+  // Determine periods list (strictly match logged-in teacher's schedule)
+  const myTeacherId = user?.teacher?.id;
+  const currentFacultyPeriods = facultySchedule.filter((t) =>
+    myTeacherId && t.teacher_id ? t.teacher_id === myTeacherId : true
+  );
 
   const displayList = scheduleType === 'MY_FACULTY' ? currentFacultyPeriods : timetable;
 
