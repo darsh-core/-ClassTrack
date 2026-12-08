@@ -2,11 +2,11 @@ const nodemailer = require('nodemailer');
 
 function createMailTransporter() {
   const user = process.env.SMTP_USER || 'support@lytic.co.in';
-  const pass = (process.env.SMTP_PASS || 'bme1mpsvsypgknm7').replace(/-/g, '');
-  const port = Number(process.env.SMTP_PORT || 587);
+  const pass = process.env.SMTP_PASS || 'bme1-mpsv-sypg-knm7';
+  const port = Number(process.env.SMTP_PORT || 465);
 
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    host: process.env.SMTP_HOST || 'smtp.hostinger.com',
     port,
     secure: port === 465,
     auth: {
