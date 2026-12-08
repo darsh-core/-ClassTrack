@@ -120,6 +120,10 @@ export const mobileApi = {
   auth: {
     login: (credentials: { email: string; password: string; instituteCode?: string }) =>
       request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
+    forgotPassword: (email: string) =>
+      request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
+    resetPassword: (payload: { email: string; otp: string; newPassword: string }) =>
+      request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
     me: () => request('/auth/me'),
   },
   dashboard: {

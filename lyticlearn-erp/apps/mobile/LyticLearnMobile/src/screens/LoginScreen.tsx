@@ -11,8 +11,11 @@ import {
   ImageBackground,
   StatusBar,
   Dimensions,
+  Modal,
+  Alert,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { mobileApi } from '../services/mobileApi';
 import { colors, shadows } from '../theme/theme';
 import Svg, { Path, Circle, Line } from 'react-native-svg';
 
@@ -25,6 +28,12 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotStep, setForgotStep] = useState<'email' | 'otp'>('email');
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotOtp, setForgotOtp] = useState('');
+  const [forgotNewPassword, setForgotNewPassword] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   const handleLogin = async () => {
     if (!email.trim() || !password) {
@@ -146,7 +155,111 @@ export default function LoginScreen() {
               <Text style={styles.loginBtnText}>Sign In to Workspace →</Text>
             )}
           </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => {
+              setForgotEmail(email.trim());
+              setForgotStep('email');
+              setForgotOtp('');
+              setForgotNewPassword('');
+              setForgotOpen(true);
+            }}
+            style={{ marginTop: 14, alignItems: 'center' }}
+          >
+            <Text style={{ color: '#E0F2FE', fontSize: 13, fontWeight: '600' }}>
+              Forgot Password?
+            </Text>
+          </TouchableOpacity>
         </View>
+
+        <Modal visible={forgotOpen} transparent animationType="fade" onRequestClose={() => setForgotOpen(false)}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 }}>
+            <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20 }}>
+              <Text style={{ fontSize: 17, fontWeight: '800', color: '#0F172A', marginBottom: 6 }}>
+                Reset Password
+              </Text>
+              <Text style={{ fontSize: 12.5, color: '#64748B', marginBottom: 14 }}>
+                {forgotStep === 'email'
+                  ? 'Enter your institutional email to receive a 6-digit verification code.'
+                  : `Enter the 6-digit code sent to ${forgotEmail} and your new password.`}
+              </Text>
+
+              {forgotStep === 'email' ? (
+                <TextInput
+                  style={[styles.input, { marginBottom: 14, borderColor: '#CBD5E1' }]}
+                  value={forgotEmail}
+                  onChangeText={setForgotEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  placeholder="name@skct.edu.in"
+                  placeholderTextColor="#94A3B8"
+                />
+              ) : (
+                <>
+                  <TextInput
+                    style={[styles.input, { marginBottom: 10, borderColor: '#CBD5E1' }]}
+                    value={forgotOtp}
+                    onChangeText={setForgotOtp}
+                    keyboardType="number-pad"
+                    placeholder="6-digit verification code"
+                    placeholderTextColor="#94A3B8"
+                  />
+                  <TextInput
+                    style={[styles.input, { marginBottom: 14, borderColor: '#CBD5E1' }]}
+                    value={forgotNewPassword}
+                    onChangeText={setForgotNewPassword}
+                    secureTextEntry
+                    placeholder="New password"
+                    placeholderTextColor="#94A3B8"
+                  />
+                </>
+              )}
+
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TouchableOpacity
+                  onPress={() => setForgotOpen(false)}
+                  style={{ flex: 1, paddingVertical: 11, borderRadius: 10, borderWidth: 1, borderColor: '#CBD5E1', alignItems: 'center' }}
+                >
+                  <Text style={{ color: '#475569', fontWeight: '600' }}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  disabled={forgotLoading}
+                  onPress={async () => {
+                    try {
+                      setForgotLoading(true);
+                      if (forgotStep === 'email') {
+                        await mobileApi.auth.forgotPassword(forgotEmail.trim());
+                        setForgotStep('otp');
+                        Alert.alert('Code Sent', 'Verification code sent to your email.');
+                      } else {
+                        await mobileApi.auth.resetPassword({
+                          email: forgotEmail.trim(),
+                          otp: forgotOtp.trim(),
+                          newPassword: forgotNewPassword,
+                        });
+                        setForgotOpen(false);
+                        Alert.alert('Success', 'Password reset successfully. Please sign in.');
+                      }
+                    } catch (err: any) {
+                      Alert.alert('Error', err?.message || 'Unable to process request.');
+                    } finally {
+                      setForgotLoading(false);
+                    }
+                  }}
+                  style={{ flex: 1, paddingVertical: 11, borderRadius: 10, backgroundColor: '#2563EB', alignItems: 'center' }}
+                >
+                  {forgotLoading ? (
+                    <ActivityIndicator color="#FFFFFF" size="small" />
+                  ) : (
+                    <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
+                      {forgotStep === 'email' ? 'Send Code' : 'Reset Password'}
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
 
         <Text
           style={{

@@ -356,8 +356,79 @@ async function me(req, res, next) {
   }
 }
 
+const otpStore = new Map();
+
+async function forgotPassword(req, res, next) {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Email address is required.' });
+    }
+    const { sendPasswordResetOtp } = require('../services/mailService');
+    const { createMySQLPool } = require('../config/database');
+    const db = createMySQLPool({
+      host: process.env.MYSQL_HOST || 'localhost',
+      user: process.env.MYSQL_USER || 'root',
+      password: process.env.MYSQL_PASSWORD || 'darsh0011',
+      database: process.env.INSTITUTE_DB || 'skct_database',
+    });
+
+    const userRes = await db.query(
+      'SELECT id, full_name, email FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1',
+      [email.trim()]
+    );
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'No account found with this email address.' });
+    }
+
+    const user = userRes.rows[0];
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    otpStore.set(email.trim().toLowerCase(), {
+      otp,
+      userId: user.id,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    });
+
+    await sendPasswordResetOtp({ to: user.email, otp, fullName: user.full_name });
+    return res.json({ success: true, message: 'Verification code sent to your email.' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const { email, otp, newPassword } = req.body;
+    if (!email || !otp || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Email, OTP, and new password are required.' });
+    }
+    const entry = otpStore.get(email.trim().toLowerCase());
+    if (!entry || entry.otp !== String(otp).trim() || Date.now() > entry.expiresAt) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired verification code.' });
+    }
+
+    const bcrypt = require('bcrypt');
+    const hash = await bcrypt.hash(newPassword, 10);
+    const { createMySQLPool } = require('../config/database');
+    const db = createMySQLPool({
+      host: process.env.MYSQL_HOST || 'localhost',
+      user: process.env.MYSQL_USER || 'root',
+      password: process.env.MYSQL_PASSWORD || 'darsh0011',
+      database: process.env.INSTITUTE_DB || 'skct_database',
+    });
+
+    await db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, entry.userId]);
+    otpStore.delete(email.trim().toLowerCase());
+    return res.json({ success: true, message: 'Password reset successfully. You can now sign in.' });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   login,
   logout,
   me,
+  forgotPassword,
+  resetPassword,
 };
