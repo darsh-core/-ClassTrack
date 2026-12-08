@@ -325,7 +325,7 @@ export default function ProfileScreen() {
   const handleLogout = () => {
     Alert.alert(
       'Sign Out',
-      'Are you sure you want to sign out of SKCT Classtrack?',
+      'Are you sure you want to sign out of AMS?',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Sign Out', style: 'destructive', onPress: () => logout() },
@@ -358,8 +358,8 @@ export default function ProfileScreen() {
 
   const handleAboutApp = () => {
     Alert.alert(
-      'SKCT Classtrack Mobile',
-      'SKCT Classtrack • Autonomous Academic & Attendance Management System v2.6.4'
+      'AMS Mobile',
+      'AMS • Academic Management System v2.6.4'
     );
   };
 
@@ -844,7 +844,7 @@ export default function ProfileScreen() {
                 <View style={[styles.iconBadge, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
                   <InfoIcon color="#D97706" size={18} />
                 </View>
-                <Text style={[styles.actionLabel, { color: themeColors.textPrimary }]}>About SKCT CLASSTRACK</Text>
+                <Text style={[styles.actionLabel, { color: themeColors.textPrimary }]}>About AMS</Text>
               </View>
               <ChevronRightIcon />
             </TouchableOpacity>
@@ -869,7 +869,7 @@ export default function ProfileScreen() {
         </View>
 
         <Text style={[styles.footerVersionText, { color: themeColors.textMuted }]}>
-          SKCT CLASSTRACK Mobile • v2.6.4 (Autonomous Release)
+          AMS Mobile • v2.6.4 (Academic Management System)
         </Text>
       </ScrollView>
 

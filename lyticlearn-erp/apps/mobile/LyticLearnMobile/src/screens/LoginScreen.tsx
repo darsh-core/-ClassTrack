@@ -74,11 +74,11 @@ export default function LoginScreen() {
                 />
               </View>
               <View style={styles.brandTextGroup}>
-                <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit>SKCT Classtrack</Text>
-                <Text style={styles.brandMotto}>"Your Path to Excellence."</Text>
+                <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit>AMS</Text>
+                <Text style={styles.brandMotto}>"Academic Management System"</Text>
               </View>
             </View>
-            <Text style={styles.portalSub}>Institutional Multi-Tenant Portal</Text>
+            <Text style={styles.portalSub}>Academic Management System</Text>
           </View>
 
           {errorMessage ? (
