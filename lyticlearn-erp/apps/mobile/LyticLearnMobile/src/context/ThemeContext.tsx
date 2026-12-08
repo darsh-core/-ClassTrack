@@ -21,26 +21,11 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const systemColorScheme = useColorScheme();
-  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
-
-  const isDark = useMemo(() => {
-    if (themeMode === 'system') {
-      return systemColorScheme === 'dark';
-    }
-    return themeMode === 'dark';
-  }, [themeMode, systemColorScheme]);
-
-  const colors = useMemo(() => {
-    return isDark ? darkColors : lightColors;
-  }, [isDark]);
-
-  const toggleTheme = () => {
-    setThemeMode((prev) => {
-      const current = prev === 'system' ? (systemColorScheme === 'dark' ? 'dark' : 'light') : prev;
-      return current === 'dark' ? 'light' : 'dark';
-    });
-  };
+  const [themeMode] = useState<ThemeMode>('light');
+  const isDark = false;
+  const colors = lightColors;
+  const toggleTheme = () => {};
+  const setThemeMode = () => {};
 
   return (
     <ThemeContext.Provider

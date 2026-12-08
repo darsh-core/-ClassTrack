@@ -22,7 +22,7 @@ export default function LoginScreen() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [instituteCode, setInstituteCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleLogin = async () => {
@@ -32,8 +32,7 @@ export default function LoginScreen() {
     }
     setErrorMessage('');
     try {
-      const cleanCode = instituteCode.trim().split(' ')[0].replace(/rr/g, '');
-      await login(email.trim(), password, cleanCode || undefined);
+      await login(email.trim(), password);
     } catch (err: any) {
       setErrorMessage(err.message || 'Login failed. Check server connection.');
     }
@@ -80,18 +79,6 @@ export default function LoginScreen() {
 
           {/* Input Fields */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Institute Code</Text>
-            <TextInput
-              style={styles.input}
-              value={instituteCode}
-              onChangeText={setInstituteCode}
-              autoCapitalize="characters"
-              placeholder="SKCT26"
-              placeholderTextColor="#94A3B8"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
             <Text style={styles.label}>Email Address</Text>
             <TextInput
               style={styles.input}
@@ -106,14 +93,39 @@ export default function LoginScreen() {
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Password</Text>
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              placeholder="••••••••••••"
-              placeholderTextColor="#94A3B8"
-            />
+            <View
+              style={[
+                styles.input,
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingVertical: 0,
+                  paddingRight: 8,
+                },
+              ]}
+            >
+              <TextInput
+                style={{
+                  flex: 1,
+                  paddingVertical: 11,
+                  fontSize: 13.5,
+                  color: '#0F172A',
+                  fontFamily: 'Roboto',
+                }}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                placeholder="••••••••••••"
+                placeholderTextColor="#94A3B8"
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword((prev) => !prev)}
+                style={{ padding: 6 }}
+                activeOpacity={0.7}
+              >
+                <Text style={{ fontSize: 17 }}>{showPassword ? '🙈' : '👁️'}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Sign In Button */}
@@ -130,6 +142,18 @@ export default function LoginScreen() {
             )}
           </TouchableOpacity>
         </View>
+
+        <Text
+          style={{
+            textAlign: 'center',
+            color: 'rgba(255, 255, 255, 0.85)',
+            fontSize: 12,
+            fontWeight: '600',
+            marginTop: 20,
+          }}
+        >
+          Powered by @Lytic Technologies.
+        </Text>
       </ScrollView>
     </ImageBackground>
   );

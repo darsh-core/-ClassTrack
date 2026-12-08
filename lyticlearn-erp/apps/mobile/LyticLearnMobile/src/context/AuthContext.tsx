@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { mobileApi, setToken as setApiToken } from '../services/mobileApi';
 import { getBaseUrl, setBaseUrl } from '../config/apiConfig';
+
+const SESSION_TOKEN_KEY = '@lytic_session_token';
+const SESSION_USER_KEY = '@lytic_session_user';
 
 interface AuthUser {
   id: string;
@@ -72,6 +76,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [apiUrl, setApiUrlState] = useState<string>(getBaseUrl());
 
   useEffect(() => {
+    (async () => {
+      try {
+        const [savedToken, savedUser] = await Promise.all([
+          AsyncStorage.getItem(SESSION_TOKEN_KEY),
+          AsyncStorage.getItem(SESSION_USER_KEY),
+        ]);
+        if (savedToken && savedUser) {
+          setToken(savedToken);
+          setApiToken(savedToken);
+          setUser(JSON.parse(savedUser));
+        }
+      } catch {
+        // Ignore storage read errors
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
     setApiToken(token);
   }, [token]);
 
@@ -107,6 +129,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setToken(res.token);
         setApiToken(res.token);
         setUser(res.user);
+        AsyncStorage.setItem(SESSION_TOKEN_KEY, res.token).catch(() => {});
+        AsyncStorage.setItem(SESSION_USER_KEY, JSON.stringify(res.user)).catch(() => {});
       } else {
         throw new Error(res.message || 'Login failed');
       }
@@ -119,6 +143,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToken(null);
     setApiToken(null);
     setUser(null);
+    Promise.all([
+      AsyncStorage.removeItem(SESSION_TOKEN_KEY),
+      AsyncStorage.removeItem(SESSION_USER_KEY),
+    ]).catch(() => {});
   };
 
   const updateApiUrl = (url: string) => {

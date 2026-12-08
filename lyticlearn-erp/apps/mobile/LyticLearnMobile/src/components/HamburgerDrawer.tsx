@@ -84,8 +84,8 @@ export default function HamburgerDrawer({
     { key: 'reports', label: 'Reports', icon: require('../../assets/marksheet icon.png') },
     { key: 'announcements', label: 'Announcements', icon: require('../../assets/announcement icon.png') },
     { key: 'examinations', label: 'Examination', icon: require('../../assets/marksheet icon.png') },
-    { key: 'results', label: 'Results', icon: require('../../assets/marksheet logo.jpg') },
-    { key: 'parents', label: 'Parents', icon: require('../../assets/profile filled icon.png') },
+    { key: 'results', label: 'Results', icon: require('../../assets/result.png') },
+    { key: 'parents', label: 'Parents', icon: require('../../assets/parents.png') },
     { key: 'fees', label: 'Fees', icon: require('../../assets/fees icon.png') },
     { key: 'leaves', label: 'Leave Requests', icon: require('../../assets/leave icon.png') },
     { key: 'students', label: 'Students', icon: require('../../assets/school icon.png') },
@@ -106,8 +106,8 @@ export default function HamburgerDrawer({
     { key: 'reports', label: 'Reports', icon: require('../../assets/marksheet icon.png') },
     { key: 'announcements', label: 'Announcements', icon: require('../../assets/announcement icon.png') },
     { key: 'examinations', label: 'Examination', icon: require('../../assets/marksheet icon.png') },
-    { key: 'results', label: 'Results', icon: require('../../assets/marksheet logo.jpg') },
-    { key: 'parents', label: 'Parents', icon: require('../../assets/profile filled icon.png') },
+    { key: 'results', label: 'Results', icon: require('../../assets/result.png') },
+    { key: 'parents', label: 'Parents', icon: require('../../assets/parents.png') },
     { key: 'leaves', label: 'Leave Requests & Approval', icon: require('../../assets/leave icon.png') },
     { key: 'students', label: 'Students', icon: require('../../assets/school icon.png') },
     { key: 'teachers', label: 'Teachers', icon: require('../../assets/profile icon.png') },
@@ -126,10 +126,10 @@ export default function HamburgerDrawer({
     { key: 'timetable', label: 'Timetable', icon: require('../../assets/timetable icon.png') },
     { key: 'calendar', label: 'Academic Calendar', icon: require('../../assets/holiday icon.png') },
     { key: 'examinations', label: 'Examinations & Marks', icon: require('../../assets/marksheet icon.png') },
-    { key: 'results', label: 'Results & Grade Sheet', icon: require('../../assets/marksheet logo.jpg') },
+    { key: 'results', label: 'Results & Grade Sheet', icon: require('../../assets/result.png') },
     { key: 'leaves', label: 'Leave Requests', icon: require('../../assets/leave icon.png') },
     { key: 'student_roster', label: 'Student Roster', icon: require('../../assets/profile icon.png') },
-    { key: 'parents', label: 'Parents Directory', icon: require('../../assets/profile filled icon.png') },
+    { key: 'parents', label: 'Parents Directory', icon: require('../../assets/parents.png') },
     { key: 'reports', label: 'Reports & Export', icon: require('../../assets/marksheet icon.png') },
     { key: 'announcements', label: 'Announcements', icon: require('../../assets/announcement icon.png') },
     { key: 'profile', label: 'My Faculty Profile', icon: require('../../assets/profile icon.png') },
@@ -142,7 +142,7 @@ export default function HamburgerDrawer({
     { key: 'calendar', label: 'Academic Calender', icon: require('../../assets/holiday icon.png') },
     { key: 'timetable', label: 'Timetable', icon: require('../../assets/timetable icon.png') },
     { key: 'examinations', label: 'Exams', icon: require('../../assets/marksheet icon.png') },
-    { key: 'results', label: 'Results', icon: require('../../assets/marksheet logo.jpg') },
+    { key: 'results', label: 'Results', icon: require('../../assets/result.png') },
     { key: 'fees', label: 'Fee', icon: require('../../assets/fees icon.png') },
     { key: 'classroom', label: 'Digital Classroom', icon: require('../../assets/homework icon.png') },
     { key: 'leaves', label: 'Leave Approvals', icon: require('../../assets/leave icon.png') },
@@ -356,28 +356,6 @@ export default function HamburgerDrawer({
             {/* Bottom Theme Toggle & Sign Out Button with Bottom Inset */}
             <View style={[styles.drawerFooter, { paddingBottom: bottomInset + 14, backgroundColor: themeColors.bgCard, borderTopColor: themeColors.border }]}>
               {/* Theme Toggle Button */}
-              <TouchableOpacity
-                style={[
-                  styles.themeToggleBtn,
-                  {
-                    backgroundColor: themeColors.bgSecondary,
-                    borderColor: themeColors.border,
-                  },
-                ]}
-                onPress={toggleTheme}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.themeToggleText, { fontSize: 18, marginRight: 8 }]}>
-                  {isDark ? '☀️' : '🌙'}
-                </Text>
-                <Text style={[styles.themeToggleText, { color: themeColors.textPrimary }]}>
-                  {isDark ? 'Light Theme' : 'Dark Theme'}
-                </Text>
-                <View style={[styles.modeBadge, { backgroundColor: themeColors.primary }]}>
-                  <Text style={styles.modeBadgeText}>{isDark ? 'Dark' : 'Light'}</Text>
-                </View>
-              </TouchableOpacity>
-
               <TouchableOpacity
                 style={styles.signOutBtn}
                 onPress={handleSignOutPress}
