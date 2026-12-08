@@ -339,9 +339,6 @@ export default function AttendanceScreen({ navigation, route }: any) {
           (entry.teacher_email && user.email && entry.teacher_email.toLowerCase() === user.email.toLowerCase())
         );
       }
-      if (matches.length === 0 && tt.length > 0) {
-        matches = tt;
-      }
       setFacultySchedule(matches);
       if (matches.length > 0 && !activeFacultySlot) {
         setActiveFacultySlot(matches[0]);
