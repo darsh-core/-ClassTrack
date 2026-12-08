@@ -31,6 +31,10 @@ app.use(cors());
 app.use(express.json());
 
 // Public endpoints
+app.get('/privacy-policy', (req, res) => {
+  res.sendFile(require('path').join(__dirname, '../../apps/web/public/ams-privacy-policy.html'));
+});
+
 app.get('/api/app-version', (req, res) => {
   res.json({
     success: true,
