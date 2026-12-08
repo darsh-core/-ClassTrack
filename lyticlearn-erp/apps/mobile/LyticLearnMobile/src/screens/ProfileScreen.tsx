@@ -325,7 +325,7 @@ export default function ProfileScreen() {
   const handleLogout = () => {
     Alert.alert(
       'Sign Out',
-      'Are you sure you want to sign out of AMS?',
+      'Are you sure you want to sign out of Lytic\'s AMS?',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Sign Out', style: 'destructive', onPress: () => logout() },
@@ -358,8 +358,8 @@ export default function ProfileScreen() {
 
   const handleAboutApp = () => {
     Alert.alert(
-      'AMS Mobile',
-      'AMS • Academic Management System v2.6.4'
+      'Lytic\'s AMS Mobile',
+      'Lytic\'s AMS • Academic Management System v2.6.4'
     );
   };
 
@@ -844,7 +844,7 @@ export default function ProfileScreen() {
                 <View style={[styles.iconBadge, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
                   <InfoIcon color="#D97706" size={18} />
                 </View>
-                <Text style={[styles.actionLabel, { color: themeColors.textPrimary }]}>About AMS</Text>
+                <Text style={[styles.actionLabel, { color: themeColors.textPrimary }]}>About Lytic's AMS</Text>
               </View>
               <ChevronRightIcon />
             </TouchableOpacity>
@@ -869,7 +869,7 @@ export default function ProfileScreen() {
         </View>
 
         <Text style={[styles.footerVersionText, { color: themeColors.textMuted }]}>
-          AMS Mobile • v2.6.4 (Academic Management System)
+          Lytic's AMS Mobile • v2.6.4 (Academic Management System)
         </Text>
       </ScrollView>
 

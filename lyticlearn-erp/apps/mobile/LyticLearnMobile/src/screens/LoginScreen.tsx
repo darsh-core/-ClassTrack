@@ -68,13 +68,13 @@ export default function LoginScreen() {
             <View style={styles.brandRow}>
               <View style={styles.logoBadge}>
                 <Image
-                  source={require('../../assets/skct logo.jpeg')}
+                  source={require('../../assets/App Logo.png')}
                   style={styles.logoImage}
                   resizeMode="contain"
                 />
               </View>
               <View style={styles.brandTextGroup}>
-                <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit>AMS</Text>
+                <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit>Lytic's AMS</Text>
                 <Text style={styles.brandMotto}>"Academic Management System"</Text>
               </View>
             </View>

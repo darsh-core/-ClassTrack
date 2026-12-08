@@ -21,9 +21,9 @@ async function sendPasswordResetOtp({ to, otp, fullName }) {
   const transporter = createMailTransporter();
 
   await transporter.sendMail({
-    from: `"AMS — Academic Management System" <${from}>`,
+    from: `"Lytic's AMS — Academic Management System" <${from}>`,
     to,
-    subject: 'AMS — Password Reset Verification Code',
+    subject: "Lytic's AMS — Password Reset Verification Code",
     text: `Hello ${fullName || 'User'},\n\nYour password reset verification code is: ${otp}\n\nThis code expires in 10 minutes.\n\n— Lytic Technologies`,
     html: `<p>Hello <strong>${fullName || 'User'}</strong>,</p><p>Your password reset verification code is:</p><h2 style="letter-spacing:4px;color:#2563EB;">${otp}</h2><p>This code expires in 10 minutes.</p><p>— Lytic Technologies</p>`,
   });
