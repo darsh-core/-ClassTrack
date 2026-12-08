@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { colors, shadows } from '../theme/theme';
+import Svg, { Path, Circle, Line } from 'react-native-svg';
 
 const { width } = Dimensions.get('window');
 
@@ -123,7 +124,11 @@ export default function LoginScreen() {
                 style={{ padding: 6 }}
                 activeOpacity={0.7}
               >
-                <Text style={{ fontSize: 17 }}>{showPassword ? '🙈' : '👁️'}</Text>
+                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <Path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <Circle cx="12" cy="12" r="3" />
+                  {showPassword && <Line x1="2" y1="2" x2="22" y2="22" />}
+                </Svg>
               </TouchableOpacity>
             </View>
           </View>

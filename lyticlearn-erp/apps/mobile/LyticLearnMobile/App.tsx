@@ -14,6 +14,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 LogBox.ignoreAllLogs(true);
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { subscribeNetworkStatus } from './src/services/mobileApi';
 import BottomTabBar from './src/components/BottomTabBar';
 import HamburgerDrawer from './src/components/HamburgerDrawer';
 import MovingGradientBackground from './src/components/MovingGradientBackground';
@@ -69,6 +70,11 @@ function MainNavigator() {
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
   const [drawerVisible, setDrawerVisible] = useState<boolean>(false);
+  const [lowNetwork, setLowNetwork] = useState<boolean>(false);
+
+  useEffect(() => {
+    return subscribeNetworkStatus((isLow) => setLowNetwork(isLow));
+  }, []);
 
   if (!token || !user) {
     if (showOnboarding) {
@@ -241,6 +247,34 @@ function MainNavigator() {
       />
 
       {/* Global Hamburger Drawer Menu accessible from all pages */}
+      {lowNetwork && (
+        <View
+          style={{
+            position: 'absolute',
+            top: 44,
+            left: 14,
+            right: 14,
+            zIndex: 999,
+            backgroundColor: '#FEF3C7',
+            borderWidth: 1,
+            borderColor: '#F59E0B',
+            borderRadius: 10,
+            paddingHorizontal: 14,
+            paddingVertical: 10,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{ color: '#92400E', fontSize: 12, fontWeight: '600', flex: 1 }}>
+            Low network connectivity. Requests will resume automatically when connection improves.
+          </Text>
+          <TouchableOpacity onPress={() => setLowNetwork(false)} style={{ paddingLeft: 10 }}>
+            <Text style={{ color: '#92400E', fontWeight: '800', fontSize: 13 }}>✕</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       <HamburgerDrawer
         visible={drawerVisible}
         onClose={() => setDrawerVisible(false)}

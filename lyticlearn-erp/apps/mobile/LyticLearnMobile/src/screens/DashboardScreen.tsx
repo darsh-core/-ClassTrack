@@ -602,6 +602,33 @@ export default function DashboardScreen({
                   </Text>
                 </View>
               </View>
+              {data?.semesterAnalytics?.kpis && (
+                <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border }}>
+                  <Text style={[styles.boxHeading, { color: colors.textPrimary, fontSize: 13, marginBottom: 6 }]}>
+                    Smart Attendance Analytics
+                  </Text>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                    <View style={{ flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 8 }}>
+                      <Text style={{ fontSize: 10.5, color: '#1E40AF' }}>Overall</Text>
+                      <Text style={{ fontSize: 15, fontWeight: '800', color: '#2563EB' }}>
+                        {data.semesterAnalytics.kpis.overallAttendancePercentage ?? 0}%
+                      </Text>
+                    </View>
+                    <View style={{ flex: 1, backgroundColor: '#ECFDF5', borderRadius: 10, padding: 8 }}>
+                      <Text style={{ fontSize: 10.5, color: '#065F46' }}>Conducted</Text>
+                      <Text style={{ fontSize: 15, fontWeight: '800', color: '#16A34A' }}>
+                        {data.semesterAnalytics.kpis.totalConductedSessions ?? 0}/{data.semesterAnalytics.kpis.totalScheduledSessions ?? 0}
+                      </Text>
+                    </View>
+                    <View style={{ flex: 1, backgroundColor: '#FEF2F2', borderRadius: 10, padding: 8 }}>
+                      <Text style={{ fontSize: 10.5, color: '#991B1B' }}>Below {data.semesterAnalytics.kpis.threshold ?? 75}%</Text>
+                      <Text style={{ fontSize: 15, fontWeight: '800', color: '#DC2626' }}>
+                        {data.semesterAnalytics.kpis.studentsBelowThreshold ?? 0}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              )}
             </View>
           )}
         </View>

@@ -281,35 +281,90 @@ export default function ReportsScreen() {
 
         {semesterAnalytics?.kpis && (
           <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
-            <View style={styles.topRow}>
+            <View style={[styles.topRow, { marginBottom: 10 }]}>
               <Text style={[styles.reportTitle, { color: themeColors.textPrimary }]}>Semester Attendance Analytics</Text>
-              <Text style={[styles.metricText, { color: '#2563EB' }]}>
-                {semesterAnalytics.kpis.overallAttendancePercentage ?? 0}%
-              </Text>
+              <View style={{ backgroundColor: '#EFF6FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                <Text style={{ color: '#2563EB', fontWeight: '800', fontSize: 14 }}>
+                  {semesterAnalytics.kpis.overallAttendancePercentage ?? 0}%
+                </Text>
+              </View>
             </View>
-            <Text style={[styles.descText, { color: themeColors.textSecondary }]}>
-              Conducted: {semesterAnalytics.kpis.totalConductedSessions ?? 0} / {semesterAnalytics.kpis.totalScheduledSessions ?? 0} • Absences: {semesterAnalytics.kpis.totalAbsences ?? 0} • Below {semesterAnalytics.kpis.threshold ?? 75}%: {semesterAnalytics.kpis.studentsBelowThreshold ?? 0}
-            </Text>
-            {(semesterAnalytics.sectionComparison || []).map((sec: any, idx: number) => (
-              <Text key={idx} style={[styles.descText, { color: themeColors.textSecondary }]}>
-                Section {sec.sectionName}: {sec.attendancePercentage}% ({sec.totalConductedSessions} conducted, {sec.studentsBelowThreshold} below threshold)
-              </Text>
-            ))}
-            {(semesterAnalytics.defaulters || []).slice(0, 5).map((def: any, idx: number) => (
-              <Text key={`def-${idx}`} style={[styles.descText, { color: '#DC2626' }]}>
-                Shortage: {def.registerNumber} ({def.sectionName}) • {def.subject}: {def.attendancePercentage}% (Need {def.requiredClasses})
-              </Text>
-            ))}
-            {(semesterAnalytics.sourceDiscrepancies || []).length > 0 && (
-              <Text style={[styles.descText, { color: '#D97706', marginTop: 4 }]}>
-                Flagged: {semesterAnalytics.sourceDiscrepancies[0].description}
-              </Text>
+
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+              <View style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 10, padding: 8, borderWidth: 1, borderColor: themeColors.border }}>
+                <Text style={{ fontSize: 11, color: themeColors.textSecondary }}>Conducted</Text>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: themeColors.textPrimary }}>
+                  {semesterAnalytics.kpis.totalConductedSessions ?? 0} / {semesterAnalytics.kpis.totalScheduledSessions ?? 0}
+                </Text>
+              </View>
+              <View style={{ flex: 1, backgroundColor: '#FEF2F2', borderRadius: 10, padding: 8, borderWidth: 1, borderColor: '#FECACA' }}>
+                <Text style={{ fontSize: 11, color: '#991B1B' }}>Absences</Text>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#DC2626' }}>
+                  {semesterAnalytics.kpis.totalAbsences ?? 0}
+                </Text>
+              </View>
+              <View style={{ flex: 1, backgroundColor: '#FFFBEB', borderRadius: 10, padding: 8, borderWidth: 1, borderColor: '#FDE68A' }}>
+                <Text style={{ fontSize: 11, color: '#92400E' }}>Below {semesterAnalytics.kpis.threshold ?? 75}%</Text>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#D97706' }}>
+                  {semesterAnalytics.kpis.studentsBelowThreshold ?? 0}
+                </Text>
+              </View>
+            </View>
+
+            {(semesterAnalytics.sectionComparison || []).length > 0 && (
+              <View style={{ marginBottom: 10 }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: themeColors.textPrimary, marginBottom: 6 }}>
+                  Section Comparison
+                </Text>
+                {(semesterAnalytics.sectionComparison || []).map((sec: any, idx: number) => (
+                  <View
+                    key={idx}
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      paddingVertical: 6,
+                      borderBottomWidth: 1,
+                      borderBottomColor: themeColors.border,
+                    }}
+                  >
+                    <Text style={{ fontSize: 13, fontWeight: '600', color: themeColors.textPrimary }}>
+                      {sec.sectionName || 'Section'}
+                    </Text>
+                    <Text style={{ fontSize: 12, color: themeColors.textSecondary }}>
+                      {sec.attendancePercentage ?? 0}% • {sec.totalConductedSessions ?? 0} conducted • {sec.studentsBelowThreshold ?? 0} &lt;75%
+                    </Text>
+                  </View>
+                ))}
+              </View>
             )}
+
+            {(semesterAnalytics.defaulters || []).length > 0 && (
+              <View style={{ marginBottom: 8 }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: '#991B1B', marginBottom: 4 }}>
+                  Attendance Shortage (&lt;{semesterAnalytics.kpis.threshold ?? 75}%)
+                </Text>
+                {(semesterAnalytics.defaulters || []).slice(0, 5).map((def: any, idx: number) => (
+                  <Text key={`def-${idx}`} style={{ fontSize: 12, color: '#DC2626', marginBottom: 2 }}>
+                    • {def.registerNumber} ({def.sectionName}) — {def.subject || 'Overall'}: {def.attendancePercentage ?? 0}% (Need {def.requiredClasses ?? 0})
+                  </Text>
+                ))}
+              </View>
+            )}
+
+            {(semesterAnalytics.sourceDiscrepancies || []).length > 0 && (
+              <View style={{ backgroundColor: '#FFFBEB', borderRadius: 8, padding: 8, borderWidth: 1, borderColor: '#FDE68A', marginTop: 4 }}>
+                <Text style={{ fontSize: 11.5, color: '#92400E' }}>
+                  Flagged: {semesterAnalytics.sourceDiscrepancies[0].description}
+                </Text>
+              </View>
+            )}
+
             <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: themeColors.border }}>
               <Text style={[styles.descText, { color: themeColors.textPrimary, fontWeight: '700', marginBottom: 8 }]}>
                 Download Excel (.xlsx) Workbooks
               </Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 }}>
                 {[
                   { key: 'complete', label: 'Complete (6 Sheets)' },
                   { key: 'daily_absentee', label: 'Daily Absentee' },

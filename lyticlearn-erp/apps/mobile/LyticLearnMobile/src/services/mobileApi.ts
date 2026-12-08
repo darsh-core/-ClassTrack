@@ -6,6 +6,24 @@
 import { getBaseUrl, setBaseUrl, DEFAULT_API_URLS } from '../config/apiConfig';
 
 let authToken: string | null = null;
+const networkListeners = new Set<(lowNetwork: boolean) => void>();
+
+export function subscribeNetworkStatus(cb: (lowNetwork: boolean) => void) {
+  networkListeners.add(cb);
+  return () => {
+    networkListeners.delete(cb);
+  };
+}
+
+function notifyNetworkStatus(lowNetwork: boolean) {
+  networkListeners.forEach((cb) => {
+    try {
+      cb(lowNetwork);
+    } catch {
+      // Ignore listener errors
+    }
+  });
+}
 
 export function setToken(token: string | null) {
   authToken = token;
@@ -54,6 +72,7 @@ async function request(endpoint: string, options: RequestInit = {}) {
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
+      notifyNetworkStatus(false);
 
       const data = await response.json().catch(() => ({}));
 
@@ -73,6 +92,7 @@ async function request(endpoint: string, options: RequestInit = {}) {
       return data;
     } catch (err: any) {
       clearTimeout(timeoutId);
+      notifyNetworkStatus(false);
       lastError = err;
 
       // If it's an HTTP error returned by the server (e.g. 401 Unauthorized), rethrow immediately
