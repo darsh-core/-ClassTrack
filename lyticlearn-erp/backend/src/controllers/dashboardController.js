@@ -380,7 +380,7 @@ async function getDashboard(req, res, next) {
             activity: todayCal?.activity || null
           },
           metrics: {
-            assignedClassesCount: assignmentsRes.rows.length,
+            assignedClassesCount: new Set(assignmentsRes.rows.map(r => r.section_id || r.section_name).filter(Boolean)).size,
             todayPeriodsCount: timetableRes.rows.length,
             weeklyTeachingHours: allTimetableRes.rows.length,
             activeHomeworkCount: homeworkRes.rows.length,

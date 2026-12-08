@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Image,
+  ImageBackground,
   StatusBar,
   Alert,
   KeyboardAvoidingView,
@@ -217,7 +218,7 @@ export default function LoginScreen() {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                placeholder="Enter school email"
+                placeholder="Enter email"
                 placeholderTextColor="#94A3B8"
               />
             </View>
@@ -251,31 +252,38 @@ export default function LoginScreen() {
               <Text style={styles.forgotText}>Forgot password?</Text>
             </TouchableOpacity>
 
-            {/* Sign In Pill Button */}
+            {/* Sign In Pill Button (Dark Blue Gradient) */}
             <TouchableOpacity
-              style={styles.loginBtn}
+              style={styles.loginBtnWrapper}
               onPress={handleLogin}
               disabled={loading}
               activeOpacity={0.85}
             >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <>
-                  <Text style={styles.loginBtnText}>Sign In</Text>
-                  <View style={styles.arrowCircle}>
-                    <Text style={styles.arrowText}>→</Text>
-                  </View>
-                </>
-              )}
+              <ImageBackground
+                source={require('../../assets/darkblue-gradient.png')}
+                style={styles.loginBtn}
+                imageStyle={styles.loginBtnGradientImage}
+                resizeMode="cover"
+              >
+                {loading ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <>
+                    <Text style={styles.loginBtnText}>Sign In</Text>
+                    <View style={styles.arrowCircle}>
+                      <Text style={styles.arrowText}>→</Text>
+                    </View>
+                  </>
+                )}
+              </ImageBackground>
             </TouchableOpacity>
-          </View>
-        </View>
 
-        {/* Footer */}
-        <View style={styles.footer}>
-          <Text style={styles.footerGray}>Powered by </Text>
-          <Text style={styles.footerBlue}>@Lytic Technologies</Text>
+            {/* Footer directly below Sign In button */}
+            <View style={styles.footer}>
+              <Text style={styles.footerGray}>Powered by </Text>
+              <Text style={styles.footerBlue}>@LyticTechnologies</Text>
+            </View>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -426,14 +434,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#1D5CE6',
   },
+  loginBtnWrapper: {
+    borderRadius: 27,
+    overflow: 'hidden',
+    ...shadows.glowPrimary,
+  },
   loginBtn: {
-    backgroundColor: '#1D5CE6',
     borderRadius: 27,
     height: 54,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadows.glowPrimary,
+  },
+  loginBtnGradientImage: {
+    borderRadius: 27,
   },
   loginBtnText: {
     color: '#FFFFFF',

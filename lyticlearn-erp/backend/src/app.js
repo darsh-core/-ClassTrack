@@ -31,6 +31,15 @@ app.use(cors());
 app.use(express.json());
 
 // Public endpoints
+app.get('/api/app-version', (req, res) => {
+  res.json({
+    success: true,
+    minVersionCode: Number(process.env.MIN_ANDROID_VERSION_CODE || 1),
+    latestVersionCode: Number(process.env.LATEST_ANDROID_VERSION_CODE || 1),
+    storeUrl: 'https://play.google.com/store/apps/details?id=com.lyticlearnmobile',
+  });
+});
+
 app.get('/api/health', (req, res) => {
   const cfg = getAppConfig();
   res.json({

@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   Dimensions,
   LogBox,
+  Modal,
+  Linking,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -15,7 +17,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 LogBox.ignoreAllLogs(true);
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
-import { subscribeNetworkStatus } from './src/services/mobileApi';
+import { mobileApi, subscribeNetworkStatus } from './src/services/mobileApi';
 import BottomTabBar from './src/components/BottomTabBar';
 import HamburgerDrawer from './src/components/HamburgerDrawer';
 import MovingGradientBackground from './src/components/MovingGradientBackground';
@@ -73,6 +75,21 @@ function MainNavigator() {
   const [onboardingChecked, setOnboardingChecked] = useState<boolean>(false);
   const [drawerVisible, setDrawerVisible] = useState<boolean>(false);
   const [lowNetwork, setLowNetwork] = useState<boolean>(false);
+  const [forceUpdateUrl, setForceUpdateUrl] = useState<string | null>(null);
+
+  const CURRENT_VERSION_CODE = 1;
+
+  useEffect(() => {
+    (mobileApi as any).getAppVersion()
+      .then((data: any) => {
+        if (data?.success && Number(data.minVersionCode || 1) > CURRENT_VERSION_CODE) {
+          setForceUpdateUrl(
+            data.storeUrl || 'https://play.google.com/store/apps/details?id=com.lyticlearnmobile'
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     AsyncStorage.getItem('hasSeenOnboarding')
@@ -95,6 +112,33 @@ function MainNavigator() {
     } catch {}
     setShowOnboarding(false);
   };
+
+  if (forceUpdateUrl) {
+    return (
+      <Modal visible transparent={false} animationType="fade">
+        <View style={{ flex: 1, backgroundColor: '#F5F8FF', justifyContent: 'center', alignItems: 'center', padding: 28 }}>
+          <Image
+            source={require('./assets/App Logo.png')}
+            style={{ width: 96, height: 96, marginBottom: 18 }}
+            resizeMode="contain"
+          />
+          <Text style={{ fontSize: 22, fontWeight: '800', color: '#0F172A', marginBottom: 8, textAlign: 'center' }}>
+            Update Required
+          </Text>
+          <Text style={{ fontSize: 14, color: '#475569', textAlign: 'center', lineHeight: 20, marginBottom: 24 }}>
+            A newer version of Lytic's AMS is available on Google Play Store. Please update to continue using the app.
+          </Text>
+          <TouchableOpacity
+            onPress={() => Linking.openURL(forceUpdateUrl)}
+            style={{ backgroundColor: '#1E3A8A', paddingVertical: 14, paddingHorizontal: 32, borderRadius: 26 }}
+            activeOpacity={0.85}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '700' }}>Update Now</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+    );
+  }
 
   if (!token || !user) {
     if (!onboardingChecked) {

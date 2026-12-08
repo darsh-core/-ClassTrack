@@ -117,6 +117,7 @@ export const mobileApi = {
   appConfig: {
     get: () => request('/app-config'),
   },
+  getAppVersion: () => request('/app-version'),
   auth: {
     login: (credentials: { email: string; password: string; instituteCode?: string }) =>
       request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),

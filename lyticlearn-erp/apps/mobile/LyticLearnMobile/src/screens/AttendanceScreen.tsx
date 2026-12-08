@@ -275,6 +275,46 @@ export default function AttendanceScreen({ navigation, route }: any) {
     fallbackNumber: string;
   } | null>(null);
   const [sendingDirectSms, setSendingDirectSms] = useState(false);
+  const [smsLangMode, setSmsLangMode] = useState<'BOTH' | 'EN' | 'TA'>('BOTH');
+  const [editingSmsTemplate, setEditingSmsTemplate] = useState(false);
+  const [customSmsTemplate, setCustomSmsTemplate] = useState(
+    'Dear Parent, {studentName} was ABSENT on {date} for Period {period} ({subject}, {time}). - SKCT\nஅன்புள்ள பெற்றோரே, {studentName} {date} அன்று பாடவேளை {period} ({subject}, {time}) வகுப்பிற்கு வரவில்லை. - SKCT'
+  );
+
+  const buildSmsMessage = (
+    studentName: string,
+    mode: 'BOTH' | 'EN' | 'TA',
+    templateOverride?: string
+  ) => {
+    const d = notifyMeta?.dateDisplay || selectedDate;
+    const p = notifyMeta?.periodNumber || '1';
+    const sub = notifyMeta?.subjectName || activeFacultySlot?.subject_name || 'Class';
+    const tm = notifyMeta?.timeDisplay || '';
+
+    if (templateOverride !== undefined) {
+      return templateOverride
+        .replace(/\{studentName\}/g, studentName)
+        .replace(/\{date\}/g, d)
+        .replace(/\{period\}/g, String(p))
+        .replace(/\{subject\}/g, sub)
+        .replace(/\{time\}/g, tm);
+    }
+    const en = `Dear Parent, ${studentName} was ABSENT on ${d} for Period ${p} (${sub}${tm ? `, ${tm}` : ''}). - SKCT`;
+    const ta = `அன்புள்ள பெற்றோரே, ${studentName} ${d} அன்று பாடவேளை ${p} (${sub}${tm ? `, ${tm}` : ''}) வகுப்பிற்கு வரவில்லை. - SKCT`;
+    if (mode === 'EN') return en;
+    if (mode === 'TA') return ta;
+    return `${en}\n${ta}`;
+  };
+
+  const applySmsLanguageOrTemplate = (mode: 'BOTH' | 'EN' | 'TA', tpl?: string) => {
+    setSmsLangMode(mode);
+    setNotifyPreviewItems((prev) =>
+      prev.map((item) => ({
+        ...item,
+        messageText: buildSmsMessage(item.studentName, mode, tpl),
+      }))
+    );
+  };
 
   // Student Profile Modal State
   const [selectedProfileStudent, setSelectedProfileStudent] = useState<any | null>(null);
@@ -2683,20 +2723,77 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 borderColor: notifyMeta?.liveNotifyEnabled ? '#10B981' : '#F97316',
               }}
             >
-              <Text
-                style={{
-                  fontSize: 11.5,
-                  fontWeight: '700',
-                  color: notifyMeta?.liveNotifyEnabled
-                    ? (isDark ? '#6EE7B7' : '#065F46')
-                    : (isDark ? '#FDBA74' : '#9A3412'),
-                }}
-              >
+              <Text style={{ fontSize: 11.5, fontWeight: '700', color: notifyMeta?.liveNotifyEnabled ? (isDark ? '#6EE7B7' : '#065F46') : (isDark ? '#FDBA74' : '#9A3412') }}>
                 {notifyMeta?.liveNotifyEnabled
                   ? 'NOTIFY=true: Sending directly to each parent mobile number.'
                   : `NOTIFY=false: Redirecting all SMS directly to ${notifyMeta?.fallbackNumber || '9442211279'}.`}
               </Text>
             </View>
+
+            {/* Language & Template Controls */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, gap: 6 }}>
+              <View style={{ flexDirection: 'row', gap: 6, flex: 1 }}>
+                {([
+                  { key: 'BOTH', label: 'EN + தமிழ்' },
+                  { key: 'EN', label: 'English' },
+                  { key: 'TA', label: 'தமிழ்' },
+                ] as const).map((opt) => (
+                  <TouchableOpacity
+                    key={opt.key}
+                    onPress={() => {
+                      setEditingSmsTemplate(false);
+                      applySmsLanguageOrTemplate(opt.key);
+                    }}
+                    style={{
+                      paddingVertical: 5,
+                      paddingHorizontal: 9,
+                      borderRadius: 8,
+                      backgroundColor: smsLangMode === opt.key ? '#1D4ED8' : (isDark ? '#1E293B' : '#F1F5F9'),
+                    }}
+                  >
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: smsLangMode === opt.key ? '#FFFFFF' : colors.textPrimary }}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <TouchableOpacity
+                onPress={() => setEditingSmsTemplate((prev) => !prev)}
+                style={{ paddingVertical: 5, paddingHorizontal: 9, borderRadius: 8, backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE' }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: '700', color: '#1D4ED8' }}>
+                  {editingSmsTemplate ? 'Done' : 'Edit Template'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {editingSmsTemplate && (
+              <View style={{ marginBottom: 10 }}>
+                <Text style={{ fontSize: 10.5, color: colors.textSecondary, marginBottom: 4 }}>
+                  Placeholders: {'{studentName}'}, {'{date}'}, {'{period}'}, {'{subject}'}, {'{time}'}
+                </Text>
+                <TextInput
+                  value={customSmsTemplate}
+                  onChangeText={(txt) => {
+                    setCustomSmsTemplate(txt);
+                    applySmsLanguageOrTemplate(smsLangMode, txt);
+                  }}
+                  multiline
+                  style={{
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    borderRadius: 10,
+                    padding: 8,
+                    fontSize: 11.5,
+                    color: colors.textPrimary,
+                    backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
+                    minHeight: 72,
+                    textAlignVertical: 'top',
+                  }}
+                />
+              </View>
+            )}
 
             <ScrollView style={{ maxHeight: 260 }} showsVerticalScrollIndicator>
               {notifyPreviewItems.map((item) => (
