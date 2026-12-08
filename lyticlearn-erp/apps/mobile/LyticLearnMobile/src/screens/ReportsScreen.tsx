@@ -32,6 +32,7 @@ export default function ReportsScreen() {
   const [calYear, setCalYear] = useState(2026);
   const [calMonth, setCalMonth] = useState(10); // 0-indexed (10 = Nov)
   const [loading, setLoading] = useState(true);
+  const [applying, setApplying] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const loadReports = useCallback(async (override?: { startDate?: string; endDate?: string; subjectId?: string }) => {
@@ -57,6 +58,7 @@ export default function ReportsScreen() {
       console.error('Failed to load reports:', err);
     } finally {
       setLoading(false);
+      setApplying(false);
       setRefreshing(false);
     }
   }, [startDate, endDate, selectedSubjectId]);
@@ -266,15 +268,26 @@ export default function ReportsScreen() {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => loadReports()}
+              onPress={() => {
+                setApplying(true);
+                loadReports();
+              }}
+              disabled={applying}
               style={{
                 backgroundColor: '#2563EB',
                 borderRadius: 8,
                 paddingHorizontal: 14,
                 paddingVertical: 8,
+                minWidth: 68,
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>Apply</Text>
+              {applying ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>Apply</Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -345,17 +358,17 @@ export default function ReportsScreen() {
                   Attendance Shortage (&lt;{semesterAnalytics.kpis.threshold ?? 75}%)
                 </Text>
                 {(semesterAnalytics.defaulters || []).slice(0, 5).map((def: any, idx: number) => (
-                  <Text key={`def-${idx}`} style={{ fontSize: 12, color: '#DC2626', marginBottom: 2 }}>
-                    • {def.registerNumber} ({def.sectionName}) — {def.subject || 'Overall'}: {def.attendancePercentage ?? 0}% (Need {def.requiredClasses ?? 0})
+                  <Text key={`def-${idx}`} style={{ fontSize: 12, color: '#DC2626', marginBottom: 4, lineHeight: 17 }}>
+                    • {def.studentName ? `${def.studentName} (${def.registerNumber})` : def.registerNumber} from {def.sectionName} has {def.attendancePercentage ?? 0}% attendance in {def.subject || 'Overall'} and needs {def.requiredClasses ?? 0} more consecutive classes to reach {semesterAnalytics.kpis.threshold ?? 75}%.
                   </Text>
                 ))}
               </View>
             )}
 
-            {(semesterAnalytics.sourceDiscrepancies || []).length > 0 && (
+            {Boolean(semesterAnalytics.sourceDiscrepancies?.[0]?.description) && (
               <View style={{ backgroundColor: '#FFFBEB', borderRadius: 8, padding: 8, borderWidth: 1, borderColor: '#FDE68A', marginTop: 4 }}>
                 <Text style={{ fontSize: 11.5, color: '#92400E' }}>
-                  Flagged: {semesterAnalytics.sourceDiscrepancies[0].description}
+                  Note: {semesterAnalytics.sourceDiscrepancies[0].description}
                 </Text>
               </View>
             )}

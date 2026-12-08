@@ -2705,7 +2705,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
         >
           <View style={[styles.modalBox, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
             <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Select Timetable Slot</Text>
-            {facultySchedule.map((slot) => {
+            {facultySchedule
+              .filter((slot) => {
+                if (selectedSection && slot.section_id && slot.section_id !== selectedSection) return false;
+                if (user?.role === 'TEACHER' && user?.teacher?.id && slot.teacher_id && slot.teacher_id !== user.teacher.id) return false;
+                return true;
+              })
+              .map((slot) => {
               const isSel = activeFacultySlot?.id === slot.id;
               return (
                 <TouchableOpacity
