@@ -1,4 +1,5 @@
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
+const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const { createMySQLPool } = require('../src/config/database');
 
@@ -107,13 +108,12 @@ async function run() {
         userId = uRes.rows[0].id;
         await db.query('UPDATE users SET full_name = $1, phone = $2 WHERE id = $3', [fullName, phone, userId]);
       } else {
+        userId = crypto.randomUUID();
         await db.query(
-          `INSERT INTO users (full_name, email, password_hash, phone, status)
-           VALUES ($1, $2, $3, $4, 'ACTIVE')`,
-          [fullName, collegeEmail, passwordHash, phone]
+          `INSERT INTO users (id, full_name, email, password_hash, phone, status)
+           VALUES ($1, $2, $3, $4, $5, 'ACTIVE')`,
+          [userId, fullName, collegeEmail, passwordHash, phone]
         );
-        const insertedU = await db.query('SELECT id FROM users WHERE email = $1 LIMIT 1', [collegeEmail]);
-        userId = insertedU.rows[0].id;
         if (studentRoleId) {
           await db.query(
             'INSERT IGNORE INTO user_roles (user_id, role_id) VALUES ($1, $2)',
@@ -133,13 +133,12 @@ async function run() {
           [fullName, dob, gender, userId, phone, studentId]
         );
       } else {
+        studentId = crypto.randomUUID();
         await db.query(
-          `INSERT INTO students (admission_number, full_name, date_of_birth, gender, user_id, emergency_contact, status)
-           VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE')`,
-          [regNo, fullName, dob, gender, userId, phone]
+          `INSERT INTO students (id, admission_number, full_name, date_of_birth, gender, user_id, emergency_contact, status)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE')`,
+          [studentId, regNo, fullName, dob, gender, userId, phone]
         );
-        const insertedS = await db.query('SELECT id FROM students WHERE admission_number = $1 LIMIT 1', [regNo]);
-        studentId = insertedS.rows[0].id;
       }
 
       // 3. Upsert enrollment into Section G
@@ -154,9 +153,9 @@ async function run() {
         );
       } else {
         await db.query(
-          `INSERT INTO student_enrollments (student_id, class_id, section_id, academic_year_id, roll_number, status)
-           VALUES ($1, $2, $3, $4, $5, 'ACTIVE')`,
-          [studentId, classId, sectionId, academicYearId, rollNo]
+          `INSERT INTO student_enrollments (id, student_id, class_id, section_id, academic_year_id, roll_number, status)
+           VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE')`,
+          [crypto.randomUUID(), studentId, classId, sectionId, academicYearId, rollNo]
         );
       }
       updatedCount++;
