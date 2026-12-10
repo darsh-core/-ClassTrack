@@ -87,7 +87,7 @@ async function run() {
     const sectionId = secRes.rows[0].id;
     const classId = secRes.rows[0].class_id;
 
-    const ayRes = await db.query("SELECT id FROM academic_years WHERE is_active = 1 LIMIT 1");
+    const ayRes = await db.query("SELECT id FROM academic_years LIMIT 1");
     const academicYearId = ayRes.rows[0]?.id;
 
     const roleRes = await db.query("SELECT id FROM roles WHERE role_code = 'STUDENT' LIMIT 1");
