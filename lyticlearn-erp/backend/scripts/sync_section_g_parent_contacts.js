@@ -144,8 +144,8 @@ async function run() {
         }
 
         await db.query(
-          `INSERT IGNORE INTO parent_students (parent_id, student_id, relationship, is_primary_contact)
-           VALUES ($1, $2, 'Parent', 1)`,
+          `INSERT IGNORE INTO parent_students (parent_id, student_id, relationship)
+           VALUES ($1, $2, 'Parent')`,
           [parentId, student.id]
         );
       }
