@@ -28,6 +28,7 @@ export default function ReportsScreen() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
+  const [selectedReportType, setSelectedReportType] = useState('complete');
   const [showSubjectModal, setShowSubjectModal] = useState(false);
   const [calendarTarget, setCalendarTarget] = useState<'from' | 'to' | null>(null);
   const [calYear, setCalYear] = useState(() => new Date().getFullYear());
@@ -351,6 +352,79 @@ export default function ReportsScreen() {
               )}
             </TouchableOpacity>
           </View>
+
+          <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: themeColors.border }}>
+            <Text style={[styles.descText, { color: themeColors.textPrimary, fontWeight: '700', marginBottom: 8 }]}>
+              Download Excel (.xlsx) Workbooks
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 }}>
+              {[
+                { key: 'complete', label: 'Complete (6 Sheets)' },
+                { key: 'daily_absentee', label: 'Daily Absentee' },
+                { key: 'weekly_absentee', label: 'Weekly Absentee' },
+                { key: 'monthly_absentee', label: 'Monthly Absentee' },
+                { key: 'subject_wise', label: 'Subject-wise' },
+                { key: 'defaulters', label: 'Defaulters (<75%)' },
+                { key: 'consolidated_sections', label: 'Consolidated E/F/G' },
+                { key: 'faculty_wise', label: 'Faculty-wise' },
+              ].map((rep) => {
+                const isSel = selectedReportType === rep.key;
+                return (
+                  <TouchableOpacity
+                    key={rep.key}
+                    onPress={() => setSelectedReportType(rep.key)}
+                    style={{
+                      backgroundColor: isSel ? '#16A34A' : themeColors.bgLight,
+                      borderColor: isSel ? '#16A34A' : themeColors.border,
+                      borderWidth: 1,
+                      borderRadius: 8,
+                      paddingHorizontal: 10,
+                      paddingVertical: 6,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '600',
+                        color: isSel ? '#FFFFFF' : themeColors.textPrimary,
+                      }}
+                    >
+                      {rep.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <TouchableOpacity
+              onPress={async () => {
+                try {
+                  const url = mobileApi.reports.getAttendanceExcelUrl({
+                    reportType: selectedReportType,
+                    startDate: startDate || undefined,
+                    endDate: endDate || undefined,
+                    subjectId: selectedSubjectId || undefined,
+                  });
+                  await Linking.openURL(url);
+                } catch (err: any) {
+                  Alert.alert('Download Failed', err?.message || 'Unable to open Excel download URL.');
+                }
+              }}
+              style={{
+                marginTop: 12,
+                backgroundColor: '#16A34A',
+                borderRadius: 10,
+                paddingVertical: 11,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              activeOpacity={0.85}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' }}>
+                Download
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Student Attendance Search */}
@@ -568,58 +642,6 @@ export default function ReportsScreen() {
               </View>
             )}
 
-            <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: themeColors.border }}>
-              <Text style={[styles.descText, { color: themeColors.textPrimary, fontWeight: '700', marginBottom: 8 }]}>
-                Download Excel (.xlsx) Workbooks
-              </Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 }}>
-                {[
-                  { key: 'complete', label: 'Complete (6 Sheets)' },
-                  { key: 'daily_absentee', label: 'Daily Absentee' },
-                  { key: 'weekly_absentee', label: 'Weekly Absentee' },
-                  { key: 'monthly_absentee', label: 'Monthly Absentee' },
-                  { key: 'subject_wise', label: 'Subject-wise' },
-                  { key: 'defaulters', label: 'Defaulters (<75%)' },
-                  { key: 'consolidated_sections', label: 'Consolidated E/F/G' },
-                  { key: 'faculty_wise', label: 'Faculty-wise' },
-                ].map((rep) => (
-                  <TouchableOpacity
-                    key={rep.key}
-                    onPress={async () => {
-                      try {
-                        const url = mobileApi.reports.getAttendanceExcelUrl({
-                          reportType: rep.key,
-                          startDate,
-                          endDate,
-                          subjectId: selectedSubjectId || undefined,
-                        });
-                        await Linking.openURL(url);
-                      } catch (err: any) {
-                        Alert.alert('Download Failed', err?.message || 'Unable to open Excel download URL.');
-                      }
-                    }}
-                    style={{
-                      backgroundColor: rep.key === 'complete' ? '#16A34A' : themeColors.bgLight,
-                      borderColor: rep.key === 'complete' ? '#16A34A' : themeColors.border,
-                      borderWidth: 1,
-                      borderRadius: 8,
-                      paddingHorizontal: 10,
-                      paddingVertical: 6,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: '600',
-                        color: rep.key === 'complete' ? '#FFFFFF' : themeColors.textPrimary,
-                      }}
-                    >
-                      {rep.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
           </View>
         )}
         <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
