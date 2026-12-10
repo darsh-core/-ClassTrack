@@ -30,7 +30,13 @@ export default function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
   };
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity
+      style={styles.container}
+      onPress={handleAdvance}
+      activeOpacity={1}
+      accessibilityRole="button"
+      accessibilityLabel={isLast ? 'Continue' : step === 0 ? 'Get Started' : 'Next'}
+    >
       <StatusBar barStyle="dark-content" />
 
       <Image
@@ -38,16 +44,7 @@ export default function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
         style={styles.fullImage}
         resizeMode="cover"
       />
-
-      {/* Transparent hit-target aligned over the built-in button in 1.png / 2.png / 3.png */}
-      <TouchableOpacity
-        style={styles.buttonHitArea}
-        onPress={handleAdvance}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel={isLast ? 'Continue' : step === 0 ? 'Get Started' : 'Next'}
-      />
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -59,13 +56,5 @@ const styles = StyleSheet.create({
   fullImage: {
     width: '100%',
     height: '100%',
-  },
-  buttonHitArea: {
-    position: 'absolute',
-    bottom: '13%',
-    alignSelf: 'center',
-    width: '62%',
-    height: 68,
-    borderRadius: 34,
   },
 });
