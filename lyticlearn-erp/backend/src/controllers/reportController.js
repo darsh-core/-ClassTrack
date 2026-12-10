@@ -172,10 +172,72 @@ async function exportAttendanceExcel(req, res, next) {
   }
 }
 
+async function getStudentAttendanceSearch(req, res, next) {
+  try {
+    const q = String(req.query.q || '').trim();
+    if (!q) {
+      return res.json({ success: true, students: [] });
+    }
+    const like = `%${q}%`;
+    const stuRes = await req.db.query(
+      `SELECT s.id, s.full_name, s.admission_number, se.roll_number, sec.section_name
+       FROM students s
+       LEFT JOIN student_enrollments se ON se.student_id = s.id AND se.status = 'ACTIVE'
+       LEFT JOIN sections sec ON sec.id = se.section_id
+       WHERE s.full_name LIKE $1 OR s.admission_number LIKE $1 OR se.roll_number LIKE $1
+       ORDER BY s.admission_number
+       LIMIT 10`,
+      [like]
+    );
+
+    const results = [];
+    for (const stu of stuRes.rows) {
+      const recRes = await req.db.query(
+        `SELECT sess.attendance_date, sess.period_number, ar.status, sub.subject_name
+         FROM attendance_records ar
+         JOIN attendance_sessions sess ON sess.id = ar.session_id
+         LEFT JOIN timetable_entries te ON te.id = sess.timetable_entry_id
+         LEFT JOIN teacher_assignments ta ON ta.id = te.teacher_assignment_id
+         LEFT JOIN subjects sub ON sub.id = ta.subject_id
+         WHERE ar.student_id = $1
+         ORDER BY sess.attendance_date DESC, sess.period_number ASC`,
+        [stu.id]
+      );
+      const total = recRes.rows.length;
+      const present = recRes.rows.filter((r) => r.status === 'PRESENT' || r.status === 'OD').length;
+      const absentRecords = recRes.rows.filter((r) => r.status === 'ABSENT');
+      const percentage = total > 0 ? Math.round((present / total) * 100) : 0;
+
+      results.push({
+        id: stu.id,
+        fullName: stu.full_name,
+        admissionNumber: stu.admission_number,
+        rollNumber: stu.roll_number,
+        sectionName: stu.section_name || '—',
+        totalClasses: total,
+        presentCount: present,
+        absentCount: absentRecords.length,
+        percentage,
+        absentHistory: absentRecords.map((r) => ({
+          date: r.attendance_date,
+          periodNumber: r.period_number,
+          subjectName: r.subject_name || 'General',
+          status: r.status,
+        })),
+      });
+    }
+
+    return res.json({ success: true, students: results });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getStudentReport,
   getAttendanceReport,
   getFeeReport,
   getAttendanceAnalytics,
   exportAttendanceExcel,
+  getStudentAttendanceSearch,
 };

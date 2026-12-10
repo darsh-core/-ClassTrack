@@ -255,6 +255,8 @@ export const mobileApi = {
       const q = new URLSearchParams(clean).toString();
       return request(`/reports/attendance/analytics${q ? `?${q}` : ''}`);
     },
+    searchStudentAttendance: (q: string) =>
+      request(`/reports/student-attendance?q=${encodeURIComponent(q)}`),
     getAttendanceExcelUrl: (params: Record<string, any> = {}) => {
       const clean = Object.fromEntries(
         Object.entries({ ...params, token: authToken || '' }).filter(([, v]) => v !== '' && v !== null && v !== undefined)

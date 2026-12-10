@@ -35,6 +35,30 @@ export default function ReportsScreen() {
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+
+  const handleStudentSearch = async () => {
+    const q = searchQuery.trim();
+    if (!q) {
+      setSearchResults([]);
+      return;
+    }
+    try {
+      setSearching(true);
+      const res = await (mobileApi.reports as any).searchStudentAttendance(q);
+      if (res?.success) {
+        setSearchResults(res.students || []);
+      } else {
+        setSearchResults([]);
+      }
+    } catch {
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
 
   const loadReports = useCallback(async (override?: { startDate?: string; endDate?: string; subjectId?: string }) => {
     const sDate = override?.startDate ?? startDate;
@@ -299,6 +323,104 @@ export default function ReportsScreen() {
               )}
             </TouchableOpacity>
           </View>
+        </View>
+
+        {/* Student Attendance Search */}
+        <View style={[styles.card, { backgroundColor: themeColors.bgCard, borderColor: themeColors.border }]}>
+          <Text style={[styles.reportTitle, { color: themeColors.textPrimary, marginBottom: 8 }]}>
+            Search Student Attendance
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onSubmitEditing={handleStudentSearch}
+              placeholder="Enter Roll No or Name..."
+              placeholderTextColor={themeColors.textMuted}
+              returnKeyType="search"
+              style={{
+                flex: 1,
+                borderWidth: 1,
+                borderColor: themeColors.border,
+                borderRadius: 10,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                fontSize: 13,
+                color: themeColors.textPrimary,
+              }}
+            />
+            <TouchableOpacity
+              onPress={handleStudentSearch}
+              disabled={searching}
+              style={{
+                backgroundColor: themeColors.primary,
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderRadius: 10,
+              }}
+              activeOpacity={0.8}
+            >
+              {searching ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text style={{ color: '#FFFFFF', fontSize: 12.5, fontWeight: '700' }}>Search</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {searchResults.length > 0 && (
+            <View style={{ marginTop: 12, gap: 10 }}>
+              {searchResults.map((stu) => (
+                <View
+                  key={stu.id}
+                  style={{
+                    borderWidth: 1,
+                    borderColor: themeColors.border,
+                    borderRadius: 12,
+                    padding: 12,
+                    backgroundColor: themeColors.bgLight,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                    <View style={{ flex: 1, paddingRight: 8 }}>
+                      <Text style={{ fontSize: 13.5, fontWeight: '800', color: themeColors.textPrimary }}>
+                        {stu.fullName}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: themeColors.textSecondary }}>
+                        {stu.admissionNumber} • {stu.sectionName}
+                      </Text>
+                    </View>
+                    <View style={{ backgroundColor: stu.percentage >= 75 ? '#DCFCE7' : '#FEE2E2', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                      <Text style={{ fontSize: 12.5, fontWeight: '800', color: stu.percentage >= 75 ? '#166534' : '#991B1B' }}>
+                        {stu.percentage}%
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text style={{ fontSize: 11.5, color: themeColors.textSecondary, marginBottom: 6 }}>
+                    Present: {stu.presentCount} / {stu.totalClasses} • Absent: {stu.absentCount}
+                  </Text>
+
+                  {stu.absentHistory?.length > 0 ? (
+                    <View style={{ borderTopWidth: 1, borderTopColor: themeColors.border, paddingTop: 6 }}>
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: '#991B1B', marginBottom: 4 }}>
+                        Absent History:
+                      </Text>
+                      {stu.absentHistory.slice(0, 8).map((ab: any, i: number) => (
+                        <Text key={i} style={{ fontSize: 11, color: '#DC2626', marginBottom: 2 }}>
+                          • {String(ab.date).slice(0, 10)} — Period {ab.periodNumber} ({ab.subjectName})
+                        </Text>
+                      ))}
+                    </View>
+                  ) : (
+                    <Text style={{ fontSize: 11, color: '#16A34A', fontWeight: '600' }}>
+                      No absences recorded.
+                    </Text>
+                  )}
+                </View>
+              ))}
+            </View>
+          )}
         </View>
 
         {semesterAnalytics?.kpis && (
