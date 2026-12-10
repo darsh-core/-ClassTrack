@@ -25,13 +25,13 @@ export default function ReportsScreen() {
   const [attendanceReport, setAttendanceReport] = useState<any>(null);
   const [feeReport, setFeeReport] = useState<any>(null);
   const [semesterAnalytics, setSemesterAnalytics] = useState<any>(null);
-  const [startDate, setStartDate] = useState('2026-11-30');
-  const [endDate, setEndDate] = useState('2027-04-28');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
   const [showSubjectModal, setShowSubjectModal] = useState(false);
   const [calendarTarget, setCalendarTarget] = useState<'from' | 'to' | null>(null);
-  const [calYear, setCalYear] = useState(2026);
-  const [calMonth, setCalMonth] = useState(10); // 0-indexed (10 = Nov)
+  const [calYear, setCalYear] = useState(() => new Date().getFullYear());
+  const [calMonth, setCalMonth] = useState(() => new Date().getMonth());
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -156,7 +156,7 @@ export default function ReportsScreen() {
                 <TextInput
                   value={startDate}
                   onChangeText={setStartDate}
-                  placeholder="YYYY-MM-DD"
+                  placeholder="Select From Date"
                   placeholderTextColor={themeColors.textSecondary}
                   style={{
                     flex: 1,
@@ -199,7 +199,7 @@ export default function ReportsScreen() {
                 <TextInput
                   value={endDate}
                   onChangeText={setEndDate}
-                  placeholder="YYYY-MM-DD"
+                  placeholder="Select From Date"
                   placeholderTextColor={themeColors.textSecondary}
                   style={{
                     flex: 1,
@@ -299,6 +299,34 @@ export default function ReportsScreen() {
                     })()
                   : 'All Subjects'}
               </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const todayStr = `${yyyy}-${mm}-${dd}`;
+                setStartDate(todayStr);
+                setEndDate(todayStr);
+                setCalYear(yyyy);
+                setCalMonth(now.getMonth());
+                setApplying(true);
+                loadReports({ startDate: todayStr, endDate: todayStr });
+              }}
+              disabled={applying}
+              style={{
+                backgroundColor: '#EFF6FF',
+                borderWidth: 1,
+                borderColor: '#BFDBFE',
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ color: '#1D4ED8', fontSize: 12.5, fontWeight: '700' }}>Today</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
