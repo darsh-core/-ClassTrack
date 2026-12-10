@@ -376,14 +376,21 @@ export default function AttendanceScreen({ navigation, route }: any) {
       const tt = res.timetable || [];
       let matches = tt;
       if (user?.role === 'TEACHER') {
+        const myTeacherId = user?.teacher?.id;
         matches = tt.filter((entry: any) =>
-          (entry.teacher_name && user.fullName && entry.teacher_name.toLowerCase().includes(user.fullName.toLowerCase())) ||
-          (entry.teacher_email && user.email && entry.teacher_email.toLowerCase() === user.email.toLowerCase())
+          (myTeacherId && entry.teacher_id === myTeacherId) ||
+          (entry.teacher_email && user.email && entry.teacher_email.toLowerCase() === user.email.toLowerCase()) ||
+          (entry.teacher_name && user.fullName && entry.teacher_name.toLowerCase().includes(user.fullName.toLowerCase()))
         );
       }
       setFacultySchedule(matches);
-      if (matches.length > 0 && !activeFacultySlot) {
-        setActiveFacultySlot(matches[0]);
+      if (matches.length > 0) {
+        const stillValid = activeFacultySlot && matches.some((m: any) => m.id === activeFacultySlot.id);
+        if (!stillValid) {
+          setActiveFacultySlot(matches[0]);
+        }
+      } else {
+        setActiveFacultySlot(null);
       }
     } catch (err) {
       console.log('Error loading faculty schedule:', err);
