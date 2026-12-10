@@ -135,8 +135,8 @@ async function run() {
       } else {
         studentId = crypto.randomUUID();
         await db.query(
-          `INSERT INTO students (id, admission_number, full_name, date_of_birth, gender, user_id, emergency_contact, status, created_at, updated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE', NOW(), NOW())`,
+          `INSERT INTO students (id, admission_number, full_name, date_of_birth, gender, admission_date, user_id, emergency_contact, status, created_at, updated_at)
+           VALUES ($1, $2, $3, $4, $5, '2024-08-01', $6, $7, 'ACTIVE', NOW(), NOW())`,
           [studentId, regNo, fullName, dob, gender, userId, phone]
         );
       }
