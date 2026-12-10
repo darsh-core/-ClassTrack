@@ -110,8 +110,8 @@ async function run() {
       } else {
         userId = crypto.randomUUID();
         await db.query(
-          `INSERT INTO users (id, full_name, email, password_hash, phone, status)
-           VALUES ($1, $2, $3, $4, $5, 'ACTIVE')`,
+          `INSERT INTO users (id, full_name, email, password_hash, phone, status, created_at, updated_at)
+           VALUES ($1, $2, $3, $4, $5, 'ACTIVE', NOW(), NOW())`,
           [userId, fullName, collegeEmail, passwordHash, phone]
         );
         if (studentRoleId) {
@@ -135,8 +135,8 @@ async function run() {
       } else {
         studentId = crypto.randomUUID();
         await db.query(
-          `INSERT INTO students (id, admission_number, full_name, date_of_birth, gender, user_id, emergency_contact, status)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE')`,
+          `INSERT INTO students (id, admission_number, full_name, date_of_birth, gender, user_id, emergency_contact, status, created_at, updated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE', NOW(), NOW())`,
           [studentId, regNo, fullName, dob, gender, userId, phone]
         );
       }
