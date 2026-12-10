@@ -6,6 +6,7 @@ const {
   getAttendanceAnalytics,
   exportAttendanceExcel,
   getStudentAttendanceSearch,
+  exportStudentAttendanceExcel,
 } = require('../controllers/reportController');
 const { authenticate } = require('../middleware/authenticate');
 const { authorize } = require('../middleware/authorize');
@@ -20,6 +21,7 @@ router.get('/attendance', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHE
 router.get('/attendance/analytics', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHER', 'STUDENT', 'PARENT']), getAttendanceAnalytics);
 router.get('/attendance/export-excel', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHER', 'STUDENT', 'PARENT']), exportAttendanceExcel);
 router.get('/student-attendance', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHER', 'STUDENT', 'PARENT']), getStudentAttendanceSearch);
+router.get('/student-attendance/export-excel', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'TEACHER', 'STUDENT', 'PARENT']), exportStudentAttendanceExcel);
 router.get('/fees', authorize(['SCHOOL_ADMIN', 'PRINCIPAL', 'HOD', 'ACCOUNTANT', 'STUDENT']), getFeeReport);
 
 module.exports = router;

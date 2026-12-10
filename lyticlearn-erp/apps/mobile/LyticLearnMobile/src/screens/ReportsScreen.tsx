@@ -539,6 +539,30 @@ export default function ReportsScreen() {
                       No absences recorded.
                     </Text>
                   )}
+
+                  <TouchableOpacity
+                    onPress={async () => {
+                      try {
+                        const url = (mobileApi.reports as any).getStudentAttendanceExcelUrl(stu.id);
+                        await Linking.openURL(url);
+                      } catch (err: any) {
+                        Alert.alert('Download Failed', err?.message || 'Unable to download student Excel.');
+                      }
+                    }}
+                    style={{
+                      marginTop: 10,
+                      backgroundColor: '#1D6CE6',
+                      borderRadius: 10,
+                      paddingVertical: 8,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>
+                      ↓ Download Excel
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               ))}
             </View>

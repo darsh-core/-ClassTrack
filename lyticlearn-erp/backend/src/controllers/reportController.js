@@ -233,6 +233,90 @@ async function getStudentAttendanceSearch(req, res, next) {
   }
 }
 
+async function exportStudentAttendanceExcel(req, res, next) {
+  try {
+    const { studentId } = req.query;
+    if (!studentId) {
+      return res.status(400).json({ success: false, message: 'studentId is required' });
+    }
+
+    const stuRes = await req.db.query(
+      `SELECT s.id, s.full_name, s.admission_number, se.roll_number, sec.section_name
+       FROM students s
+       LEFT JOIN student_enrollments se ON se.student_id = s.id AND se.status = 'ACTIVE'
+       LEFT JOIN sections sec ON sec.id = se.section_id
+       WHERE s.id = $1
+       LIMIT 1`,
+      [studentId]
+    );
+    if (!stuRes.rows.length) {
+      return res.status(404).json({ success: false, message: 'Student not found' });
+    }
+    const stu = stuRes.rows[0];
+
+    const recRes = await req.db.query(
+      `SELECT sess.attendance_date, sess.period_number, ar.status, sub.subject_name
+       FROM attendance_records ar
+       JOIN attendance_sessions sess ON sess.id = ar.session_id
+       LEFT JOIN timetable_entries te ON te.id = sess.timetable_entry_id
+       LEFT JOIN teacher_assignments ta ON ta.id = te.teacher_assignment_id
+       LEFT JOIN subjects sub ON sub.id = ta.subject_id
+       WHERE ar.student_id = $1
+       ORDER BY sess.attendance_date DESC, sess.period_number ASC`,
+      [stu.id]
+    );
+
+    const total = recRes.rows.length;
+    const present = recRes.rows.filter((r) => r.status === 'PRESENT' || r.status === 'OD').length;
+    const absentRecords = recRes.rows.filter((r) => r.status === 'ABSENT');
+    const percentage = total > 0 ? Math.round((present / total) * 100) : 0;
+
+    const ExcelJS = require('exceljs');
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Absent History');
+
+    ws.addRow(['Student Name', stu.full_name]);
+    ws.addRow(['Register No', stu.admission_number]);
+    ws.addRow(['Section', stu.section_name || '—']);
+    ws.addRow(['Attendance %', `${percentage}% (${present}/${total})`]);
+    ws.addRow(['Total Absences', absentRecords.length]);
+    ws.addRow([]);
+    ws.addRow(['S.No', 'Date', 'Period', 'Subject', 'Status']);
+
+    absentRecords.forEach((ab, idx) => {
+      ws.addRow([
+        idx + 1,
+        String(ab.attendance_date).slice(0, 10),
+        `Period ${ab.period_number}`,
+        ab.subject_name || 'General',
+        ab.status,
+      ]);
+    });
+
+    ws.columns = [
+      { width: 8 },
+      { width: 16 },
+      { width: 14 },
+      { width: 32 },
+      { width: 12 },
+    ];
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const safeReg = String(stu.admission_number || 'student').replace(/[^a-zA-Z0-9_-]/g, '_');
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${safeReg}_absent_history.xlsx"`
+    );
+    res.send(Buffer.from(buffer));
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getStudentReport,
   getAttendanceReport,
@@ -240,4 +324,5 @@ module.exports = {
   getAttendanceAnalytics,
   exportAttendanceExcel,
   getStudentAttendanceSearch,
+  exportStudentAttendanceExcel,
 };

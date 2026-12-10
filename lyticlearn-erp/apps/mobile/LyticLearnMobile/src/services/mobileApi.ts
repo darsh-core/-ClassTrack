@@ -257,6 +257,10 @@ export const mobileApi = {
     },
     searchStudentAttendance: (q: string) =>
       request(`/reports/student-attendance?q=${encodeURIComponent(q)}`),
+    getStudentAttendanceExcelUrl: (studentId: string) => {
+      const q = new URLSearchParams({ studentId, token: authToken || '' }).toString();
+      return `${getBaseUrl()}/reports/student-attendance/export-excel?${q}`;
+    },
     getAttendanceExcelUrl: (params: Record<string, any> = {}) => {
       const clean = Object.fromEntries(
         Object.entries({ ...params, token: authToken || '' }).filter(([, v]) => v !== '' && v !== null && v !== undefined)
