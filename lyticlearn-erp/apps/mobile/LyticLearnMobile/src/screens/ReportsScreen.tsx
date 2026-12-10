@@ -398,11 +398,15 @@ export default function ReportsScreen() {
 
             <TouchableOpacity
               onPress={async () => {
+                if (!startDate.trim() || !endDate.trim()) {
+                  Alert.alert('Date Required', 'Please select From Date and To Date before downloading.');
+                  return;
+                }
                 try {
                   const url = mobileApi.reports.getAttendanceExcelUrl({
                     reportType: selectedReportType,
-                    startDate: startDate || undefined,
-                    endDate: endDate || undefined,
+                    startDate: startDate.trim(),
+                    endDate: endDate.trim(),
                     subjectId: selectedSubjectId || undefined,
                   });
                   await Linking.openURL(url);
@@ -411,18 +415,34 @@ export default function ReportsScreen() {
                 }
               }}
               style={{
-                marginTop: 12,
-                backgroundColor: '#16A34A',
-                borderRadius: 10,
-                paddingVertical: 11,
+                marginTop: 14,
+                backgroundColor: '#1D6CE6',
+                borderRadius: 27,
+                height: 50,
+                flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'center',
+                ...shadows.glowPrimary,
               }}
               activeOpacity={0.85}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' }}>
-                Download
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800', letterSpacing: 1 }}>
+                DOWNLOAD
               </Text>
+              <View
+                style={{
+                  position: 'absolute',
+                  right: 7,
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
+                  backgroundColor: 'rgba(255, 255, 255, 0.18)',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '800' }}>↓</Text>
+              </View>
             </TouchableOpacity>
           </View>
         </View>

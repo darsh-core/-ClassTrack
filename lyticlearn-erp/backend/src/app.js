@@ -40,7 +40,7 @@ app.get('/api/app-version', (req, res) => {
     success: true,
     minVersionCode: Number(process.env.MIN_ANDROID_VERSION_CODE || 1),
     latestVersionCode: Number(process.env.LATEST_ANDROID_VERSION_CODE || 1),
-    storeUrl: 'https://play.google.com/store/apps/details?id=com.lyticlearnmobile',
+    storeUrl: 'https://play.google.com/store/apps/details?id=com.ams.lytic',
   });
 });
 

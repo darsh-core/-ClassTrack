@@ -84,7 +84,7 @@ function MainNavigator() {
       .then((data: any) => {
         if (data?.success && Number(data.minVersionCode || 1) > CURRENT_VERSION_CODE) {
           setForceUpdateUrl(
-            data.storeUrl || 'https://play.google.com/store/apps/details?id=com.lyticlearnmobile'
+            data.storeUrl || 'https://play.google.com/store/apps/details?id=com.ams.lytic'
           );
         }
       })
