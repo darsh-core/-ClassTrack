@@ -153,8 +153,8 @@ async function run() {
         );
       } else {
         await db.query(
-          `INSERT INTO student_enrollments (id, student_id, class_id, section_id, academic_year_id, roll_number, status)
-           VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE')`,
+          `INSERT INTO student_enrollments (id, student_id, class_id, section_id, academic_year_id, roll_number, status, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE', NOW())`,
           [crypto.randomUUID(), studentId, classId, sectionId, academicYearId, rollNo]
         );
       }
