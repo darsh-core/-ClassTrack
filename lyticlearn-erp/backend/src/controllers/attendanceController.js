@@ -649,12 +649,13 @@ async function dispatchSms(req, res, next) {
 
     const insertRes = await req.db.query(
       `INSERT INTO sms_dispatches (
-        student_id, recipient_phone, recipient_name, message_text,
+        id, student_id, recipient_phone, recipient_name, message_text,
         status, delivery_channel, gateway_response, session_id,
-        period_number, dispatched_by
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        period_number, dispatched_by, created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
       RETURNING *`,
       [
+        randomUUID(),
         studentId || null,
         cleanPhone,
         recipientName || null,
@@ -692,9 +693,10 @@ async function dispatchSms(req, res, next) {
         );
         if (parentRes.rows.length > 0 && parentRes.rows[0].user_id) {
           await req.db.query(
-            `INSERT INTO notifications (user_id, title, message, notification_type, reference_type, reference_id)
-             VALUES ($1, $2, $3, 'ATTENDANCE_ABSENT_SMS', 'ATTENDANCE', $4)`,
+            `INSERT INTO notifications (id, user_id, title, message, notification_type, reference_type, reference_id, created_at)
+             VALUES ($1, $2, $3, $4, 'ATTENDANCE_ABSENT_SMS', 'ATTENDANCE', $5, NOW())`,
             [
+              randomUUID(),
               parentRes.rows[0].user_id,
               'Attendance Notice: Marked Absent',
               messageText,
@@ -752,12 +754,13 @@ async function dispatchBatchSms(req, res, next) {
 
       const insertRes = await req.db.query(
         `INSERT INTO sms_dispatches (
-          student_id, recipient_phone, recipient_name, message_text,
+          id, student_id, recipient_phone, recipient_name, message_text,
           status, delivery_channel, gateway_response, session_id,
-          period_number, dispatched_by
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+          period_number, dispatched_by, created_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
         RETURNING *`,
         [
+          randomUUID(),
           studentId || null,
           cleanPhone,
           recipientName || null,
