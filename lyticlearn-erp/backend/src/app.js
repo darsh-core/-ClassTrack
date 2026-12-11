@@ -26,8 +26,24 @@ const { getAppConfig } = require('./config/appConfig');
 
 const app = express();
 
+const allowedOrigins = [
+  'https://ams.lytic.co.in',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
 app.use(helmet());
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow mobile apps / server-to-server calls (no Origin) and whitelisted web origins
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 // Public endpoints
