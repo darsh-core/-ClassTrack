@@ -4,7 +4,7 @@
  */
 
 export const DEFAULT_API_URLS = {
-  PRODUCTION: 'https://classtrack.lytic.co.in/api',
+  PRODUCTION: 'https://ams.lytic.co.in/api',
   LOCALHOST: 'http://127.0.0.1:5001/api',
   PHYSICAL_LAN: 'http://192.168.1.6:5001/api',
   EMULATOR: 'http://10.0.2.2:5001/api',
