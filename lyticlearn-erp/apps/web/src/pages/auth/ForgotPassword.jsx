@@ -58,7 +58,7 @@ export default function ForgotPassword() {
             </div>
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                SKCT CLASSTRACK
+                Lytic's AMS
               </div>
               <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontStyle: 'italic', fontWeight: '600' }}>
                 "Your Path to Excellence."

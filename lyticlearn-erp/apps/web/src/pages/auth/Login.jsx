@@ -82,7 +82,7 @@ export default function Login() {
             </div>
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: '21px', fontWeight: '900', color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: '25px', textShadow: '0 1px 2px rgba(255, 255, 255, 0.8)' }}>
-                SKCT CLASSTRACK
+                Lytic's AMS
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-primary)', fontStyle: 'italic', fontWeight: '700', marginTop: '2px', textShadow: '0 1px 2px rgba(255, 255, 255, 0.6)' }}>
                 "Your Path to Excellence."

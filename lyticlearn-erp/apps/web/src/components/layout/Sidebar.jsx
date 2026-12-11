@@ -149,7 +149,7 @@ export default function Sidebar({ isOpen, onClose }) {
         />
         <div className="brand-text" style={{ overflow: 'hidden' }}>
           <h1 style={{ fontSize: '15.5px', fontWeight: '800', letterSpacing: '-0.02em', color: '#FFFFFF', margin: 0, whiteSpace: 'nowrap' }}>
-            SKCT CLASSTRACK
+            Lytic's AMS
           </h1>
           <p style={{ fontSize: '10.5px', color: '#94A3B8', letterSpacing: '0.01em', margin: '2px 0 0', textTransform: 'none', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
             "Your Path to Excellence."
