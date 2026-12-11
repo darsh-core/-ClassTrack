@@ -25,7 +25,7 @@ export default function AppLayout() {
   };
 
   const currentPath = '/' + location.pathname.split('/')[1];
-  const pageTitle = titleMap[currentPath] || 'LyticLearn ERP';
+  const pageTitle = titleMap[currentPath] || "Lytic's AMS";
 
   return (
     <div className="app-container">

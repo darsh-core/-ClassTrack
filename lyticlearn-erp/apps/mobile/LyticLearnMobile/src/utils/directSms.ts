@@ -71,7 +71,7 @@ export async function ensureSmsPermission(): Promise<boolean> {
     {
       title: 'SMS Permission Required',
       message:
-        'LyticLearn needs permission to send absent notification SMS directly to parents without leaving the app.',
+        "Lytic's AMS needs permission to send absent notification SMS directly to parents without leaving the app.",
       buttonPositive: 'Allow',
       buttonNegative: 'Deny',
     }

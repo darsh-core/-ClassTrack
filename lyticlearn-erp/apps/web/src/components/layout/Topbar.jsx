@@ -217,7 +217,7 @@ export default function Topbar({ onToggleSidebar, pageTitle = 'Dashboard' }) {
         <button
           className="btn btn-secondary btn-sm"
           onClick={logout}
-          title="Sign out of LyticLearn"
+          title="Sign out of Lytic's AMS"
           style={{ display: 'flex', alignItems: 'center', gap: 6 }}
         >
           <LogOut size={15} />
