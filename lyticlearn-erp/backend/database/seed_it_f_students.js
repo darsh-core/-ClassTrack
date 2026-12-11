@@ -104,8 +104,8 @@ async function run() {
     if (!studentId) {
       studentId = randomUUID();
       await db.query(
-        "INSERT INTO students (id, user_id, admission_number, first_name, email, phone, status, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE', NOW(), NOW())",
-        [studentId, userId, regNo, fullName, personalEmail, phone]
+        "INSERT INTO students (id, user_id, admission_number, status, created_at, updated_at) VALUES ($1, $2, $3, 'ACTIVE', NOW(), NOW())",
+        [studentId, userId, regNo]
       );
     }
 
